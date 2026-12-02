@@ -175,39 +175,133 @@
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="快走" data-met="4.5" data-dur="30">🚶 快走 30m</button>
           <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="慢跑" data-met="8.5" data-dur="30">🏃 慢跑 30m</button>
-          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="槓鈴深蹲" data-met="7" data-dur="40">🏋️ 重訓 40m</button>
-          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="單車／飛輪" data-met="7.5" data-dur="45">🚴 飛輪 45m</button>
+          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="槓鈴深蹲" data-met="7.0" data-dur="40">🏋️ 深蹲 40m</button>
+          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="啞鈴二頭彎舉" data-met="4.5" data-dur="25">💪 手臂重訓 25m</button>
         </div>
 
         <div class="grid grid-cols-12 gap-2">
           <select id="exerciseChoice" class="col-span-12 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
-            <option value="">選擇分類運動項目（或直接在下方輸入）</option>
-            <optgroup label="有氧運動">
+            <option value="">選擇分類運動項目（涵蓋手臂、胸背腿肩重訓、徒手與有氧）</option>
+            <optgroup label="💪 手臂訓練（二頭肌 / 三頭肌 / 前臂）">
+              <option value="槓鈴二頭彎舉" data-met="4.8">槓鈴二頭彎舉 (MET 4.8)</option>
+              <option value="啞鈴交替二頭彎舉" data-met="4.5">啞鈴交替二頭彎舉 (MET 4.5)</option>
+              <option value="啞鈴槌式彎舉（Hammer Curl）" data-met="4.5">啞鈴槌式彎舉（Hammer Curl）(MET 4.5)</option>
+              <option value="牧師椅彎舉（Preacher Curl）" data-met="4.2">牧師椅彎舉（Preacher Curl）(MET 4.2)</option>
+              <option value="上斜啞鈴二頭彎舉" data-met="4.5">上斜啞鈴二頭彎舉 (MET 4.5)</option>
+              <option value="滑輪繩索二頭彎舉" data-met="4.3">滑輪繩索二頭彎舉 (MET 4.3)</option>
+              <option value="啞鈴集中彎舉（Concentration Curl）" data-met="4.0">啞鈴集中彎舉（Concentration Curl）(MET 4.0)</option>
+              <option value="窄距槓鈴臥推（練三頭）" data-met="6.0">窄距槓鈴臥推（練三頭）(MET 6.0)</option>
+              <option value="仰臥槓鈴臂屈伸（碎顱者 Skull Crusher）" data-met="4.8">仰臥槓鈴臂屈伸（碎顱者）(MET 4.8)</option>
+              <option value="過頭啞鈴三頭臂屈伸" data-met="4.5">過頭啞鈴三頭臂屈伸 (MET 4.5)</option>
+              <option value="滑輪繩索三頭下壓" data-met="4.3">滑輪繩索三頭下壓 (MET 4.3)</option>
+              <option value="滑輪直桿三頭下壓" data-met="4.3">滑輪直桿三頭下壓 (MET 4.3)</option>
+              <option value="啞鈴俯身三頭臂屈伸（Kickback）" data-met="4.0">啞鈴俯身三頭臂屈伸（Kickback）(MET 4.0)</option>
+              <option value="徒手板凳臂屈伸（Bench Dips）" data-met="5.0">徒手板凳臂屈伸（Bench Dips）(MET 5.0)</option>
+              <option value="反手槓鈴彎舉／前臂腕彎舉" data-met="3.8">反手槓鈴彎舉／前臂腕彎舉 (MET 3.8)</option>
+              <option value="啞鈴農夫走路（Farmer's Walk）" data-met="6.5">啞鈴農夫走路（Farmer's Walk）(MET 6.5)</option>
+            </optgroup>
+            <optgroup label="🔥 胸部訓練（槓鈴 / 啞鈴 / 徒手）">
+              <option value="平板槓鈴臥推" data-met="6.0">平板槓鈴臥推 (MET 6.0)</option>
+              <option value="平板啞鈴臥推" data-met="5.8">平板啞鈴臥推 (MET 5.8)</option>
+              <option value="上斜槓鈴臥推" data-met="6.0">上斜槓鈴臥推 (MET 6.0)</option>
+              <option value="上斜啞鈴臥推" data-met="5.8">上斜啞鈴臥推 (MET 5.8)</option>
+              <option value="下斜槓鈴臥推" data-met="5.8">下斜槓鈴臥推 (MET 5.8)</option>
+              <option value="史密斯機臥推" data-met="5.5">史密斯機臥推 (MET 5.5)</option>
+              <option value="器械坐姿推胸" data-met="5.0">器械坐姿推胸 (MET 5.0)</option>
+              <option value="蝴蝶機夾胸／滑輪飛鳥" data-met="4.8">蝴蝶機夾胸／滑輪飛鳥 (MET 4.8)</option>
+              <option value="雙槓撐體（Chest Dips）" data-met="6.5">雙槓撐體（Chest Dips）(MET 6.5)</option>
+              <option value="徒手標準伏地挺身" data-met="5.5">徒手標準伏地挺身 (MET 5.5)</option>
+              <option value="徒手窄距伏地挺身（鑽石伏地挺身）" data-met="6.0">徒手窄距伏地挺身（鑽石）(MET 6.0)</option>
+              <option value="徒手下斜伏地挺身（腳墊高）" data-met="6.2">徒手下斜伏地挺身（腳墊高）(MET 6.2)</option>
+            </optgroup>
+            <optgroup label="🦅 背部訓練（引體 / 下拉 / 划船）">
+              <option value="徒手正手引體向上（Pull-ups）" data-met="7.5">徒手正手引體向上（Pull-ups）(MET 7.5)</option>
+              <option value="徒手反手引體向上（Chin-ups）" data-met="7.5">徒手反手引體向上（Chin-ups）(MET 7.5)</option>
+              <option value="寬握高位下拉" data-met="6.0">寬握高位下拉 (MET 6.0)</option>
+              <option value="窄握 V 把高位下拉" data-met="6.0">窄握 V 把高位下拉 (MET 6.0)</option>
+              <option value="俯身槓鈴划船" data-met="6.5">俯身槓鈴划船 (MET 6.5)</option>
+              <option value="單臂啞鈴划船" data-met="6.0">單臂啞鈴划船 (MET 6.0)</option>
+              <option value="坐姿滑輪划船" data-met="5.5">坐姿滑輪划船 (MET 5.5)</option>
+              <option value="T 槓划船（T-Bar Row）" data-met="6.5">T 槓划船（T-Bar Row）(MET 6.5)</option>
+              <option value="滑輪直臂下壓" data-met="4.8">滑輪直臂下壓 (MET 4.8)</option>
+              <option value="徒手反向划船（澳式引體）" data-met="5.5">徒手反向划船（澳式引體）(MET 5.5)</option>
+              <option value="背屈伸／山羊挺身" data-met="4.5">背屈伸／山羊挺身 (MET 4.5)</option>
+            </optgroup>
+            <optgroup label="🦵 腿部與臀部訓練">
+              <option value="槓鈴深蹲（Back Squat）" data-met="7.0">槓鈴深蹲（Back Squat）(MET 7.0)</option>
+              <option value="槓鈴前蹲舉（Front Squat）" data-met="7.2">槓鈴前蹲舉（Front Squat）(MET 7.2)</option>
+              <option value="高腳杯深蹲（Goblet Squat）" data-met="6.2">高腳杯深蹲（Goblet Squat）(MET 6.2)</option>
+              <option value="哈克深蹲機（Hack Squat）" data-met="6.5">哈克深蹲機（Hack Squat）(MET 6.5)</option>
+              <option value="倒蹬機／腿推機（Leg Press）" data-met="6.0">倒蹬機／腿推機（Leg Press）(MET 6.0)</option>
+              <option value="傳統槓鈴硬舉（Deadlift）" data-met="7.5">傳統槓鈴硬舉（Deadlift）(MET 7.5)</option>
+              <option value="羅馬尼亞硬舉（RDL）" data-met="6.8">羅馬尼亞硬舉（RDL）(MET 6.8)</option>
+              <option value="相撲硬舉（Sumo Deadlift）" data-met="7.5">相撲硬舉（Sumo Deadlift）(MET 7.5)</option>
+              <option value="保加利亞分腿蹲" data-met="6.5">保加利亞分腿蹲 (MET 6.5)</option>
+              <option value="啞鈴行走弓箭步（Lunges）" data-met="6.5">啞鈴行走弓箭步（Lunges）(MET 6.5)</option>
+              <option value="槓鈴臀推（Hip Thrust）" data-met="6.0">槓鈴臀推（Hip Thrust）(MET 6.0)</option>
+              <option value="坐姿腿屈伸機（Leg Extension）" data-met="4.8">坐姿腿屈伸機（Leg Extension）(MET 4.8)</option>
+              <option value="俯臥腿彎舉機（Leg Curl）" data-met="4.8">俯臥腿彎舉機（Leg Curl）(MET 4.8)</option>
+              <option value="徒手深蹲／跳躍深蹲" data-met="6.5">徒手深蹲／跳躍深蹲 (MET 6.5)</option>
+              <option value="站姿／坐姿提踵（練小腿）" data-met="4.0">站姿／坐姿提踵（練小腿）(MET 4.0)</option>
+            </optgroup>
+            <optgroup label="🛡️ 肩部與核心訓練">
+              <option value="站姿槓鈴肩推（OHP）" data-met="6.0">站姿槓鈴肩推（OHP）(MET 6.0)</option>
+              <option value="坐姿啞鈴肩推" data-met="5.5">坐姿啞鈴肩推 (MET 5.5)</option>
+              <option value="阿諾啞鈴肩推（Arnold Press）" data-met="5.5">阿諾啞鈴肩推 (MET 5.5)</option>
+              <option value="啞鈴側平舉" data-met="4.5">啞鈴側平舉 (MET 4.5)</option>
+              <option value="滑輪單臂側平舉" data-met="4.5">滑輪單臂側平舉 (MET 4.5)</option>
+              <option value="俯身啞鈴反向飛鳥（後束）" data-met="4.5">俯身啞鈴反向飛鳥（後束）(MET 4.5)</option>
+              <option value="滑輪繩索面拉（Face Pull）" data-met="4.5">滑輪繩索面拉（Face Pull）(MET 4.5)</option>
+              <option value="啞鈴聳肩（練斜方肌）" data-met="4.5">啞鈴聳肩（練斜方肌）(MET 4.5)</option>
+              <option value="壺鈴擺盪（Kettlebell Swing）" data-met="8.0">壺鈴擺盪（Kettlebell Swing）(MET 8.0)</option>
+              <option value="懸垂舉腿（Hanging Leg Raise）" data-met="5.0">懸垂舉腿 (MET 5.0)</option>
+              <option value="健腹輪訓練（Ab Wheel）" data-met="5.5">健腹輪訓練 (MET 5.5)</option>
+              <option value="徒手平板支撐（Plank）" data-met="4.5">徒手平板支撐（Plank）(MET 4.5)</option>
+              <option value="徒手捲腹／俄羅斯轉體" data-met="4.5">徒手捲腹／俄羅斯轉體 (MET 4.5)</option>
+              <option value="徒手登山者（Mountain Climbers）" data-met="7.5">徒手登山者（Mountain Climbers）(MET 7.5)</option>
+            </optgroup>
+            <optgroup label="🏃 跑步、單車與心肺有氧">
               <option value="慢速散步" data-met="2.8">慢速散步 (MET 2.8)</option>
               <option value="快走" data-met="4.5">快走 (MET 4.5)</option>
+              <option value="坡度快走（跑步機）" data-met="6.0">坡度快走（跑步機）(MET 6.0)</option>
+              <option value="超慢跑" data-met="6.5">超慢跑 (MET 6.5)</option>
               <option value="慢跑" data-met="8.5">慢跑 (MET 8.5)</option>
-              <option value="跑步" data-met="9.8">跑步 (MET 9.8)</option>
-              <option value="單車／飛輪" data-met="7.5">單車／飛輪 (MET 7.5)</option>
-              <option value="游泳" data-met="6">游泳 (MET 6.0)</option>
-              <option value="跳繩" data-met="10">跳繩 (MET 10.0)</option>
-              <option value="划船機" data-met="7">划船機 (MET 7.0)</option>
-              <option value="HIIT間歇訓練" data-met="8">HIIT間歇訓練 (MET 8.0)</option>
-              <option value="羽毛球" data-met="5.5">羽毛球 (MET 5.5)</option>
-              <option value="瑜伽／伸展" data-met="3">瑜伽／伸展 (MET 3.0)</option>
+              <option value="中高強度跑步" data-met="9.8">中高強度跑步 (MET 9.8)</option>
+              <option value="間歇衝刺跑" data-met="11.5">間歇衝刺跑 (MET 11.5)</option>
+              <option value="單車／飛輪（中強度）" data-met="7.5">單車／飛輪（中強度）(MET 7.5)</option>
+              <option value="單車／飛輪（高強度）" data-met="10.0">單車／飛輪（高強度）(MET 10.0)</option>
+              <option value="戶外公路單車" data-met="8.0">戶外公路單車 (MET 8.0)</option>
+              <option value="橢圓機／太空漫步機" data-met="5.5">橢圓機／太空漫步機 (MET 5.5)</option>
+              <option value="爬樓梯／登階機" data-met="8.8">爬樓梯／登階機 (MET 8.8)</option>
+              <option value="划船機" data-met="7.0">划船機 (MET 7.0)</option>
+              <option value="跳繩（中速）" data-met="10.0">跳繩（中速）(MET 10.0)</option>
+              <option value="跳繩（高速雙搖）" data-met="12.3">跳繩（高速雙搖）(MET 12.3)</option>
+              <option value="游泳（自由式）" data-met="8.3">游泳（自由式）(MET 8.3)</option>
+              <option value="游泳（蛙式）" data-met="6.0">游泳（蛙式）(MET 6.0)</option>
+              <option value="HIIT間歇訓練" data-met="8.5">HIIT間歇訓練 (MET 8.5)</option>
+              <option value="波比跳（Burpees）" data-met="9.5">波比跳（Burpees）(MET 9.5)</option>
+              <option value="戰繩訓練（Battle Ropes）" data-met="9.0">戰繩訓練（Battle Ropes）(MET 9.0)</option>
             </optgroup>
-            <optgroup label="肌力訓練">
-              <option value="槓鈴臥推" data-met="6">槓鈴臥推 (MET 6.0)</option>
-              <option value="伏地挺身" data-met="5.5">伏地挺身 (MET 5.5)</option>
-              <option value="高位下拉" data-met="6">高位下拉 (MET 6.0)</option>
-              <option value="引體向上" data-met="7.5">引體向上 (MET 7.5)</option>
-              <option value="傳統硬舉" data-met="7.5">傳統硬舉 (MET 7.5)</option>
-              <option value="槓鈴深蹲" data-met="7">槓鈴深蹲 (MET 7.0)</option>
-              <option value="保加利亞分腿蹲" data-met="6.5">保加利亞分腿蹲 (MET 6.5)</option>
-              <option value="坐姿啞鈴肩推" data-met="5.5">坐姿啞鈴肩推 (MET 5.5)</option>
-              <option value="平板支撐" data-met="5">平板支撐 (MET 5.0)</option>
+            <optgroup label="🏸 球類、格鬥與戶外伸展">
+              <option value="羽毛球（單打／雙打）" data-met="5.5">羽毛球（單打／雙打）(MET 5.5)</option>
+              <option value="籃球（全場比賽）" data-met="8.0">籃球（全場比賽）(MET 8.0)</option>
+              <option value="籃球（半場／投籃練習）" data-met="5.5">籃球（半場／投籃練習）(MET 5.5)</option>
+              <option value="足球比賽" data-met="8.5">足球比賽 (MET 8.5)</option>
+              <option value="網球（單打）" data-met="8.0">網球（單打）(MET 8.0)</option>
+              <option value="乒乓球" data-met="4.0">乒乓球 (MET 4.0)</option>
+              <option value="壁球（Squash）" data-met="9.5">壁球（Squash）(MET 9.5)</option>
+              <option value="拳擊／打沙包訓練" data-met="7.8">拳擊／打沙包訓練 (MET 7.8)</option>
+              <option value="泰拳／Kickboxing" data-met="9.0">泰拳／Kickboxing (MET 9.0)</option>
+              <option value="CrossFit 綜合體能" data-met="9.5">CrossFit 綜合體能 (MET 9.5)</option>
+              <option value="行山／登山（一般坡度）" data-met="6.0">行山／登山（一般坡度）(MET 6.0)</option>
+              <option value="行山／登山（陡坡負重）" data-met="7.8">行山／登山（陡坡負重）(MET 7.8)</option>
+              <option value="室內抱石／攀岩" data-met="6.5">室內抱石／攀岩 (MET 6.5)</option>
+              <option value="皮拉提斯（Pilates）" data-met="3.5">皮拉提斯（Pilates）(MET 3.5)</option>
+              <option value="瑜伽／基礎伸展" data-met="3.0">瑜伽／基礎伸展 (MET 3.0)</option>
             </optgroup>
           </select>
-          <input id="exerciseName" maxlength="60" placeholder="運動名稱" class="col-span-6 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
+          <input id="exerciseName" list="exerciseSuggestions" maxlength="60" placeholder="搜尋動作（如：彎舉、三頭、深蹲）" class="col-span-6 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
+          <datalist id="exerciseSuggestions"></datalist>
           <input id="met" type="number" min="1" max="20" step="0.5" value="5" title="強度 MET" placeholder="MET" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
           <input id="duration" type="number" min="1" max="600" value="30" title="時間(分鐘)" placeholder="分鐘" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
         </div>
@@ -226,46 +320,126 @@
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="白飯（一碗）" data-cal="257" data-p="4" data-c="56" data-f="0.5">🍚 白飯 257kcal</button>
           <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">🍗 雞胸 165kcal</button>
-          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="水煮蛋（一隻）" data-cal="78" data-p="6.3" data-c="0.6" data-f="5.3">🥚 水煮蛋 78kcal</button>
-          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="無糖豆漿（一杯）" data-cal="80" data-p="7" data-c="4" data-f="4">🥛 無糖豆漿 80kcal</button>
+          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="炸雞腿（一隻）" data-cal="320" data-p="24" data-c="11" data-f="20">🍗 炸雞腿 320kcal</button>
+          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="炸薯條（中份）" data-cal="365" data-p="4" data-c="48" data-f="17">🍟 薯條 365kcal</button>
         </div>
 
         <div class="grid grid-cols-12 gap-2">
           <select id="foodChoice" class="col-span-12 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
-            <option value="">選擇常見食物（含三大營養素估算）</option>
-            <optgroup label="主食與港式餐點">
+            <option value="">選擇常見食物（含炸物、港式外食與三大營養素）</option>
+            <optgroup label="🍟 炸物、快餐與邪惡美食">
+              <option value="炸雞腿（一隻）" data-cal="320" data-p="24" data-c="11" data-f="20">炸雞腿（一隻）— 320 kcal</option>
+              <option value="炸雞翼（三隻）" data-cal="390" data-p="27" data-c="12" data-f="26">炸雞翼（三隻）— 390 kcal</option>
+              <option value="麥樂雞（六件）" data-cal="270" data-p="15" data-c="16" data-f="16">麥樂雞（六件）— 270 kcal</option>
+              <option value="炸薯條（中份）" data-cal="365" data-p="4" data-c="48" data-f="17">炸薯條（中份）— 365 kcal</option>
+              <option value="炸薯條（大份）" data-cal="490" data-p="6" data-c="64" data-f="23">炸薯條（大份）— 490 kcal</option>
+              <option value="鹽酥雞（一份）" data-cal="450" data-p="28" data-c="24" data-f="27">鹽酥雞（一份）— 450 kcal</option>
+              <option value="炸豬排（一塊）" data-cal="480" data-p="29" data-c="26" data-f="29">炸豬排（一塊）— 480 kcal</option>
+              <option value="炸魚柳（一塊）" data-cal="310" data-p="16" data-c="22" data-f="18">炸魚柳（一塊）— 310 kcal</option>
+              <option value="炸蝦天婦羅（三隻）" data-cal="285" data-p="14" data-c="24" data-f="15">炸蝦天婦羅（三隻）— 285 kcal</option>
+              <option value="炸春卷（兩條）" data-cal="224" data-p="5" data-c="24" data-f="12">炸春卷（兩條）— 224 kcal</option>
+              <option value="油炸鬼（一條）" data-cal="506" data-p="8" data-c="56" data-f="28">油炸鬼（一條）— 506 kcal</option>
+              <option value="西多士（一份）" data-cal="450" data-p="11" data-c="44" data-f="25">西多士（一份）— 450 kcal</option>
+              <option value="咖喱角（兩件）" data-cal="260" data-p="6" data-c="26" data-f="15">咖喱角（兩件）— 260 kcal</option>
+              <option value="章魚小丸子（六粒）" data-cal="340" data-p="10" data-c="42" data-f="14">章魚小丸子（六粒）— 340 kcal</option>
+              <option value="吉列豬扒飯（一碟）" data-cal="980" data-p="36" data-c="108" data-f="44">吉列豬扒飯（一碟）— 980 kcal</option>
+              <option value="芝士漢堡（一個）" data-cal="610" data-p="30" data-c="46" data-f="34">芝士漢堡（一個）— 610 kcal</option>
+              <option value="薄餅 Pizza（兩片）" data-cal="560" data-p="24" data-c="62" data-f="24">薄餅 Pizza（兩片）— 560 kcal</option>
+              <option value="薯片（一小包）" data-cal="160" data-p="2" data-c="15" data-f="10">薯片（一小包）— 160 kcal</option>
+            </optgroup>
+            <optgroup label="🍚 主食、粉麵與港式碟頭飯">
               <option value="白飯（一碗）" data-cal="257" data-p="4.3" data-c="56" data-f="0.4">白飯（一碗）— 257 kcal</option>
+              <option value="白飯（半碗）" data-cal="130" data-p="2.2" data-c="28" data-f="0.2">白飯（半碗）— 130 kcal</option>
               <option value="糙米飯（一碗）" data-cal="216" data-p="5" data-c="45" data-f="1.8">糙米飯（一碗）— 216 kcal</option>
               <option value="燕麥粥（一碗）" data-cal="208" data-p="7" data-c="36" data-f="3.5">燕麥粥（一碗）— 208 kcal</option>
+              <option value="白粥（一碗）" data-cal="64" data-p="1.5" data-c="14" data-f="0.2">白粥（一碗）— 64 kcal</option>
+              <option value="熟意粉（一碗）" data-cal="277" data-p="10" data-c="54" data-f="1.6">熟意粉（一碗）— 277 kcal</option>
               <option value="雲吞麵（一碗）" data-cal="447" data-p="22" data-c="58" data-f="13">雲吞麵（一碗）— 447 kcal</option>
               <option value="魚蛋米粉（一碗）" data-cal="406" data-p="18" data-c="62" data-f="8">魚蛋米粉（一碗）— 406 kcal</option>
+              <option value="沙嗲牛肉麵（一碗）" data-cal="550" data-p="24" data-c="64" data-f="21">沙嗲牛肉麵（一碗）— 550 kcal</option>
+              <option value="餐蛋麵（一碗）" data-cal="600" data-p="21" data-c="65" data-f="28">餐蛋麵（一碗）— 600 kcal</option>
+              <option value="火腿通粉（一碗）" data-cal="350" data-p="16" data-c="52" data-f="8">火腿通粉（一碗）— 350 kcal</option>
               <option value="火腿蛋三文治（一份）" data-cal="320" data-p="15" data-c="34" data-f="13">火腿蛋三文治（一份）— 320 kcal</option>
+              <option value="吞拿魚三文治（一份）" data-cal="330" data-p="19" data-c="35" data-f="12">吞拿魚三文治（一份）— 330 kcal</option>
+              <option value="腸粉（一份）" data-cal="250" data-p="6" data-c="44" data-f="5">腸粉（一份）— 250 kcal</option>
               <option value="海南雞飯（一碟）" data-cal="700" data-p="34" data-c="78" data-f="26">海南雞飯（一碟）— 700 kcal</option>
               <option value="叉燒飯（一碟）" data-cal="1040" data-p="38" data-c="115" data-f="45">叉燒飯（一碟）— 1,040 kcal</option>
-              <option value="燒賣（四件）" data-cal="232" data-p="12" data-c="18" data-f="12">燒賣（四件）— 232 kcal</option>
-              <option value="蝦餃（四件）" data-cal="200" data-p="11" data-c="22" data-f="7">蝦餃（四件）— 200 kcal</option>
+              <option value="燒鴨飯（一碟）" data-cal="800" data-p="32" data-c="88" data-f="35">燒鴨飯（一碟）— 800 kcal</option>
+              <option value="揚州炒飯（一碟）" data-cal="965" data-p="28" data-c="112" data-f="42">揚州炒飯（一碟）— 965 kcal</option>
+              <option value="乾炒牛河（一碟）" data-cal="910" data-p="31" data-c="96" data-f="44">乾炒牛河（一碟）— 910 kcal</option>
+              <option value="咖喱牛腩飯（一碟）" data-cal="1280" data-p="42" data-c="120" data-f="68">咖喱牛腩飯（一碟）— 1,280 kcal</option>
+              <option value="焗肉醬意粉（一碗）" data-cal="823" data-p="34" data-c="86" data-f="36">焗肉醬意粉（一碗）— 823 kcal</option>
+              <option value="日式拉麵（一碗）" data-cal="650" data-p="28" data-c="76" data-f="24">日式拉麵（一碗）— 650 kcal</option>
+              <option value="韓式拌飯（一碗）" data-cal="650" data-p="24" data-c="92" data-f="19">韓式拌飯（一碗）— 650 kcal</option>
+              <option value="壽司（六件）" data-cal="300" data-p="14" data-c="48" data-f="5">壽司（六件）— 300 kcal</option>
             </optgroup>
-            <optgroup label="高蛋白肉類與蛋奶">
+            <optgroup label="🥩 高蛋白肉類、海鮮與蛋奶">
               <option value="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">烤雞胸肉（100g）— 165 kcal</option>
+              <option value="烤雞腿去皮（100g）" data-cal="180" data-p="26" data-c="0" data-f="8">烤雞腿去皮（100g）— 180 kcal</option>
               <option value="瘦牛肉（100g）" data-cal="200" data-p="26" data-c="0" data-f="10">瘦牛肉（100g）— 200 kcal</option>
+              <option value="滷牛腱（100g）" data-cal="170" data-p="28" data-c="2" data-f="5.5">滷牛腱（100g）— 170 kcal</option>
+              <option value="豬里肌（100g）" data-cal="190" data-p="27" data-c="0" data-f="8.5">豬里肌（100g）— 190 kcal</option>
               <option value="三文魚（約178g）" data-cal="367" data-p="39" data-c="0" data-f="22">三文魚（約178g）— 367 kcal</option>
+              <option value="蒸鱈魚（100g）" data-cal="105" data-p="23" data-c="0" data-f="1">蒸鱈魚（100g）— 105 kcal</option>
+              <option value="白灼蝦（100g）" data-cal="99" data-p="21" data-c="0.5" data-f="1.1">白灼蝦（100g）— 99 kcal</option>
               <option value="水煮蛋（一隻）" data-cal="78" data-p="6.3" data-c="0.6" data-f="5.3">水煮蛋（一隻）— 78 kcal</option>
+              <option value="煎蛋（一隻）" data-cal="90" data-p="6.3" data-c="0.6" data-f="7">煎蛋（一隻）— 90 kcal</option>
+              <option value="茶葉蛋（一隻）" data-cal="80" data-p="6.5" data-c="1" data-f="5.3">茶葉蛋（一隻）— 80 kcal</option>
               <option value="板豆腐（半磚）" data-cal="114" data-p="12" data-c="3" data-f="6">板豆腐（半磚）— 114 kcal</option>
+              <option value="水浸吞拿魚（一罐）" data-cal="220" data-p="48" data-c="0" data-f="2">水浸吞拿魚（一罐）— 220 kcal</option>
               <option value="乳清蛋白（一勺）" data-cal="120" data-p="24" data-c="3" data-f="1.5">乳清蛋白（一勺）— 120 kcal</option>
               <option value="原味希臘乳酪（150g）" data-cal="130" data-p="15" data-c="6" data-f="4">原味希臘乳酪（150g）— 130 kcal</option>
+              <option value="毛豆仁（100g）" data-cal="121" data-p="11" data-c="9" data-f="5">毛豆仁（100g）— 121 kcal</option>
             </optgroup>
-            <optgroup label="蔬果與飲品">
+            <optgroup label="🥟 港式點心、烘焙與甜品">
+              <option value="燒賣（四件）" data-cal="232" data-p="12" data-c="18" data-f="12">燒賣（四件）— 232 kcal</option>
+              <option value="蝦餃（四件）" data-cal="200" data-p="11" data-c="22" data-f="7">蝦餃（四件）— 200 kcal</option>
+              <option value="小籠包（四件）" data-cal="340" data-p="14" data-c="34" data-f="16">小籠包（四件）— 340 kcal</option>
+              <option value="叉燒包（一件）" data-cal="143" data-p="5" data-c="24" data-f="3">叉燒包（一件）— 143 kcal</option>
+              <option value="奶皇包（一件）" data-cal="118" data-p="3" data-c="19" data-f="3.5">奶皇包（一件）— 118 kcal</option>
+              <option value="糯米雞（一件）" data-cal="712" data-p="22" data-c="96" data-f="26">糯米雞（一件）— 712 kcal</option>
+              <option value="蘿蔔糕（兩件）" data-cal="220" data-p="4" data-c="30" data-f="9">蘿蔔糕（兩件）— 220 kcal</option>
+              <option value="咖喱魚蛋（十粒）" data-cal="130" data-p="12" data-c="14" data-f="3">咖喱魚蛋（十粒）— 130 kcal</option>
+              <option value="菠蘿包（一個）" data-cal="349" data-p="7" data-c="52" data-f="13">菠蘿包（一個）— 349 kcal</option>
+              <option value="蛋撻（一個）" data-cal="217" data-p="4" data-c="24" data-f="12">蛋撻（一個）— 217 kcal</option>
+              <option value="白方包（一片）" data-cal="137" data-p="4" data-c="25" data-f="2">白方包（一片）— 137 kcal</option>
+              <option value="麥方包（一片）" data-cal="122" data-p="4.5" data-c="22" data-f="1.8">麥方包（一片）— 122 kcal</option>
+              <option value="豆腐花（一碗）" data-cal="120" data-p="6" data-c="18" data-f="3">豆腐花（一碗）— 120 kcal</option>
+              <option value="芝麻糊（一碗）" data-cal="280" data-p="6" data-c="38" data-f="12">芝麻糊（一碗）— 280 kcal</option>
+              <option value="紅豆沙（一碗）" data-cal="225" data-p="6" data-c="46" data-f="1">紅豆沙（一碗）— 225 kcal</option>
+              <option value="雪糕（小球）" data-cal="140" data-p="2.5" data-c="16" data-f="7.5">雪糕（小球）— 140 kcal</option>
+              <option value="蛋白棒（一條）" data-cal="200" data-p="20" data-c="21" data-f="6">蛋白棒（一條）— 200 kcal</option>
+            </optgroup>
+            <optgroup label="🥦 蔬菜、根莖與水果">
               <option value="西蘭花（約180g）" data-cal="63" data-p="4.5" data-c="12" data-f="0.6">西蘭花（約180g）— 63 kcal</option>
+              <option value="白灼菜心（一碟）" data-cal="50" data-p="3" data-c="8" data-f="0.5">白灼菜心（一碟）— 50 kcal</option>
+              <option value="炒菜（半碗含油）" data-cal="80" data-p="2" data-c="6" data-f="5.5">炒菜（半碗含油）— 80 kcal</option>
+              <option value="番茄炒蛋（一碟）" data-cal="220" data-p="12" data-c="10" data-f="15">番茄炒蛋（一碟）— 220 kcal</option>
+              <option value="粟米（一條）" data-cal="99" data-p="3.4" data-c="21" data-f="1.4">粟米（一條）— 99 kcal</option>
+              <option value="番薯（熟100g）" data-cal="90" data-p="2" data-c="21" data-f="0.1">番薯（熟100g）— 90 kcal</option>
               <option value="香蕉（一根）" data-cal="105" data-p="1.3" data-c="27" data-f="0.4">香蕉（一根）— 105 kcal</option>
               <option value="蘋果（一個）" data-cal="92" data-p="0.5" data-c="25" data-f="0.3">蘋果（一個）— 92 kcal</option>
+              <option value="橙（一個）" data-cal="86" data-p="1.7" data-c="22" data-f="0.2">橙（一個）— 86 kcal</option>
+              <option value="奇異果（一個）" data-cal="42" data-p="0.8" data-c="10" data-f="0.4">奇異果（一個）— 42 kcal</option>
               <option value="牛油果（一個）" data-cal="322" data-p="4" data-c="17" data-f="29">牛油果（一個）— 322 kcal</option>
+              <option value="西瓜（一碗）" data-cal="46" data-p="0.9" data-c="12" data-f="0.2">西瓜（一碗）— 46 kcal</option>
+            </optgroup>
+            <optgroup label="🥤 飲品">
+              <option value="美式咖啡（一杯）" data-cal="5" data-p="0.3" data-c="1" data-f="0">美式咖啡（一杯）— 5 kcal</option>
+              <option value="拿鐵（一杯）" data-cal="150" data-p="8" data-c="12" data-f="8">拿鐵（一杯）— 150 kcal</option>
+              <option value="全脂牛奶（一杯）" data-cal="146" data-p="8" data-c="11" data-f="8">全脂牛奶（一杯）— 146 kcal</option>
+              <option value="脫脂牛奶（一杯）" data-cal="82" data-p="8.3" data-c="12" data-f="0.2">脫脂牛奶（一杯）— 82 kcal</option>
               <option value="無糖豆漿（一杯）" data-cal="80" data-p="7" data-c="4" data-f="4">無糖豆漿（一杯）— 80 kcal</option>
+              <option value="甜豆漿（一杯）" data-cal="98" data-p="6" data-c="12" data-f="3">甜豆漿（一杯）— 98 kcal</option>
               <option value="港式奶茶（一杯不加糖）" data-cal="106" data-p="3" data-c="8" data-f="7">港式奶茶（一杯）— 106 kcal</option>
               <option value="凍檸茶（一杯）" data-cal="138" data-p="0" data-c="34" data-f="0">凍檸茶（一杯）— 138 kcal</option>
+              <option value="可樂（一罐）" data-cal="122" data-p="0" data-c="31" data-f="0">可樂（一罐）— 122 kcal</option>
               <option value="珍珠奶茶（一杯）" data-cal="338" data-p="2" data-c="62" data-f="9">珍珠奶茶（一杯）— 338 kcal</option>
+              <option value="運動飲品（一瓶）" data-cal="120" data-p="0" data-c="30" data-f="0">運動飲品（一瓶）— 120 kcal</option>
             </optgroup>
           </select>
-          <input id="foodName" maxlength="60" placeholder="食物名稱" class="col-span-5 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
+          <input id="foodName" list="foodSuggestions" maxlength="60" placeholder="輸入或搜尋食物（如：炸雞、白飯）" class="col-span-5 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
+          <datalist id="foodSuggestions"></datalist>
           <select id="mealType" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2 py-2 text-xs text-slate-300">
             <option value="早餐">早餐</option>
             <option value="午餐" selected>午餐</option>
@@ -369,7 +543,7 @@
 
         <div id="pbLoggedBox" class="hidden rounded-xl bg-indigo-950/50 border border-indigo-700/50 p-3 space-y-2">
           <div class="text-xs text-indigo-200">已登入帳號：<strong id="pbUserEmail"></strong></div>
-          <div class="text-[11px] text-slate-400">已對接集合：<code class="text-indigo-300">fitness_profiles</code>、<code class="text-indigo-300">food_records</code>、<code class="text-indigo-300">accountProfiles</code></div>
+          <div class="text-[11px] text-slate-400">已對接集合：<code class="text-indigo-300">fitness_profiles</code>、<code class="text-indigo-300">food_records</code>、<code class="text-indigo-300">dailySummaries</code></div>
           <button id="pbLogoutBtn" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 px-3 py-1 text-[11px] text-rose-200">登出帳號</button>
         </div>
         <p id="pbModalMsg" class="text-[11px] text-slate-400 leading-relaxed"></p>
@@ -395,9 +569,11 @@
         macroP: $('macroP'), macroC: $('macroC'), macroF: $('macroF'), targetP: $('targetP'),
         waterVal: $('waterVal'), waterBar: $('waterBar'),
         weekChart: $('weekChart'),
-        exerciseChoice: $('exerciseChoice'), exerciseName: $('exerciseName'), met: $('met'), duration: $('duration'),
+        exerciseChoice: $('exerciseChoice'), exerciseName: $('exerciseName'), exerciseSuggestions: $('exerciseSuggestions'),
+        met: $('met'), duration: $('duration'),
         exerciseEstimate: $('exerciseEstimate'), addExercise: $('addExercise'), exerciseList: $('exerciseList'),
-        foodChoice: $('foodChoice'), foodName: $('foodName'), mealType: $('mealType'), calories: $('calories'), servings: $('servings'),
+        foodChoice: $('foodChoice'), foodName: $('foodName'), foodSuggestions: $('foodSuggestions'),
+        mealType: $('mealType'), calories: $('calories'), servings: $('servings'),
         inP: $('inP'), inC: $('inC'), inF: $('inF'),
         foodEstimate: $('foodEstimate'), addFood: $('addFood'), foodList: $('foodList'),
         profileModal: $('profileModal'), openProfileModal: $('openProfileModal'), closeProfileModal: $('closeProfileModal'),
@@ -408,6 +584,21 @@
         pbUrl: $('pbUrl'), resetPbUrl: $('resetPbUrl'), pbIdentity: $('pbIdentity'), pbPassword: $('pbPassword'),
         pbLoginBtn: $('pbLoginBtn'), pbRegisterBtn: $('pbRegisterBtn'), pbLogoutBtn: $('pbLogoutBtn'),
         pbAuthBox: $('pbAuthBox'), pbLoggedBox: $('pbLoggedBox'), pbUserEmail: $('pbUserEmail'), pbModalMsg: $('pbModalMsg')
+      };
+
+      const populateSuggestions = () => {
+        els.exerciseChoice.querySelectorAll('option[value]').forEach(opt => {
+          if (!opt.value) return;
+          const dOpt = document.createElement('option');
+          dOpt.value = opt.value;
+          els.exerciseSuggestions.appendChild(dOpt);
+        });
+        els.foodChoice.querySelectorAll('option[value]').forEach(opt => {
+          if (!opt.value) return;
+          const dOpt = document.createElement('option');
+          dOpt.value = opt.value;
+          els.foodSuggestions.appendChild(dOpt);
+        });
       };
 
       let pb = null;
@@ -588,6 +779,8 @@
 
         if (totalBurn >= goal && totalIntake > 0 && totalOut - totalIntake > 0) {
           els.insightText.textContent = `今日運動已達標（${pct}%），且維持健康熱量赤字，表現非常棒！`;
+        } else if (sumF > 85) {
+          els.insightText.textContent = `今日脂肪攝取已達 ${sumF}g（含炸物或高油餐點），下一餐建議以清蒸、水煮與高纖蔬菜為主。`;
         } else if (record.foods.length > 0 && sumP < recP * 0.6) {
           els.insightText.textContent = `今日蛋白質攝取為 ${sumP}g（建議約 ${recP}g），下一餐可多補充雞胸、魚類或豆製品。`;
         } else if (water < 1000) {
@@ -599,7 +792,7 @@
         renderWeekChart(days, date);
 
         els.exerciseList.innerHTML = record.exercises.length === 0
-          ? '<p class="text-xs text-slate-500 text-center py-4">點擊上方快捷標籤或手動新增運動</p>'
+          ? '<p class="text-xs text-slate-500 text-center py-4">點擊上方快捷標籤或從超過 100 種重訓／有氧中選擇</p>'
           : record.exercises.map((item, idx) => `
             <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-xs">
               <div>
@@ -614,7 +807,7 @@
           `).join('');
 
         els.foodList.innerHTML = record.foods.length === 0
-          ? '<p class="text-xs text-slate-500 text-center py-4">點擊上方快捷標籤或手動新增飲食</p>'
+          ? '<p class="text-xs text-slate-500 text-center py-4">點擊上方快捷標籤或從超過 85 種食物中選擇</p>'
           : record.foods.map((item, idx) => `
             <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-xs">
               <div>
@@ -719,12 +912,20 @@
         });
       });
 
-      els.exerciseChoice.addEventListener('change', (e) => {
-        const opt = e.target.selectedOptions[0];
+      const applyExerciseOption = (opt) => {
         if (!opt || !opt.value) return;
         els.exerciseName.value = opt.value;
         if (opt.dataset.met) els.met.value = opt.dataset.met;
         updateEstimates();
+      };
+
+      els.exerciseChoice.addEventListener('change', (e) => applyExerciseOption(e.target.selectedOptions[0]));
+
+      els.exerciseName.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (!val) return;
+        const match = Array.from(els.exerciseChoice.options).find(o => o.value === val);
+        if (match) applyExerciseOption(match);
       });
 
       ['met', 'duration'].forEach(id => els[id].addEventListener('input', updateEstimates));
@@ -777,8 +978,7 @@
         });
       });
 
-      els.foodChoice.addEventListener('change', (e) => {
-        const opt = e.target.selectedOptions[0];
+      const applyFoodOption = (opt) => {
         if (!opt || !opt.value) return;
         els.foodName.value = opt.value;
         els.calories.value = opt.dataset.cal || '';
@@ -786,6 +986,15 @@
         els.inC.value = opt.dataset.c || '';
         els.inF.value = opt.dataset.f || '';
         updateEstimates();
+      };
+
+      els.foodChoice.addEventListener('change', (e) => applyFoodOption(e.target.selectedOptions[0]));
+
+      els.foodName.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (!val) return;
+        const match = Array.from(els.foodChoice.options).find(o => o.value === val);
+        if (match) applyFoodOption(match);
       });
 
       ['calories', 'servings'].forEach(id => els[id].addEventListener('input', updateEstimates));
@@ -825,7 +1034,6 @@
         render();
       });
 
-      // 刪除飲食紀錄（若已登入則同時刪除雲端 food_records 對應紀錄）
       els.foodList.addEventListener('click', async (e) => {
         const idx = e.target.dataset.delFood;
         if (idx === undefined) return;
@@ -840,7 +1048,6 @@
         }
       });
 
-      // PocketBase 登入
       els.pbLoginBtn.addEventListener('click', async () => {
         const url = els.pbUrl.value.trim().replace(/\/+$/, '') || DEFAULT_PB_URL;
         const identity = els.pbIdentity.value.trim();
@@ -865,7 +1072,6 @@
         }
       });
 
-      // PocketBase 註冊
       els.pbRegisterBtn.addEventListener('click', async () => {
         const url = els.pbUrl.value.trim().replace(/\/+$/, '') || DEFAULT_PB_URL;
         const email = els.pbIdentity.value.trim();
@@ -902,7 +1108,6 @@
         els.pbModalMsg.textContent = '已登出 PocketBase 帳號。';
       });
 
-      // 完整對齊你現有資料庫（fitness_profiles、food_records、accountProfiles、選填 dailySummaries）
       const syncWithPocketBase = async () => {
         const user = getCurrentAuthRecord();
         if (!pb || !pb.authStore.isValid || !user) {
@@ -921,14 +1126,13 @@
           let localDays = getDaysData();
           const syncedParts = [];
 
-          // 1. 同步 fitness_profiles（現有集合：user, weight, height, age, gender, activity, goal, updatedAt）
+          // 1. 同步 fitness_profiles
           try {
             const fpList = await pb.collection('fitness_profiles').getList(1, 1, {
               filter: `user = "${userId}"`
             });
             if (fpList.items.length > 0) {
               const remoteFp = fpList.items[0];
-              // 若本機還是預設值且雲端有值，先拉取雲端設定
               if (!localStorage.getItem(STORAGE_PROFILE) && remoteFp.weight) {
                 localProfile.weight = remoteFp.weight;
                 localProfile.height = remoteFp.height || localProfile.height;
@@ -965,7 +1169,7 @@
             console.warn('fitness_profiles 同步略過:', e.message);
           }
 
-          // 2. 同步 accountProfiles（現有集合：authorUserId, displayName, goalNote, updatedAt）
+          // 2. 同步 accountProfiles
           try {
             const apList = await pb.collection('accountProfiles').getList(1, 1, {
               filter: `authorUserId = "${userId}"`
@@ -993,7 +1197,7 @@
             console.warn('accountProfiles 同步略過:', e.message);
           }
 
-          // 3. 雙向同步 food_records（現有集合：user, clientId, date, name, meal, calories）
+          // 3. 雙向同步 food_records
           try {
             const remoteFoods = await pb.collection('food_records').getFullList({
               filter: `user = "${userId}"`
@@ -1003,7 +1207,6 @@
               if (rf.clientId) remoteByClientId.set(rf.clientId, rf);
             });
 
-            // 將本機尚未上傳的食物寫入 food_records
             for (const dateKey of Object.keys(localDays)) {
               const dayObj = localDays[dateKey];
               if (!dayObj || !Array.isArray(dayObj.foods)) continue;
@@ -1026,7 +1229,6 @@
               }
             }
 
-            // 將雲端 food_records 有、但本機沒有的紀錄拉回本機（如你截圖左側的「白飯」、「牛油果」）
             const localClientIds = new Set();
             Object.values(localDays).forEach(d => (d.foods || []).forEach(f => { if (f.clientId) localClientIds.add(f.clientId); }));
 
@@ -1056,7 +1258,7 @@
             console.warn('food_records 同步略過:', e.message);
           }
 
-          // 4. 若後台有建立 dailySummaries，也同步運動與飲水摘要
+          // 4. 同步 dailySummaries
           try {
             const dsList = await pb.collection('dailySummaries').getList(1, 1, {
               filter: `authorUserId = "${userId}"`
@@ -1086,7 +1288,7 @@
             }
             syncedParts.push('dailySummaries');
           } catch (e) {
-            // 若尚未建立 dailySummaries 則靜默跳過，不阻擋其他表同步
+            console.warn('dailySummaries 同步略過:', e.message);
           }
 
           render();
@@ -1104,6 +1306,7 @@
       els.sync.addEventListener('click', syncWithPocketBase);
 
       // 啟動初始化
+      populateSuggestions();
       initPocketBase();
       loadProfileToInputs();
       updateEstimates();
