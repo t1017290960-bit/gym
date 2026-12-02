@@ -1,14 +1,12 @@
 <!doctype html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FitBurn — 個人運動與飲食能量管理</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FitBurn — 智能能量與運動飲食追蹤</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <!-- Sayo / PocketBase Schema Metadata -->
+  <!-- 引入 PocketBase 官方 JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/pocketbase@0.21.5/dist/pocketbase.umd.js"></script>
   <script type="application/json" id="sayo-db-schema">
     {
       "collections": [
@@ -18,980 +16,724 @@
     }
   </script>
   <style>
-    body {
-      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #020617;
-      color: #e2e8f0;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
-    }
+    body { background: #020617; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
     input, select { color-scheme: dark; }
-    /* 自訂捲軸 */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
+    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); }
+    .ring-progress { transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform: rotate(-90deg); transform-origin: 50% 50%; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- 頂部訊息通知條 (取代 alert) -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- 主容器 -->
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
-
-    <!-- 1. 極簡頂部導覽列 -->
-    <header class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+<body class="min-h-screen pb-12 selection:bg-emerald-500/30">
+  <!-- 頂部極簡導覽列 -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xl shadow-lg shadow-emerald-950/50">
-          🔥
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-lg shadow-lg shadow-emerald-950">🔥</div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">FitBurn</h1>
-            <span id="profileSummaryBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70">
-              65kg · BMR —
+            <h1 class="text-lg font-black tracking-tight text-white">FitBurn</h1>
+            <span id="pbBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-700 px-2.5 py-0.5 text-[11px] text-slate-400">
+              <span id="pbDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="pbStatusText">已連線 Tunnel（未登入）</span>
             </span>
           </div>
-          <p class="text-xs text-slate-400">極簡能量收支 · 運動與飲食追蹤</p>
+          <p class="text-[11px] text-slate-400" id="headerMeta">體重 65 kg · TDEE — kcal</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- 日期選擇與快速切換 -->
-        <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1">
-          <button id="prevDayBtn" title="前一天" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <input id="day" type="date" aria-label="選擇日期" class="bg-transparent px-2 py-1 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none">
-          <button id="nextDayBtn" title="後一天" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <!-- 體態設定按鈕 (開啟抽屜/彈窗) -->
-        <button id="openProfileModal" class="flex items-center gap-1.5 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span>體態設定</span>
-        </button>
-
-        <!-- PocketBase 同步按鈕 -->
-        <button id="sync" class="flex items-center gap-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-indigo-200"></span>
-          <span id="syncText">同步資料</span>
+      <div class="flex items-center gap-2">
+        <input id="day" type="date" class="rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-emerald-500">
+        <button id="openProfileModal" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition">⚙️ 體態設定</button>
+        <button id="openPbModal" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-indigo-300 transition">☁️ 雲端帳號</button>
+        <button id="sync" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition flex items-center gap-1.5">
+          <span>🔄 同步 PocketBase</span>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- 2. 智能每日洞察橫幅 -->
-    <section id="insightBanner" class="rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-950/40 via-slate-900/90 to-indigo-950/30 px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span id="insightIcon" class="text-lg shrink-0">✨</span>
-        <p id="insightText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-          載入今日數據中，開始記錄你的第一筆運動或餐點吧！
-        </p>
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+    <!-- 智能健康洞察橫幅 -->
+    <div id="insightBanner" class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border-l-4 border-l-emerald-500">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+        <span class="text-base">💡</span>
+        <span id="insightText">載入今日數據中...</span>
       </div>
-      <span id="saveStatus" class="hidden md:inline-block text-[11px] text-slate-400 shrink-0">本機已就緒</span>
-    </section>
+      <span id="syncToast" class="text-[11px] text-slate-400 shrink-0"></span>
+    </div>
 
-    <!-- 3. 核心能量收支與微習慣儀表板 -->
+    <!-- 核心儀表板：能量環 + 三大營養素 + 飲水追蹤 -->
     <section class="grid lg:grid-cols-12 gap-4">
+      <!-- 能量環與收支卡片 (佔 7 欄) -->
+      <article class="lg:col-span-7 glass rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-200">今日能量收支總覽</h2>
+          <span id="balanceBadge" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300">尚無飲食紀錄</span>
+        </div>
 
-      <!-- 左側：能量收支環與數據 (7 cols) -->
-      <article class="lg:col-span-7 glass-card rounded-2xl border border-slate-800 p-5 flex flex-col justify-between space-y-5">
-        <div class="flex flex-col sm:flex-row items-center gap-6">
+        <div class="grid sm:grid-cols-2 gap-4 items-center">
           <!-- SVG 運動目標能量環 -->
-          <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
-            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="10" />
-              <circle id="goalRingCircle" cx="60" cy="60" r="50" fill="none" stroke="url(#burnGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" class="transition-all duration-500 ease-out" />
-              <defs>
-                <linearGradient id="burnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#10b981" />
-                  <stop offset="100%" stop-color="#2dd4bf" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span class="text-[11px] text-slate-400">運動消耗</span>
-              <span id="burn" class="text-2xl font-black text-white tracking-tight">0</span>
-              <span id="goalTargetLabel" class="text-[10px] text-emerald-400 font-medium">目標 300 kcal</span>
+          <div class="flex items-center gap-4">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg class="w-24 h-24" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#1e293b" stroke-width="9" fill="transparent" />
+                <circle id="ringCircle" class="ring-progress" cx="50" cy="50" r="40" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" fill="transparent" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="ringPct" class="text-base font-black text-white">0%</span>
+                <span class="text-[10px] text-slate-400">運動目標</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs text-slate-400">已消耗 / 目標</div>
+              <div class="text-lg font-black text-emerald-400"><span id="burn">0</span> <span class="text-xs font-normal text-slate-400">/ <span id="goalDisplay">300</span> kcal</span></div>
+              <div class="text-[11px] text-slate-500">BMR <span id="bmr">—</span> · TDEE <span id="tdee">—</span></div>
             </div>
           </div>
 
-          <!-- 右側關鍵指標網格 -->
-          <div class="flex-1 w-full space-y-3">
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3">
-                <div class="text-[11px] text-slate-400">基礎 BMR</div>
-                <div id="bmr" class="text-base sm:text-lg font-bold text-slate-200 mt-0.5">—</div>
-                <div class="text-[10px] text-slate-500">kcal/天</div>
-              </div>
-              <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3">
-                <div class="text-[11px] text-slate-400">總消耗 TDEE</div>
-                <div id="tdee" class="text-base sm:text-lg font-bold text-slate-200 mt-0.5">—</div>
-                <div class="text-[10px] text-slate-500">含運動 <span id="totalOutVal" class="text-emerald-400">0</span></div>
-              </div>
-              <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3">
-                <div class="text-[11px] text-slate-400">飲食攝取</div>
-                <div id="intake" class="text-base sm:text-lg font-bold text-amber-300 mt-0.5">0</div>
-                <div class="text-[10px] text-slate-500">kcal</div>
-              </div>
+          <!-- 攝取 vs 總消耗比例條 -->
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3.5 space-y-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">飲食攝取</span>
+              <span class="font-bold text-amber-400"><span id="intake">0</span> kcal</span>
             </div>
-
-            <!-- 淨能量差狀態條 -->
-            <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs text-slate-400">今日估算能量差</span>
-                <span id="balance" class="text-sm sm:text-base font-extrabold text-slate-300">尚無飲食紀錄</span>
-              </div>
-              <!-- 攝取 vs 總消耗比例尺 -->
-              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
-                <div id="intakeRatioBar" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all duration-500" style="width: 0%"></div>
-              </div>
-              <p class="text-[10px] text-slate-500">公式：TDEE + 運動消耗 − 飲食攝取（僅供日常健康參考，非醫療建議）</p>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">總消耗 (TDEE+運動)</span>
+              <span class="font-bold text-teal-300"><span id="totalOut">0</span> kcal</span>
             </div>
-          </div>
-        </div>
-
-        <!-- 三大營養素統計膠囊 -->
-        <div class="pt-3 border-t border-slate-800/70 grid grid-cols-3 gap-2.5">
-          <div class="flex items-center justify-between rounded-xl bg-sky-950/25 border border-sky-800/30 px-3 py-2">
-            <div>
-              <div class="text-[11px] text-sky-300 font-medium">蛋白質</div>
-              <div id="macroProtein" class="text-sm font-bold text-white">0 g</div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+              <div id="intakeBar" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
             </div>
-            <span class="text-xs text-sky-400/70 font-semibold">P</span>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-amber-950/25 border border-amber-800/30 px-3 py-2">
-            <div>
-              <div class="text-[11px] text-amber-300 font-medium">碳水化合物</div>
-              <div id="macroCarbs" class="text-sm font-bold text-white">0 g</div>
-            </div>
-            <span class="text-xs text-amber-400/70 font-semibold">C</span>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-rose-950/25 border border-rose-800/30 px-3 py-2">
-            <div>
-              <div class="text-[11px] text-rose-300 font-medium">脂肪</div>
-              <div id="macroFat" class="text-sm font-bold text-white">0 g</div>
-            </div>
-            <span class="text-xs text-rose-400/70 font-semibold">F</span>
+            <p class="text-[10px] text-slate-500 leading-relaxed">估算差 = TDEE + 運動 − 飲食（僅供健康趨勢參考）</p>
           </div>
         </div>
       </article>
 
-      <!-- 右側：飲水追蹤 + 近 7 日趨勢圖 (5 cols) -->
-      <div class="lg:col-span-5 flex flex-col gap-4">
-        <!-- 飲水微習慣打卡 -->
-        <article class="glass-card rounded-2xl border border-slate-800 p-4 space-y-3">
+      <!-- 營養素與飲水打卡卡片 (佔 5 欄) -->
+      <article class="lg:col-span-5 glass rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <!-- 三大營養素進度 -->
+        <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-base">💧</span>
-              <h2 class="text-sm font-bold text-white">每日飲水追蹤</h2>
+            <h2 class="text-sm font-bold text-slate-200">營養素估算</h2>
+            <span class="text-[11px] text-slate-400">蛋白質 / 碳水 / 脂肪</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/70 p-2">
+              <div class="text-[11px] text-sky-400 font-semibold">蛋白質</div>
+              <div class="text-sm font-black text-white mt-0.5"><span id="macroP">0</span>g</div>
+              <div class="text-[10px] text-slate-500">目標 <span id="targetP">100</span>g</div>
             </div>
-            <span class="text-xs font-semibold text-cyan-300"><span id="waterCurrent">0</span> / <span id="waterGoalDisplay">2000</span> ml</span>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/70 p-2">
+              <div class="text-[11px] text-amber-400 font-semibold">碳水</div>
+              <div class="text-sm font-black text-white mt-0.5"><span id="macroC">0</span>g</div>
+              <div class="text-[10px] text-slate-500">能量來源</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/70 p-2">
+              <div class="text-[11px] text-rose-400 font-semibold">脂肪</div>
+              <div class="text-sm font-black text-white mt-0.5"><span id="macroF">0</span>g</div>
+              <div class="text-[10px] text-slate-500">必需脂質</div>
+            </div>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
-            <div id="waterBar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-0.5">
+        </div>
+
+        <!-- 每日飲水微習慣 -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-cyan-300">💧 每日飲水：<span id="waterVal">0</span> / 2000 ml</span>
             <div class="flex gap-1.5">
-              <button data-water="250" class="water-btn rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-700/40 px-2.5 py-1.5 text-xs font-semibold text-cyan-200 transition">+250ml</button>
-              <button data-water="500" class="water-btn rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-700/40 px-2.5 py-1.5 text-xs font-semibold text-cyan-200 transition">+500ml</button>
-            </div>
-            <button id="resetWaterBtn" class="text-[11px] text-slate-500 hover:text-slate-300 px-2 py-1 transition">重設</button>
-          </div>
-        </article>
-
-        <!-- 近 7 日能量收支趨勢圖 (可點擊切換日期) -->
-        <article class="glass-card rounded-2xl border border-slate-800 p-4 flex-1 flex flex-col justify-between space-y-2">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">📊 近 7 日趨勢</h2>
-            <div class="flex items-center gap-3 text-[10px] text-slate-400">
-              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></i>運動</span>
-              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i>飲食</span>
+              <button data-water="250" class="rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-800/60 px-2 py-0.5 text-[11px] text-cyan-200">+250ml</button>
+              <button data-water="500" class="rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-800/60 px-2 py-0.5 text-[11px] text-cyan-200">+500ml</button>
+              <button data-water="-250" class="rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[11px] text-slate-400">-250</button>
             </div>
           </div>
-          <div id="trendChartContainer" class="w-full h-32 pt-2">
-            <!-- 動態生成互動 SVG 長條圖 -->
-          </div>
-          <p class="text-[10px] text-slate-500 text-center">點擊任一日期長條可直接切換檢視該日紀錄</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. 運動與飲食雙欄紀錄區 -->
-    <section class="grid md:grid-cols-2 gap-4">
-
-      <!-- 運動紀錄卡片 -->
-      <article class="glass-card rounded-2xl border border-slate-800 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-white flex items-center gap-2">
-            <span>🏋️</span>
-            <span>運動紀錄</span>
-          </h2>
-          <span id="exerciseCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/50">0 項</span>
-        </div>
-
-        <!-- 一鍵常用運動快速標籤 -->
-        <div class="space-y-1.5">
-          <span class="text-[11px] text-slate-400">一鍵快速加入：</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" class="quick-ex rounded-lg bg-slate-800/80 hover:bg-emerald-900/50 border border-slate-700/70 hover:border-emerald-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="快走" data-met="4.5" data-dur="30">+ 快走 30分</button>
-            <button type="button" class="quick-ex rounded-lg bg-slate-800/80 hover:bg-emerald-900/50 border border-slate-700/70 hover:border-emerald-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="慢跑" data-met="8.5" data-dur="30">+ 慢跑 30分</button>
-            <button type="button" class="quick-ex rounded-lg bg-slate-800/80 hover:bg-emerald-900/50 border border-slate-700/70 hover:border-emerald-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="槓鈴臥推" data-met="6" data-dur="45">+ 重訓 45分</button>
-            <button type="button" class="quick-ex rounded-lg bg-slate-800/80 hover:bg-emerald-900/50 border border-slate-700/70 hover:border-emerald-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="單車／飛輪" data-met="7.5" data-dur="30">+ 飛輪 30分</button>
+          <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+            <div id="waterBar" class="bg-cyan-400 h-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
-
-        <!-- 運動表單 -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <label class="text-xs text-slate-400 col-span-2">分類運動庫
-            <select id="exerciseChoice" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-              <option value="">從運動庫選擇（或直接下方搜尋輸入）</option>
-              <optgroup label="胸部">
-                <option value="槓鈴臥推" data-met="6">槓鈴臥推 (MET 6)</option>
-                <option value="啞鈴平板臥推" data-met="6">啞鈴平板臥推 (MET 6)</option>
-                <option value="上斜槓鈴臥推" data-met="6">上斜槓鈴臥推 (MET 6)</option>
-                <option value="上斜啞鈴臥推" data-met="6">上斜啞鈴臥推 (MET 6)</option>
-                <option value="伏地挺身" data-met="5.5">伏地挺身 (MET 5.5)</option>
-                <option value="滑輪夾胸" data-met="5">滑輪夾胸 (MET 5)</option>
-                <option value="啞鈴飛鳥" data-met="5">啞鈴飛鳥 (MET 5)</option>
-                <option value="蝴蝶機夾胸" data-met="5">蝴蝶機夾胸 (MET 5)</option>
-                <option value="雙槓撐體" data-met="6.5">雙槓撐體 (MET 6.5)</option>
-                <option value="器械胸推" data-met="5.5">器械胸推 (MET 5.5)</option>
-              </optgroup>
-              <optgroup label="背部">
-                <option value="高位下拉" data-met="6">高位下拉 (MET 6)</option>
-                <option value="坐姿划船" data-met="5.5">坐姿划船 (MET 5.5)</option>
-                <option value="單臂啞鈴划船" data-met="6">單臂啞鈴划船 (MET 6)</option>
-                <option value="槓鈴划船" data-met="6.5">槓鈴划船 (MET 6.5)</option>
-                <option value="引體向上" data-met="7.5">引體向上 (MET 7.5)</option>
-                <option value="傳統硬舉" data-met="7.5">傳統硬舉 (MET 7.5)</option>
-                <option value="羅馬尼亞硬舉" data-met="6.5">羅馬尼亞硬舉 (MET 6.5)</option>
-                <option value="農夫走路" data-met="6">農夫走路 (MET 6)</option>
-              </optgroup>
-              <optgroup label="腿部與臀部">
-                <option value="槓鈴深蹲" data-met="7">槓鈴深蹲 (MET 7)</option>
-                <option value="高腳杯深蹲" data-met="5.5">高腳杯深蹲 (MET 5.5)</option>
-                <option value="腿推機" data-met="6">腿推機 (MET 6)</option>
-                <option value="腿屈伸" data-met="5">腿屈伸 (MET 5)</option>
-                <option value="坐姿腿彎舉" data-met="5">坐姿腿彎舉 (MET 5)</option>
-                <option value="保加利亞分腿蹲" data-met="6.5">保加利亞分腿蹲 (MET 6.5)</option>
-                <option value="臀推" data-met="6.5">臀推 (MET 6.5)</option>
-                <option value="壺鈴擺盪" data-met="8">壺鈴擺盪 (MET 8)</option>
-              </optgroup>
-              <optgroup label="肩膀、手臂與核心">
-                <option value="坐姿啞鈴肩推" data-met="5.5">坐姿啞鈴肩推 (MET 5.5)</option>
-                <option value="側平舉" data-met="4.5">側平舉 (MET 4.5)</option>
-                <option value="面拉" data-met="4.5">面拉 (MET 4.5)</option>
-                <option value="二頭彎舉" data-met="4.5">二頭彎舉 (MET 4.5)</option>
-                <option value="三頭下壓" data-met="4.5">三頭下壓 (MET 4.5)</option>
-                <option value="平板支撐" data-met="5">平板支撐 (MET 5)</option>
-                <option value="登山者式" data-met="8">登山者式 (MET 8)</option>
-                <option value="健腹輪" data-met="6">健腹輪 (MET 6)</option>
-              </optgroup>
-              <optgroup label="有氧與球類伸展">
-                <option value="一般散步" data-met="3.5">一般散步 (MET 3.5)</option>
-                <option value="快走" data-met="4.5">快走 (MET 4.5)</option>
-                <option value="跑步機坡度步行" data-met="6">跑步機坡度步行 (MET 6)</option>
-                <option value="慢跑" data-met="8.5">慢跑 (MET 8.5)</option>
-                <option value="跑步" data-met="9.8">跑步 (MET 9.8)</option>
-                <option value="單車／飛輪" data-met="7.5">單車／飛輪 (MET 7.5)</option>
-                <option value="游泳自由式" data-met="7">游泳自由式 (MET 7)</option>
-                <option value="跳繩" data-met="10">跳繩 (MET 10)</option>
-                <option value="羽毛球" data-met="5.5">羽毛球 (MET 5.5)</option>
-                <option value="籃球" data-met="6.5">籃球 (MET 6.5)</option>
-                <option value="划船機" data-met="7">划船機 (MET 7)</option>
-                <option value="HIIT間歇訓練" data-met="8">HIIT間歇訓練 (MET 8)</option>
-                <option value="瑜伽／伸展" data-met="3">瑜伽／伸展 (MET 3)</option>
-                <option value="健行／爬山" data-met="6.5">健行／爬山 (MET 6.5)</option>
-              </optgroup>
-            </select>
-          </label>
-
-          <label class="text-xs text-slate-400 col-span-2">運動名稱
-            <input id="exerciseName" list="exerciseSuggestions" maxlength="60" placeholder="輸入名稱，例如：臥推、快走" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-            <datalist id="exerciseSuggestions"></datalist>
-          </label>
-
-          <label class="text-xs text-slate-400">強度 MET
-            <input id="met" type="number" min="1" max="25" step="0.5" value="5" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-          </label>
-
-          <label class="text-xs text-slate-400">時間（分鐘）
-            <input id="duration" type="number" min="1" max="600" value="30" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-          </label>
-        </div>
-
-        <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800/80 px-3.5 py-2.5">
-          <span class="text-xs text-slate-400">預估消耗熱量</span>
-          <strong id="exerciseEstimate" class="text-sm font-extrabold text-emerald-400">— kcal</strong>
-        </div>
-
-        <button id="addExercise" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-950/40 transition">
-          + 加入運動紀錄
-        </button>
-
-        <!-- 今日運動清單 -->
-        <div id="exerciseList" class="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1"></div>
-      </article>
-
-      <!-- 飲食紀錄卡片 -->
-      <article class="glass-card rounded-2xl border border-slate-800 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-white flex items-center gap-2">
-            <span>🥗</span>
-            <span>飲食紀錄</span>
-          </h2>
-          <span id="foodCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/50">0 項</span>
-        </div>
-
-        <!-- 一鍵常用食物快速標籤 -->
-        <div class="space-y-1.5">
-          <span class="text-[11px] text-slate-400">一鍵快速加入：</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" class="quick-food rounded-lg bg-slate-800/80 hover:bg-amber-900/40 border border-slate-700/70 hover:border-amber-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="水煮蛋（一隻）" data-cal="78" data-p="6.3" data-c="0.6" data-f="5.3">+ 水煮蛋</button>
-            <button type="button" class="quick-food rounded-lg bg-slate-800/80 hover:bg-amber-900/40 border border-slate-700/70 hover:border-amber-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">+ 雞胸100g</button>
-            <button type="button" class="quick-food rounded-lg bg-slate-800/80 hover:bg-amber-900/40 border border-slate-700/70 hover:border-amber-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="白飯（一碗）" data-cal="257" data-p="4.5" data-c="56" data-f="0.5">+ 白飯一碗</button>
-            <button type="button" class="quick-food rounded-lg bg-slate-800/80 hover:bg-amber-900/40 border border-slate-700/70 hover:border-amber-700/60 px-2.5 py-1 text-xs text-slate-200 transition" data-name="乳清蛋白（一勺）" data-cal="120" data-p="24" data-c="3" data-f="1.5">+ 乳清蛋白</button>
-          </div>
-        </div>
-
-        <!-- 飲食表單 -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <label class="text-xs text-slate-400 col-span-2">常見餐點資料庫（含營養素估算）
-            <select id="foodChoice" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
-              <option value="">選擇常見食物（自動帶入熱量與三大營養素）</option>
-              <optgroup label="主食、早餐與麵包">
-                <option value="白飯（一碗，約198g）" data-cal="257" data-p="4.5" data-c="56" data-f="0.5">白飯（一碗）— 257 kcal</option>
-                <option value="白飯（半碗）" data-cal="130" data-p="2.2" data-c="28" data-f="0.2">白飯（半碗）— 130 kcal</option>
-                <option value="糙米飯（一碗，約195g）" data-cal="216" data-p="5" data-c="45" data-f="1.8">糙米飯（一碗）— 216 kcal</option>
-                <option value="白粥（一碗）" data-cal="64" data-p="1.5" data-c="14" data-f="0.2">白粥（一碗）— 64 kcal</option>
-                <option value="燕麥粥（一碗）" data-cal="208" data-p="7" data-c="36" data-f="3.5">燕麥粥（一碗）— 208 kcal</option>
-                <option value="熟意粉（一碗）" data-cal="277" data-p="9.5" data-c="54" data-f="1.6">熟意粉（一碗）— 277 kcal</option>
-                <option value="雲吞麵（一碗）" data-cal="447" data-p="22" data-c="55" data-f="14">雲吞麵（一碗）— 447 kcal</option>
-                <option value="魚蛋米粉（一碗）" data-cal="406" data-p="18" data-c="62" data-f="8">魚蛋米粉（一碗）— 406 kcal</option>
-                <option value="白方包（一片）" data-cal="137" data-p="4" data-c="25" data-f="2">白方包（一片）— 137 kcal</option>
-                <option value="麥方包（一片）" data-cal="122" data-p="5" data-c="21" data-f="2">麥方包（一片）— 122 kcal</option>
-                <option value="菠蘿包（一個）" data-cal="349" data-p="7" data-c="48" data-f="14">菠蘿包（一個）— 349 kcal</option>
-                <option value="蛋撻（一個）" data-cal="217" data-p="4" data-c="22" data-f="12">蛋撻（一個）— 217 kcal</option>
-                <option value="火腿蛋三文治（一份）" data-cal="320" data-p="15" data-c="34" data-f="13">火腿蛋三文治（一份）— 320 kcal</option>
-                <option value="壽司（六件）" data-cal="300" data-p="14" data-c="48" data-f="5">壽司（六件）— 300 kcal</option>
-                <option value="吞拿魚飯糰（一個）" data-cal="210" data-p="8" data-c="36" data-f="3.5">吞拿魚飯糰（一個）— 210 kcal</option>
-              </optgroup>
-              <optgroup label="港式碟頭飯與茶餐廳">
-                <option value="叉燒飯（一碟）" data-cal="1040" data-p="36" data-c="125" data-f="42">叉燒飯（一碟）— 1,040 kcal</option>
-                <option value="海南雞飯（一碟）" data-cal="700" data-p="32" data-c="82" data-f="26">海南雞飯（一碟）— 700 kcal</option>
-                <option value="白切雞飯（一碟）" data-cal="650" data-p="34" data-c="80" data-f="20">白切雞飯（一碟）— 650 kcal</option>
-                <option value="乾炒牛河（一碟）" data-cal="910" data-p="30" data-c="105" data-f="40">乾炒牛河（一碟）— 910 kcal</option>
-                <option value="牛腩湯河粉（一碗）" data-cal="619" data-p="28" data-c="72" data-f="24">牛腩湯河粉（一碗）— 619 kcal</option>
-                <option value="番茄炒蛋飯（一碟）" data-cal="650" data-p="20" data-c="95" data-f="20">番茄炒蛋飯（一碟）— 650 kcal</option>
-                <option value="火腿通粉（一碗）" data-cal="350" data-p="16" data-c="52" data-f="8">火腿通粉（一碗）— 350 kcal</option>
-                <option value="沙嗲牛肉麵（一碗）" data-cal="550" data-p="24" data-c="64" data-f="22">沙嗲牛肉麵（一碗）— 550 kcal</option>
-              </optgroup>
-              <optgroup label="肉、魚、蛋與高蛋白">
-                <option value="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">烤雞胸肉（100g）— 165 kcal</option>
-                <option value="烤雞腿（100g）" data-cal="210" data-p="25" data-c="0" data-f="12">烤雞腿（100g）— 210 kcal</option>
-                <option value="瘦牛肉（100g）" data-cal="200" data-p="28" data-c="0" data-f="9">瘦牛肉（100g）— 200 kcal</option>
-                <option value="三文魚（約178g）" data-cal="367" data-p="39" data-c="0" data-f="22">三文魚（約178g）— 367 kcal</option>
-                <option value="白身魚（約180g）" data-cal="189" data-p="40" data-c="0" data-f="2.5">白身魚（約180g）— 189 kcal</option>
-                <option value="白灼蝦（100g）" data-cal="99" data-p="21" data-c="0.2" data-f="1.1">白灼蝦（100g）— 99 kcal</option>
-                <option value="水煮蛋（一隻）" data-cal="78" data-p="6.3" data-c="0.6" data-f="5.3">水煮蛋（一隻）— 78 kcal</option>
-                <option value="煎蛋（一隻）" data-cal="90" data-p="6.3" data-c="0.6" data-f="7">煎蛋（一隻）— 90 kcal</option>
-                <option value="板豆腐（半磚）" data-cal="114" data-p="12" data-c="3" data-f="6">板豆腐（半磚）— 114 kcal</option>
-                <option value="水浸吞拿魚（一罐）" data-cal="220" data-p="48" data-c="0" data-f="2">水浸吞拿魚（一罐）— 220 kcal</option>
-                <option value="乳清蛋白（一勺）" data-cal="120" data-p="24" data-c="3" data-f="1.5">乳清蛋白（一勺）— 120 kcal</option>
-                <option value="原味希臘乳酪（150g）" data-cal="130" data-p="15" data-c="6" data-f="4">原味希臘乳酪（150g）— 130 kcal</option>
-              </optgroup>
-              <optgroup label="蔬菜與水果">
-                <option value="西蘭花（約180g）" data-cal="63" data-p="5" data-c="12" data-f="0.6">西蘭花（約180g）— 63 kcal</option>
-                <option value="白灼菜心（一碟）" data-cal="50" data-p="3" data-c="7" data-f="1">白灼菜心（一碟）— 50 kcal</option>
-                <option value="香蕉（一根）" data-cal="105" data-p="1.3" data-c="27" data-f="0.4">香蕉（一根）— 105 kcal</option>
-                <option value="蘋果（一個）" data-cal="92" data-p="0.5" data-c="25" data-f="0.3">蘋果（一個）— 92 kcal</option>
-                <option value="奇異果（一個）" data-cal="42" data-p="0.8" data-c="10" data-f="0.4">奇異果（一個）— 42 kcal</option>
-                <option value="牛油果（一個）" data-cal="322" data-p="4" data-c="17" data-f="29">牛油果（一個）— 322 kcal</option>
-                <option value="番薯（熟100g）" data-cal="90" data-p="2" data-c="21" data-f="0.1">番薯（熟100g）— 90 kcal</option>
-              </optgroup>
-              <optgroup label="飲品、點心與小食">
-                <option value="全脂牛奶（一杯）" data-cal="146" data-p="8" data-c="11" data-f="8">全脂牛奶（一杯）— 146 kcal</option>
-                <option value="脫脂牛奶（一杯）" data-cal="82" data-p="8.3" data-c="12" data-f="0.2">脫脂牛奶（一杯）— 82 kcal</option>
-                <option value="無糖豆漿（一杯）" data-cal="80" data-p="7" data-c="4" data-f="4">無糖豆漿（一杯）— 80 kcal</option>
-                <option value="美式咖啡（一杯）" data-cal="5" data-p="0.3" data-c="0" data-f="0">美式咖啡（一杯）— 5 kcal</option>
-                <option value="拿鐵（一杯）" data-cal="150" data-p="8" data-c="12" data-f="7">拿鐵（一杯）— 150 kcal</option>
-                <option value="港式奶茶（一杯，走糖）" data-cal="106" data-p="3" data-c="6" data-f="7.5">港式奶茶（一杯，走糖）— 106 kcal</option>
-                <option value="凍檸茶（一杯）" data-cal="138" data-p="0" data-c="34" data-f="0">凍檸茶（一杯）— 138 kcal</option>
-                <option value="珍珠奶茶（一杯）" data-cal="338" data-p="2" data-c="62" data-f="9">珍珠奶茶（一杯）— 338 kcal</option>
-                <option value="燒賣（四件）" data-cal="232" data-p="12" data-c="18" data-f="12">燒賣（四件）— 232 kcal</option>
-                <option value="蝦餃（四件）" data-cal="200" data-p="11" data-c="24" data-f="6">蝦餃（四件）— 200 kcal</option>
-                <option value="蛋白棒（一條）" data-cal="200" data-p="20" data-c="18" data-f="6">蛋白棒（一條）— 200 kcal</option>
-              </optgroup>
-            </select>
-          </label>
-
-          <label class="text-xs text-slate-400 col-span-2">食物名稱
-            <input id="foodName" list="foodSuggestions" maxlength="60" placeholder="輸入食物，例如：白飯、烤雞胸" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
-            <datalist id="foodSuggestions"></datalist>
-          </label>
-
-          <label class="text-xs text-slate-400">單份熱量 (kcal)
-            <input id="calories" type="number" min="0" max="5000" step="1" placeholder="例如：250" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
-          </label>
-
-          <label class="text-xs text-slate-400">份數 / 數量
-            <input id="servings" type="number" min="0.1" max="20" step="0.1" value="1" class="mt-1 w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
-          </label>
-
-          <!-- 可折疊的營養素細節輸入 -->
-          <div class="col-span-2">
-            <button type="button" id="toggleMacroInputs" class="text-[11px] text-slate-400 hover:text-amber-300 flex items-center gap-1 transition">
-              <span id="macroToggleArrow">▸</span> 選填三大營養素（蛋白質 / 碳水 / 脂肪）
-            </button>
-            <div id="macroInputsBox" class="hidden grid grid-cols-3 gap-2 mt-2">
-              <label class="text-[11px] text-sky-300">蛋白質 (g)
-                <input id="inProtein" type="number" min="0" max="500" step="0.1" placeholder="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs">
-              </label>
-              <label class="text-[11px] text-amber-300">碳水 (g)
-                <input id="inCarbs" type="number" min="0" max="500" step="0.1" placeholder="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs">
-              </label>
-              <label class="text-[11px] text-rose-300">脂肪 (g)
-                <input id="inFat" type="number" min="0" max="500" step="0.1" placeholder="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs">
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800/80 px-3.5 py-2.5">
-          <span class="text-xs text-slate-400">預估攝取熱量</span>
-          <strong id="foodEstimate" class="text-sm font-extrabold text-amber-400">— kcal</strong>
-        </div>
-
-        <button id="addFood" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 py-2.5 text-sm font-bold text-slate-950 shadow-md shadow-amber-950/30 transition">
-          + 加入飲食紀錄
-        </button>
-
-        <!-- 今日飲食清單 -->
-        <div id="foodList" class="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1"></div>
       </article>
     </section>
 
-    <!-- 頁尾簡潔聲明 -->
-    <footer class="text-center text-[11px] text-slate-500 pt-2 pb-6">
-      個人明細與設定安全保存於此瀏覽器裝置 · 跨裝置同步僅傳送個人目標與每日彙總摘要
-    </footer>
-  </div>
-
-  <!-- 體態與目標設定彈窗 (Modal) -->
-  <div id="profileModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-700/80 bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+    <!-- 近 7 日互動趨勢圖 -->
+    <section class="glass rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-lg font-bold text-white">個人體態與每日目標設定</h2>
-          <p class="text-xs text-slate-400">用於精準計算 BMR 基礎代謝與運動消耗</p>
+          <h2 class="text-sm font-bold text-slate-200">近 7 日能量趨勢（點擊日期可切換檢視）</h2>
         </div>
-        <button id="closeProfileModal" class="rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+        <div class="flex items-center gap-3 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>運動消耗</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>飲食攝取</span>
+        </div>
       </div>
+      <div id="weekChart" class="grid grid-cols-7 gap-2 h-28 items-end pt-4 px-1"></div>
+    </section>
 
+    <!-- 運動與飲食紀錄雙欄 -->
+    <section class="grid md:grid-cols-2 gap-4">
+      <!-- 運動紀錄區 -->
+      <article class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">🏋️ 運動紀錄</h2>
+          <span class="text-[11px] text-slate-400">預估：<strong id="exerciseEstimate" class="text-emerald-400">— kcal</strong></span>
+        </div>
+
+        <!-- 一鍵常用運動標籤 -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="快走" data-met="4.5" data-dur="30">🚶 快走 30m</button>
+          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="慢跑" data-met="8.5" data-dur="30">🏃 慢跑 30m</button>
+          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="槓鈴深蹲" data-met="7" data-dur="40">🏋️ 重訓 40m</button>
+          <button type="button" class="quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="單車／飛輪" data-met="7.5" data-dur="45">🚴 飛輪 45m</button>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2">
+          <select id="exerciseChoice" class="col-span-12 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
+            <option value="">選擇分類運動項目（或直接在下方輸入）</option>
+            <optgroup label="有氧運動">
+              <option value="慢速散步" data-met="2.8">慢速散步 (MET 2.8)</option>
+              <option value="快走" data-met="4.5">快走 (MET 4.5)</option>
+              <option value="慢跑" data-met="8.5">慢跑 (MET 8.5)</option>
+              <option value="跑步" data-met="9.8">跑步 (MET 9.8)</option>
+              <option value="單車／飛輪" data-met="7.5">單車／飛輪 (MET 7.5)</option>
+              <option value="游泳" data-met="6">游泳 (MET 6.0)</option>
+              <option value="跳繩" data-met="10">跳繩 (MET 10.0)</option>
+              <option value="划船機" data-met="7">划船機 (MET 7.0)</option>
+              <option value="HIIT間歇訓練" data-met="8">HIIT間歇訓練 (MET 8.0)</option>
+              <option value="羽毛球" data-met="5.5">羽毛球 (MET 5.5)</option>
+              <option value="瑜伽／伸展" data-met="3">瑜伽／伸展 (MET 3.0)</option>
+            </optgroup>
+            <optgroup label="肌力訓練">
+              <option value="槓鈴臥推" data-met="6">槓鈴臥推 (MET 6.0)</option>
+              <option value="伏地挺身" data-met="5.5">伏地挺身 (MET 5.5)</option>
+              <option value="高位下拉" data-met="6">高位下拉 (MET 6.0)</option>
+              <option value="引體向上" data-met="7.5">引體向上 (MET 7.5)</option>
+              <option value="傳統硬舉" data-met="7.5">傳統硬舉 (MET 7.5)</option>
+              <option value="槓鈴深蹲" data-met="7">槓鈴深蹲 (MET 7.0)</option>
+              <option value="保加利亞分腿蹲" data-met="6.5">保加利亞分腿蹲 (MET 6.5)</option>
+              <option value="坐姿啞鈴肩推" data-met="5.5">坐姿啞鈴肩推 (MET 5.5)</option>
+              <option value="平板支撐" data-met="5">平板支撐 (MET 5.0)</option>
+            </optgroup>
+          </select>
+          <input id="exerciseName" maxlength="60" placeholder="運動名稱" class="col-span-6 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
+          <input id="met" type="number" min="1" max="20" step="0.5" value="5" title="強度 MET" placeholder="MET" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
+          <input id="duration" type="number" min="1" max="600" value="30" title="時間(分鐘)" placeholder="分鐘" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
+        </div>
+
+        <button id="addExercise" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 text-xs font-bold text-white transition">＋ 加入運動紀錄</button>
+        <div id="exerciseList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+      </article>
+
+      <!-- 飲食紀錄區 -->
+      <article class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">🥗 飲食紀錄</h2>
+          <span class="text-[11px] text-slate-400">預估：<strong id="foodEstimate" class="text-amber-400">— kcal</strong></span>
+        </div>
+
+        <!-- 一鍵常用飲食標籤 -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="白飯（一碗）" data-cal="257" data-p="4" data-c="56" data-f="0.5">🍚 白飯 257kcal</button>
+          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">🍗 雞胸 165kcal</button>
+          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="水煮蛋（一隻）" data-cal="78" data-p="6.3" data-c="0.6" data-f="5.3">🥚 水煮蛋 78kcal</button>
+          <button type="button" class="quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="無糖豆漿（一杯）" data-cal="80" data-p="7" data-c="4" data-f="4">🥛 無糖豆漿 80kcal</button>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2">
+          <select id="foodChoice" class="col-span-12 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs text-slate-200">
+            <option value="">選擇常見食物（含三大營養素估算）</option>
+            <optgroup label="主食與港式餐點">
+              <option value="白飯（一碗）" data-cal="257" data-p="4.3" data-c="56" data-f="0.4">白飯（一碗）— 257 kcal</option>
+              <option value="糙米飯（一碗）" data-cal="216" data-p="5" data-c="45" data-f="1.8">糙米飯（一碗）— 216 kcal</option>
+              <option value="燕麥粥（一碗）" data-cal="208" data-p="7" data-c="36" data-f="3.5">燕麥粥（一碗）— 208 kcal</option>
+              <option value="雲吞麵（一碗）" data-cal="447" data-p="22" data-c="58" data-f="13">雲吞麵（一碗）— 447 kcal</option>
+              <option value="魚蛋米粉（一碗）" data-cal="406" data-p="18" data-c="62" data-f="8">魚蛋米粉（一碗）— 406 kcal</option>
+              <option value="火腿蛋三文治（一份）" data-cal="320" data-p="15" data-c="34" data-f="13">火腿蛋三文治（一份）— 320 kcal</option>
+              <option value="海南雞飯（一碟）" data-cal="700" data-p="34" data-c="78" data-f="26">海南雞飯（一碟）— 700 kcal</option>
+              <option value="叉燒飯（一碟）" data-cal="1040" data-p="38" data-c="115" data-f="45">叉燒飯（一碟）— 1,040 kcal</option>
+              <option value="燒賣（四件）" data-cal="232" data-p="12" data-c="18" data-f="12">燒賣（四件）— 232 kcal</option>
+              <option value="蝦餃（四件）" data-cal="200" data-p="11" data-c="22" data-f="7">蝦餃（四件）— 200 kcal</option>
+            </optgroup>
+            <optgroup label="高蛋白肉類與蛋奶">
+              <option value="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">烤雞胸肉（100g）— 165 kcal</option>
+              <option value="瘦牛肉（100g）" data-cal="200" data-p="26" data-c="0" data-f="10">瘦牛肉（100g）— 200 kcal</option>
+              <option value="三文魚（約178g）" data-cal="367" data-p="39" data-c="0" data-f="22">三文魚（約178g）— 367 kcal</option>
+              <option value="水煮蛋（一隻）" data-cal="78" data-p="6.3" data-c="0.6" data-f="5.3">水煮蛋（一隻）— 78 kcal</option>
+              <option value="板豆腐（半磚）" data-cal="114" data-p="12" data-c="3" data-f="6">板豆腐（半磚）— 114 kcal</option>
+              <option value="乳清蛋白（一勺）" data-cal="120" data-p="24" data-c="3" data-f="1.5">乳清蛋白（一勺）— 120 kcal</option>
+              <option value="原味希臘乳酪（150g）" data-cal="130" data-p="15" data-c="6" data-f="4">原味希臘乳酪（150g）— 130 kcal</option>
+            </optgroup>
+            <optgroup label="蔬果與飲品">
+              <option value="西蘭花（約180g）" data-cal="63" data-p="4.5" data-c="12" data-f="0.6">西蘭花（約180g）— 63 kcal</option>
+              <option value="香蕉（一根）" data-cal="105" data-p="1.3" data-c="27" data-f="0.4">香蕉（一根）— 105 kcal</option>
+              <option value="蘋果（一個）" data-cal="92" data-p="0.5" data-c="25" data-f="0.3">蘋果（一個）— 92 kcal</option>
+              <option value="牛油果（一個）" data-cal="322" data-p="4" data-c="17" data-f="29">牛油果（一個）— 322 kcal</option>
+              <option value="無糖豆漿（一杯）" data-cal="80" data-p="7" data-c="4" data-f="4">無糖豆漿（一杯）— 80 kcal</option>
+              <option value="港式奶茶（一杯不加糖）" data-cal="106" data-p="3" data-c="8" data-f="7">港式奶茶（一杯）— 106 kcal</option>
+              <option value="凍檸茶（一杯）" data-cal="138" data-p="0" data-c="34" data-f="0">凍檸茶（一杯）— 138 kcal</option>
+              <option value="珍珠奶茶（一杯）" data-cal="338" data-p="2" data-c="62" data-f="9">珍珠奶茶（一杯）— 338 kcal</option>
+            </optgroup>
+          </select>
+          <input id="foodName" maxlength="60" placeholder="食物名稱" class="col-span-6 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
+          <input id="calories" type="number" min="0" max="5000" placeholder="kcal" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
+          <input id="servings" type="number" min="0.1" max="20" step="0.1" value="1" title="份數" placeholder="份數" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
+          <!-- 營養素微調欄位 -->
+          <div class="col-span-12 grid grid-cols-3 gap-2">
+            <input id="inP" type="number" min="0" max="500" step="0.5" placeholder="蛋白質(g)" class="rounded-lg bg-slate-950/80 border border-slate-800 px-2 py-1 text-[11px] text-sky-300 text-center">
+            <input id="inC" type="number" min="0" max="500" step="0.5" placeholder="碳水(g)" class="rounded-lg bg-slate-950/80 border border-slate-800 px-2 py-1 text-[11px] text-amber-300 text-center">
+            <input id="inF" type="number" min="0" max="500" step="0.5" placeholder="脂肪(g)" class="rounded-lg bg-slate-950/80 border border-slate-800 px-2 py-1 text-[11px] text-rose-300 text-center">
+          </div>
+        </div>
+
+        <button id="addFood" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 py-2 text-xs font-bold text-slate-950 transition">＋ 加入飲食紀錄</button>
+        <div id="foodList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- 彈窗 1：個人體態與目標設定 -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-lg rounded-2xl p-5 space-y-4 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-white">⚙️ 個人體態與每日目標</h3>
+        <button id="closeProfileModal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <label class="text-xs text-slate-400">顯示暱稱
+          <input id="displayName" type="text" placeholder="健身夥伴" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+        </label>
         <label class="text-xs text-slate-400">體重 (kg)
-          <input id="weight" type="number" min="30" max="250" step="0.1" value="65" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
+          <input id="weight" type="number" min="30" max="250" step="0.1" value="65" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
         </label>
         <label class="text-xs text-slate-400">身高 (cm)
-          <input id="height" type="number" min="100" max="250" step="1" value="170" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
+          <input id="height" type="number" min="100" max="250" value="170" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
         </label>
         <label class="text-xs text-slate-400">年齡
-          <input id="age" type="number" min="15" max="100" step="1" value="30" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
+          <input id="age" type="number" min="15" max="100" value="30" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
         </label>
         <label class="text-xs text-slate-400">生理性別
-          <select id="gender" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
-            <option value="male">男性</option>
-            <option value="female">女性</option>
+          <select id="gender" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+            <option value="male">男</option>
+            <option value="female">女</option>
           </select>
         </label>
-        <label class="text-xs text-slate-400 col-span-2">日常活動係數
-          <select id="activity" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
-            <option value="1.2">久坐少動 (辦公室/極少運動 ×1.2)</option>
-            <option value="1.375" selected>輕度活動 (每週運動 1-3 天 ×1.375)</option>
-            <option value="1.55">中度活動 (每週運動 3-5 天 ×1.55)</option>
-            <option value="1.725">高度活動 (每週運動 6-7 天 ×1.725)</option>
+        <label class="text-xs text-slate-400">活動係數
+          <select id="activity" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+            <option value="1.2">久坐少動 (1.2)</option>
+            <option value="1.375" selected>輕度活動 (1.375)</option>
+            <option value="1.55">中度活動 (1.55)</option>
+            <option value="1.725">高度活動 (1.725)</option>
           </select>
         </label>
-        <label class="text-xs text-slate-400 col-span-2 sm:col-span-2">每日運動消耗目標 (kcal)
-          <input id="goal" type="number" min="50" max="3000" step="50" value="300" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
-        </label>
-        <label class="text-xs text-slate-400">飲水目標 (ml)
-          <input id="waterGoalInput" type="number" min="500" max="6000" step="250" value="2000" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-white">
+        <label class="text-xs text-slate-400 sm:col-span-3">每日運動消耗目標 (kcal)
+          <input id="goal" type="number" min="0" max="3000" step="50" value="300" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
         </label>
       </div>
-
-      <!-- 資料匯出/匯入備份區 -->
-      <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button type="button" id="exportJsonBtn" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-300 transition">匯出 JSON 備份</button>
-          <label class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-300 cursor-pointer transition">
-            匯入還原
-            <input id="importJsonInput" type="file" accept=".json" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <div class="flex gap-2">
+          <button id="exportJson" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[11px] text-slate-300">匯出 JSON 備份</button>
+          <label class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[11px] text-slate-300 cursor-pointer">
+            匯入還原<input id="importJson" type="file" accept=".json" class="hidden">
           </label>
         </div>
-        <button id="saveProfile" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white transition">
-          儲存並套用
-        </button>
+        <button id="saveProfile" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white">儲存並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：PocketBase 雲端連線設定 -->
+  <div id="pbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl border border-indigo-500/30">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-white">☁️ PocketBase 雲端連線設定</h3>
+        <button id="closePbModal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <label class="block text-xs text-slate-400">
+          <div class="flex justify-between items-center">
+            <span>PocketBase 伺服器網址 (URL)</span>
+            <button id="resetPbUrl" type="button" class="text-[11px] text-indigo-400 hover:underline">重設為預設 Tunnel</button>
+          </div>
+          <input id="pbUrl" type="url" value="https://equally-states-transmission-gate.trycloudflare.com" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+        </label>
+
+        <div id="pbAuthBox" class="space-y-2.5 pt-1">
+          <label class="block text-xs text-slate-400">帳號 Email / Username
+            <input id="pbIdentity" type="text" placeholder="user@example.com" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+          </label>
+          <label class="block text-xs text-slate-400">密碼
+            <input id="pbPassword" type="password" placeholder="••••••••（至少 8 碼）" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+          </label>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="pbLoginBtn" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 py-2 text-xs font-bold text-white">登入並同步</button>
+            <button id="pbRegisterBtn" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 text-xs font-bold text-slate-200">註冊新帳號</button>
+          </div>
+        </div>
+
+        <div id="pbLoggedBox" class="hidden rounded-xl bg-indigo-950/50 border border-indigo-700/50 p-3 space-y-2">
+          <div class="text-xs text-indigo-200">已登入帳號：<strong id="pbUserEmail"></strong></div>
+          <div class="text-[11px] text-slate-400">同步資料表：<code class="text-indigo-300">dailySummaries</code>, <code class="text-indigo-300">accountProfiles</code></div>
+          <button id="pbLogoutBtn" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 px-3 py-1 text-[11px] text-rose-200">登出帳號</button>
+        </div>
+        <p id="pbModalMsg" class="text-[11px] text-slate-400 leading-relaxed"></p>
       </div>
     </div>
   </div>
 
   <script>
     (() => {
+      const DEFAULT_PB_URL = 'https://equally-states-transmission-gate.trycloudflare.com';
       const STORAGE_PROFILE = 'fitburn_profile_v2';
       const STORAGE_DAYS = 'fitburn_days_v2';
+      const STORAGE_PB_URL = 'fitburn_pb_url';
 
       const $ = (id) => document.getElementById(id);
       const els = {
-        day: $('day'),
-        prevDayBtn: $('prevDayBtn'),
-        nextDayBtn: $('nextDayBtn'),
-        sync: $('sync'),
-        syncText: $('syncText'),
-        syncDot: $('syncDot'),
-        profileSummaryBadge: $('profileSummaryBadge'),
-        openProfileModal: $('openProfileModal'),
-        closeProfileModal: $('closeProfileModal'),
-        profileModal: $('profileModal'),
-        weight: $('weight'),
-        height: $('height'),
-        age: $('age'),
-        gender: $('gender'),
-        activity: $('activity'),
-        goal: $('goal'),
-        waterGoalInput: $('waterGoalInput'),
-        saveProfile: $('saveProfile'),
-        saveStatus: $('saveStatus'),
-        exportJsonBtn: $('exportJsonBtn'),
-        importJsonInput: $('importJsonInput'),
-        insightIcon: $('insightIcon'),
-        insightText: $('insightText'),
-        goalRingCircle: $('goalRingCircle'),
-        goalTargetLabel: $('goalTargetLabel'),
-        bmr: $('bmr'),
-        tdee: $('tdee'),
-        totalOutVal: $('totalOutVal'),
-        burn: $('burn'),
-        intake: $('intake'),
-        balance: $('balance'),
-        intakeRatioBar: $('intakeRatioBar'),
-        macroProtein: $('macroProtein'),
-        macroCarbs: $('macroCarbs'),
-        macroFat: $('macroFat'),
-        waterCurrent: $('waterCurrent'),
-        waterGoalDisplay: $('waterGoalDisplay'),
-        waterBar: $('waterBar'),
-        resetWaterBtn: $('resetWaterBtn'),
-        trendChartContainer: $('trendChartContainer'),
-        exerciseCountBadge: $('exerciseCountBadge'),
-        exerciseChoice: $('exerciseChoice'),
-        exerciseName: $('exerciseName'),
-        exerciseSuggestions: $('exerciseSuggestions'),
-        met: $('met'),
-        duration: $('duration'),
-        exerciseEstimate: $('exerciseEstimate'),
-        addExercise: $('addExercise'),
-        exerciseList: $('exerciseList'),
-        foodCountBadge: $('foodCountBadge'),
-        foodChoice: $('foodChoice'),
-        foodName: $('foodName'),
-        foodSuggestions: $('foodSuggestions'),
-        calories: $('calories'),
-        servings: $('servings'),
-        toggleMacroInputs: $('toggleMacroInputs'),
-        macroToggleArrow: $('macroToggleArrow'),
-        macroInputsBox: $('macroInputsBox'),
-        inProtein: $('inProtein'),
-        inCarbs: $('inCarbs'),
-        inFat: $('inFat'),
-        foodEstimate: $('foodEstimate'),
-        addFood: $('addFood'),
-        foodList: $('foodList')
+        day: $('day'), sync: $('sync'), syncToast: $('syncToast'),
+        pbBadge: $('pbBadge'), pbDot: $('pbDot'), pbStatusText: $('pbStatusText'),
+        headerMeta: $('headerMeta'), insightText: $('insightText'),
+        ringCircle: $('ringCircle'), ringPct: $('ringPct'),
+        burn: $('burn'), goalDisplay: $('goalDisplay'), bmr: $('bmr'), tdee: $('tdee'),
+        intake: $('intake'), totalOut: $('totalOut'), intakeBar: $('intakeBar'), balanceBadge: $('balanceBadge'),
+        macroP: $('macroP'), macroC: $('macroC'), macroF: $('macroF'), targetP: $('targetP'),
+        waterVal: $('waterVal'), waterBar: $('waterBar'),
+        weekChart: $('weekChart'),
+        exerciseChoice: $('exerciseChoice'), exerciseName: $('exerciseName'), met: $('met'), duration: $('duration'),
+        exerciseEstimate: $('exerciseEstimate'), addExercise: $('addExercise'), exerciseList: $('exerciseList'),
+        foodChoice: $('foodChoice'), foodName: $('foodName'), calories: $('calories'), servings: $('servings'),
+        inP: $('inP'), inC: $('inC'), inF: $('inF'),
+        foodEstimate: $('foodEstimate'), addFood: $('addFood'), foodList: $('foodList'),
+        profileModal: $('profileModal'), openProfileModal: $('openProfileModal'), closeProfileModal: $('closeProfileModal'),
+        displayName: $('displayName'), weight: $('weight'), height: $('height'), age: $('age'),
+        gender: $('gender'), activity: $('activity'), goal: $('goal'), saveProfile: $('saveProfile'),
+        exportJson: $('exportJson'), importJson: $('importJson'),
+        pbModal: $('pbModal'), openPbModal: $('openPbModal'), closePbModal: $('closePbModal'),
+        pbUrl: $('pbUrl'), resetPbUrl: $('resetPbUrl'), pbIdentity: $('pbIdentity'), pbPassword: $('pbPassword'),
+        pbLoginBtn: $('pbLoginBtn'), pbRegisterBtn: $('pbRegisterBtn'), pbLogoutBtn: $('pbLogoutBtn'),
+        pbAuthBox: $('pbAuthBox'), pbLoggedBox: $('pbLoggedBox'), pbUserEmail: $('pbUserEmail'), pbModalMsg: $('pbModalMsg')
       };
 
-      // 非阻塞 Toast 通知
-      const showToast = (msg, type = 'success') => {
-        const container = $('toastContainer');
-        const el = document.createElement('div');
-        const styles = type === 'error'
-          ? 'bg-rose-950/95 border-rose-700/70 text-rose-200'
-          : 'bg-slate-900/95 border-emerald-700/60 text-emerald-200';
-        el.className = `pointer-events-auto rounded-xl border px-4 py-2.5 text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${styles}`;
-        el.textContent = msg;
-        container.appendChild(el);
-        requestAnimationFrame(() => {
-          el.classList.remove('translate-y-2', 'opacity-0');
-        });
-        setTimeout(() => {
-          el.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => el.remove(), 300);
-        }, 2800);
+      // 初始化 PocketBase 實例（預設指向你的 Cloudflare Tunnel）
+      let pb = null;
+      const getCurrentAuthRecord = () => pb?.authStore?.record || pb?.authStore?.model || null;
+
+      const initPocketBase = (customUrl) => {
+        const targetUrl = (customUrl || localStorage.getItem(STORAGE_PB_URL) || DEFAULT_PB_URL).trim().replace(/\/+$/, '');
+        localStorage.setItem(STORAGE_PB_URL, targetUrl);
+        els.pbUrl.value = targetUrl;
+        if (window.PocketBase) {
+          pb = new window.PocketBase(targetUrl);
+          pb.autoCancellation(false);
+        }
+        updatePbAuthUI();
       };
 
-      // 日期工具函式
-      const formatDateOffset = (baseDateStr, offsetDays) => {
-        const [y, m, d] = baseDateStr.split('-').map(Number);
-        const dt = new Date(y, m - 1, d + offsetDays);
-        const yy = dt.getFullYear();
-        const mm = String(dt.getMonth() + 1).padStart(2, '0');
-        const dd = String(dt.getDate()).padStart(2, '0');
-        return `${yy}-${mm}-${dd}`;
+      const updatePbAuthUI = () => {
+        const user = getCurrentAuthRecord();
+        if (pb && pb.authStore && pb.authStore.isValid && user) {
+          els.pbDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+          els.pbStatusText.textContent = user.email || user.username || '已連線';
+          els.pbAuthBox.classList.add('hidden');
+          els.pbLoggedBox.classList.remove('hidden');
+          els.pbUserEmail.textContent = user.email || user.username || user.id;
+        } else {
+          els.pbDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          els.pbStatusText.textContent = '已連線 Tunnel（未登入）';
+          els.pbAuthBox.classList.remove('hidden');
+          els.pbLoggedBox.classList.add('hidden');
+        }
       };
 
-      const getTodayStr = () => {
-        const now = new Date();
-        const yy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        return `${yy}-${mm}-${dd}`;
+      const getTodayStr = (offsetDays = 0) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
       };
-
       els.day.value = getTodayStr();
 
-      // 填充 datalist 提示清單
-      const populateDatalists = () => {
-        const exSeen = new Set();
-        els.exerciseChoice.querySelectorAll('option[value]').forEach(opt => {
-          if (opt.value && !exSeen.has(opt.value)) {
-            exSeen.add(opt.value);
-            const o = document.createElement('option');
-            o.value = opt.value;
-            els.exerciseSuggestions.appendChild(o);
-          }
-        });
-
-        const foodSeen = new Set();
-        els.foodChoice.querySelectorAll('option[value]').forEach(opt => {
-          if (opt.value && !foodSeen.has(opt.value)) {
-            foodSeen.add(opt.value);
-            const o = document.createElement('option');
-            o.value = opt.value;
-            els.foodSuggestions.appendChild(o);
-          }
-        });
+      // 讀寫本機資料
+      const getProfile = () => {
+        try {
+          return Object.assign({
+            displayName: '健身夥伴', weight: 65, height: 170, age: 30, gender: 'male', activity: '1.375', goal: 300
+          }, JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}'));
+        } catch {
+          return { displayName: '健身夥伴', weight: 65, height: 170, age: 30, gender: 'male', activity: '1.375', goal: 300 };
+        }
       };
 
-      // 讀取與儲存資料
-      const loadProfile = () => {
-        try {
-          // 兼容舊版 v1 資料遷移
-          const raw = localStorage.getItem(STORAGE_PROFILE) || localStorage.getItem('fitburn_profile_v1');
-          if (!raw) return;
-          const p = JSON.parse(raw);
-          if (p.weight) els.weight.value = p.weight;
-          if (p.height) els.height.value = p.height;
-          if (p.age) els.age.value = p.age;
-          if (p.gender) els.gender.value = p.gender;
-          if (p.activity) els.activity.value = p.activity;
-          if (p.goal !== undefined) els.goal.value = p.goal;
-          if (p.waterGoal) els.waterGoalInput.value = p.waterGoal;
-        } catch (e) {
-          console.error('讀取設定失敗', e);
-        }
+      const loadProfileToInputs = () => {
+        const p = getProfile();
+        els.displayName.value = p.displayName;
+        els.weight.value = p.weight;
+        els.height.value = p.height;
+        els.age.value = p.age;
+        els.gender.value = p.gender;
+        els.activity.value = p.activity;
+        els.goal.value = p.goal;
       };
 
       const getDaysData = () => {
-        try {
-          const raw = localStorage.getItem(STORAGE_DAYS) || localStorage.getItem('fitburn_days_v1');
-          return JSON.parse(raw || '{}');
-        } catch {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem(STORAGE_DAYS) || '{}'); }
+        catch { return {}; }
       };
 
-      const saveDaysData = (days) => {
-        localStorage.setItem(STORAGE_DAYS, JSON.stringify(days));
-        els.saveStatus.textContent = `已儲存 · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-      };
+      const saveDaysData = (days) => localStorage.setItem(STORAGE_DAYS, JSON.stringify(days));
 
-      const getCurrentDayRecord = () => {
+      const getDayRecord = (dateStr = els.day.value) => {
         const days = getDaysData();
-        const d = els.day.value || getTodayStr();
-        if (!days[d]) days[d] = { exercises: [], foods: [], water: 0 };
-        if (!Array.isArray(days[d].exercises)) days[d].exercises = [];
-        if (!Array.isArray(days[d].foods)) days[d].foods = [];
-        if (typeof days[d].water !== 'number') days[d].water = 0;
-        return { days, date: d, record: days[d] };
+        if (!days[dateStr]) days[dateStr] = { exercises: [], foods: [], water: 0 };
+        if (days[dateStr].water === undefined) days[dateStr].water = 0;
+        return { days, date: dateStr, record: days[dateStr] };
       };
 
-      // Mifflin-St Jeor 代謝計算
-      const calcMetabolism = () => {
-        const w = parseFloat(els.weight.value) || 0;
-        const h = parseFloat(els.height.value) || 0;
-        const a = parseFloat(els.age.value) || 0;
-        const act = parseFloat(els.activity.value) || 1.375;
-        if (w <= 0 || h <= 0 || a <= 0) return { bmr: 0, tdee: 0 };
-        const base = 10 * w + 6.25 * h - 5 * a + (els.gender.value === 'male' ? 5 : -161);
-        const bmr = Math.max(0, Math.round(base));
+      // 代謝計算
+      const calcMetabolism = (p = getProfile()) => {
+        const w = parseFloat(p.weight) || 65;
+        const h = parseFloat(p.height) || 170;
+        const a = parseFloat(p.age) || 30;
+        const act = parseFloat(p.activity) || 1.375;
+        const bmr = Math.max(0, Math.round(10 * w + 6.25 * h - 5 * a + (p.gender === 'male' ? 5 : -161)));
         const tdee = Math.round(bmr * act);
         return { bmr, tdee };
       };
 
-      // 更新即時預估數字
       const updateEstimates = () => {
-        const w = parseFloat(els.weight.value) || 65;
-        const met = parseFloat(els.met.value) || 0;
-        const dur = parseFloat(els.duration.value) || 0;
-        const exKcal = Math.round(met * w * (dur / 60));
+        const w = parseFloat(getProfile().weight) || 65;
+        const exKcal = Math.round((parseFloat(els.met.value) || 0) * w * ((parseFloat(els.duration.value) || 0) / 60));
         els.exerciseEstimate.textContent = exKcal > 0 ? `${exKcal} kcal` : '— kcal';
 
-        const cal = parseFloat(els.calories.value) || 0;
-        const srv = parseFloat(els.servings.value) || 0;
-        const foodKcal = Math.round(cal * srv);
+        const foodKcal = Math.round((parseFloat(els.calories.value) || 0) * (parseFloat(els.servings.value) || 0));
         els.foodEstimate.textContent = foodKcal > 0 ? `${foodKcal} kcal` : '— kcal';
       };
 
-      // 生成動態智能健康洞察
-      const updateInsight = ({ tdee, totalBurn, totalIntake, totalProtein, water, waterGoal, goal }) => {
-        if (totalBurn === 0 && totalIntake === 0 && water === 0) {
-          els.insightIcon.textContent = '✨';
-          els.insightText.textContent = `今日基礎代謝約 ${tdee.toLocaleString()} kcal。先喝一杯水，或從下方快速按鈕記錄第一餐吧！`;
-          return;
-        }
-        const diff = (tdee + totalBurn) - totalIntake;
-        if (totalBurn >= goal && goal > 0 && water >= waterGoal) {
-          els.insightIcon.textContent = '🏆';
-          els.insightText.textContent = `太棒了！今日運動目標（${totalBurn} kcal）與飲水目標（${water} ml）雙雙達成，繼續保持節奏！`;
-        } else if (totalBurn > 0 && totalProtein < 40 && totalIntake > 0) {
-          els.insightIcon.textContent = '🥩';
-          els.insightText.textContent = `今日已消耗 ${totalBurn} kcal 運動熱量，目前蛋白質攝取 ${Math.round(totalProtein)}g，建議補充雞胸肉、水煮蛋或乳清協助肌肉修復。`;
-        } else if (totalIntake > 0 && diff > 900) {
-          els.insightIcon.textContent = '⚖️';
-          els.insightText.textContent = `目前預估熱量赤字達 ${diff.toLocaleString()} kcal，請留意營養均衡與飽足感，避免過度節食影響代謝。`;
-        } else if (totalIntake > 0 && diff < -400) {
-          els.insightIcon.textContent = '🔥';
-          els.insightText.textContent = `今日飲食攝取已超出總消耗約 ${Math.abs(diff).toLocaleString()} kcal，晚間可安排 30 分鐘快走或伸展平衡能量。`;
-        } else {
-          els.insightIcon.textContent = '💡';
-          els.insightText.textContent = `目前能量狀態平穩（運動 ${totalBurn} kcal · 攝取 ${totalIntake} kcal），距離飲水目標還差 ${Math.max(0, waterGoal - water)} ml。`;
-        }
-      };
-
-      // 渲染近 7 日 SVG 互動趨勢圖
-      const renderTrendChart = (daysMap, activeDate) => {
+      // 渲染近 7 日互動趨勢長條圖
+      const renderWeekChart = (daysData, activeDate) => {
         const dates = [];
-        for (let i = -6; i <= 0; i++) {
-          dates.push(formatDateOffset(activeDate, i));
-        }
+        for (let i = 6; i >= 0; i--) dates.push(getTodayStr(-i));
 
+        let maxVal = 500;
         const stats = dates.map(d => {
-          const rec = daysMap[d] || { exercises: [], foods: [] };
+          const rec = daysData[d] || { exercises: [], foods: [] };
           const burn = (rec.exercises || []).reduce((s, x) => s + (x.kcal || 0), 0);
           const intake = (rec.foods || []).reduce((s, x) => s + (x.kcal || 0), 0);
-          return { date: d, label: d.slice(5).replace('-', '/'), burn, intake };
+          maxVal = Math.max(maxVal, burn, intake);
+          return { date: d, label: d.slice(5), burn, intake };
         });
 
-        const maxVal = Math.max(1000, ...stats.map(s => Math.max(s.burn * 2.5, s.intake)));
-
-        const barsHtml = stats.map(item => {
-          const isSelected = item.date === activeDate;
-          const intakeH = Math.min(100, Math.round((item.intake / maxVal) * 100));
-          const burnH = Math.min(100, Math.round(((item.burn * 2.2) / maxVal) * 100));
+        els.weekChart.innerHTML = stats.map(s => {
+          const hBurn = Math.max(4, Math.round((s.burn / maxVal) * 76));
+          const hIn = Math.max(4, Math.round((s.intake / maxVal) * 76));
+          const isSelected = s.date === activeDate;
           return `
-            <button type="button" data-jump-date="${item.date}" title="${item.date}&#10;飲食: ${item.intake} kcal&#10;運動: ${item.burn} kcal"
-              class="group flex-1 flex flex-col items-center gap-1.5 focus:outline-none">
-              <div class="w-full h-20 rounded-lg ${isSelected ? 'bg-slate-800/90 ring-1 ring-emerald-500/60' : 'bg-slate-950/60 group-hover:bg-slate-800/50'} px-1.5 pt-2 pb-1 flex items-end justify-center gap-1 transition">
-                <div class="w-2 rounded-t bg-emerald-400 transition-all duration-300" style="height: ${Math.max(item.burn > 0 ? 10 : 3, burnH)}%"></div>
-                <div class="w-2 rounded-t bg-amber-400 transition-all duration-300" style="height: ${Math.max(item.intake > 0 ? 10 : 3, intakeH)}%"></div>
+            <button data-pick-date="${s.date}" class="group flex flex-col items-center justify-end h-full rounded-xl p-1 transition ${isSelected ? 'bg-slate-800/90 ring-1 ring-emerald-500/60' : 'hover:bg-slate-900/70'}" title="${s.date}: 運動 ${s.burn} / 飲食 ${s.intake} kcal">
+              <div class="flex items-end gap-1 h-20">
+                <div class="w-2.5 sm:w-3 rounded-t bg-emerald-500 transition-all" style="height:${hBurn}px"></div>
+                <div class="w-2.5 sm:w-3 rounded-t bg-amber-400 transition-all" style="height:${hIn}px"></div>
               </div>
-              <span class="text-[10px] ${isSelected ? 'text-emerald-300 font-bold' : 'text-slate-500 group-hover:text-slate-300'}">${item.label}</span>
+              <span class="mt-1.5 text-[10px] ${isSelected ? 'text-emerald-300 font-bold' : 'text-slate-400'}">${s.label}</span>
             </button>
           `;
         }).join('');
-
-        els.trendChartContainer.innerHTML = `<div class="flex items-stretch justify-between gap-1.5 h-full">${barsHtml}</div>`;
       };
 
-      const escapeHtml = (str) => String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
-      // 主畫面渲染函式
+      // 主渲染函式
       const render = () => {
-        const { bmr, tdee } = calcMetabolism();
-        const w = parseFloat(els.weight.value) || 65;
-        els.bmr.textContent = bmr ? bmr.toLocaleString() : '—';
-        els.tdee.textContent = tdee ? tdee.toLocaleString() : '—';
-        els.profileSummaryBadge.textContent = `${w}kg · TDEE ${tdee ? tdee.toLocaleString() : '—'}`;
+        const p = getProfile();
+        const { bmr, tdee } = calcMetabolism(p);
+        const { days, date, record } = getDayRecord();
 
-        const { days, date, record } = getCurrentDayRecord();
-        const totalBurn = record.exercises.reduce((sum, item) => sum + item.kcal, 0);
-        const totalIntake = record.foods.reduce((sum, item) => sum + item.kcal, 0);
-        const totalProtein = record.foods.reduce((sum, item) => sum + (item.protein || 0), 0);
-        const totalCarbs = record.foods.reduce((sum, item) => sum + (item.carbs || 0), 0);
-        const totalFat = record.foods.reduce((sum, item) => sum + (item.fat || 0), 0);
+        els.headerMeta.textContent = `${p.displayName} · ${p.weight} kg · TDEE ${tdee.toLocaleString()} kcal`;
+        els.bmr.textContent = bmr.toLocaleString();
+        els.tdee.textContent = tdee.toLocaleString();
+        els.goalDisplay.textContent = p.goal;
+
+        const totalBurn = record.exercises.reduce((s, x) => s + x.kcal, 0);
+        const totalIntake = record.foods.reduce((s, x) => s + x.kcal, 0);
+        const totalOut = tdee + totalBurn;
 
         els.burn.textContent = totalBurn.toLocaleString();
         els.intake.textContent = totalIntake.toLocaleString();
-        els.totalOutVal.textContent = `+${totalBurn}`;
+        els.totalOut.textContent = totalOut.toLocaleString();
 
-        els.macroProtein.textContent = `${Math.round(totalProtein)} g`;
-        els.macroCarbs.textContent = `${Math.round(totalCarbs)} g`;
-        els.macroFat.textContent = `${Math.round(totalFat)} g`;
+        // SVG 能量環進度
+        const goal = parseFloat(p.goal) || 300;
+        const pct = goal > 0 ? Math.min(100, Math.round((totalBurn / goal) * 100)) : 0;
+        const offset = 251.2 - (251.2 * pct) / 100;
+        els.ringCircle.style.strokeDashoffset = offset;
+        els.ringPct.textContent = `${pct}%`;
 
-        // 更新 SVG 運動能量環 (圓周長 r=50 -> 314.16)
-        const goal = parseFloat(els.goal.value) || 300;
-        els.goalTargetLabel.textContent = `目標 ${goal} kcal`;
-        const circumference = 314.16;
-        const progress = goal > 0 ? Math.min(1, totalBurn / goal) : 0;
-        els.goalRingCircle.style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
-
-        // 淨能量差與比例條
-        const totalOut = tdee + totalBurn;
-        const ratioPct = totalOut > 0 ? Math.min(100, Math.round((totalIntake / totalOut) * 100)) : 0;
-        els.intakeRatioBar.style.width = `${ratioPct}%`;
+        // 攝取佔總消耗比例條與能量差徽章
+        const ratio = totalOut > 0 ? Math.min(100, Math.round((totalIntake / totalOut) * 100)) : 0;
+        els.intakeBar.style.width = `${ratio}%`;
 
         if (record.foods.length === 0) {
-          els.balance.textContent = '尚無飲食紀錄';
-          els.balance.className = 'text-sm sm:text-base font-extrabold text-slate-400';
+          els.balanceBadge.textContent = '尚無飲食紀錄';
+          els.balanceBadge.className = 'rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-400';
         } else {
           const diff = totalOut - totalIntake;
           if (diff >= 0) {
-            els.balance.textContent = `赤字 −${diff.toLocaleString()} kcal`;
-            els.balance.className = 'text-sm sm:text-base font-extrabold text-emerald-400';
+            els.balanceBadge.textContent = `熱量赤字 ${diff.toLocaleString()} kcal`;
+            els.balanceBadge.className = 'rounded-full bg-emerald-950 border border-emerald-700/60 px-3 py-1 text-xs font-bold text-emerald-300';
           } else {
-            els.balance.textContent = `盈餘 +${Math.abs(diff).toLocaleString()} kcal`;
-            els.balance.className = 'text-sm sm:text-base font-extrabold text-amber-400';
+            els.balanceBadge.textContent = `熱量盈餘 ${Math.abs(diff).toLocaleString()} kcal`;
+            els.balanceBadge.className = 'rounded-full bg-amber-950 border border-amber-700/60 px-3 py-1 text-xs font-bold text-amber-300';
           }
         }
 
-        // 飲水進度條
-        const waterGoal = parseFloat(els.waterGoalInput.value) || 2000;
+        // 三大營養素統計
+        const sumP = Math.round(record.foods.reduce((s, x) => s + (x.p || 0), 0));
+        const sumC = Math.round(record.foods.reduce((s, x) => s + (x.c || 0), 0));
+        const sumF = Math.round(record.foods.reduce((s, x) => s + (x.f || 0), 0));
+        const recP = Math.round((parseFloat(p.weight) || 65) * 1.5);
+        els.macroP.textContent = sumP;
+        els.macroC.textContent = sumC;
+        els.macroF.textContent = sumF;
+        els.targetP.textContent = recP;
+
+        // 飲水進度
         const water = record.water || 0;
-        els.waterGoalDisplay.textContent = waterGoal;
-        els.waterCurrent.textContent = water;
-        els.waterBar.style.width = `${Math.min(100, Math.round((water / waterGoal) * 100))}%`;
+        els.waterVal.textContent = water;
+        els.waterBar.style.width = `${Math.min(100, Math.round((water / 2000) * 100))}%`;
 
-        // 更新徽章與清單
-        els.exerciseCountBadge.textContent = `${record.exercises.length} 項`;
-        els.foodCountBadge.textContent = `${record.foods.length} 項`;
+        // 智能健康洞察文案
+        if (totalBurn >= goal && totalIntake > 0 && totalOut - totalIntake > 0) {
+          els.insightText.textContent = `今日運動已達標（${pct}%），且維持健康熱量赤字，表現非常棒！`;
+        } else if (record.foods.length > 0 && sumP < recP * 0.6) {
+          els.insightText.textContent = `今日蛋白質攝取為 ${sumP}g（建議約 ${recP}g），下一餐可多補充雞胸、魚類或豆製品。`;
+        } else if (water < 1000) {
+          els.insightText.textContent = `目前飲水量為 ${water} ml，記得定時補充水分以維持基礎代謝效率。`;
+        } else {
+          els.insightText.textContent = `今日距離運動目標還差 ${Math.max(0, goal - totalBurn)} kcal，保持節奏繼續前進！`;
+        }
 
+        renderWeekChart(days, date);
+
+        // 運動清單
         els.exerciseList.innerHTML = record.exercises.length === 0
-          ? '<div class="rounded-xl border border-dashed border-slate-800 py-6 text-center text-xs text-slate-500">今日尚未新增運動，點擊上方快速標籤開始</div>'
+          ? '<p class="text-xs text-slate-500 text-center py-4">點擊上方快捷標籤或手動新增運動</p>'
           : record.exercises.map((item, idx) => `
-            <div class="group flex items-center justify-between rounded-xl bg-slate-950/75 border border-slate-800/90 hover:border-slate-700 px-3.5 py-2.5 text-sm transition">
+            <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-xs">
               <div>
-                <div class="font-semibold text-slate-100">${escapeHtml(item.name)}</div>
+                <div class="font-semibold text-slate-200">${escapeHtml(item.name)}</div>
                 <div class="text-[11px] text-slate-400">MET ${item.met} · ${item.duration} 分鐘</div>
               </div>
-              <div class="flex items-center gap-3">
-                <span class="font-bold text-emerald-400">−${item.kcal} kcal</span>
-                <button data-del-ex="${idx}" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition" title="刪除">✕</button>
+              <div class="flex items-center gap-2.5">
+                <span class="font-bold text-emerald-400">-${item.kcal} kcal</span>
+                <button data-del-ex="${idx}" class="text-slate-500 hover:text-rose-400 px-1">✕</button>
               </div>
             </div>
           `).join('');
 
+        // 飲食清單
         els.foodList.innerHTML = record.foods.length === 0
-          ? '<div class="rounded-xl border border-dashed border-slate-800 py-6 text-center text-xs text-slate-500">今日尚未新增飲食，點擊上方快速標籤開始</div>'
-          : record.foods.map((item, idx) => {
-            const macroSub = (item.protein || item.carbs || item.fat)
-              ? ` · P:${Math.round(item.protein || 0)}g C:${Math.round(item.carbs || 0)}g F:${Math.round(item.fat || 0)}g`
-              : '';
-            return `
-              <div class="group flex items-center justify-between rounded-xl bg-slate-950/75 border border-slate-800/90 hover:border-slate-700 px-3.5 py-2.5 text-sm transition">
-                <div>
-                  <div class="font-semibold text-slate-100">${escapeHtml(item.name)}</div>
-                  <div class="text-[11px] text-slate-400">${item.unitCal} kcal × ${item.servings} 份${macroSub}</div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="font-bold text-amber-400">+${item.kcal} kcal</span>
-                  <button data-del-food="${idx}" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition" title="刪除">✕</button>
-                </div>
+          ? '<p class="text-xs text-slate-500 text-center py-4">點擊上方快捷標籤或手動新增飲食</p>'
+          : record.foods.map((item, idx) => `
+            <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-xs">
+              <div>
+                <div class="font-semibold text-slate-200">${escapeHtml(item.name)} <span class="text-slate-400 font-normal">×${item.servings}</span></div>
+                <div class="text-[10px] text-slate-400">蛋白 ${Math.round(item.p || 0)}g · 碳水 ${Math.round(item.c || 0)}g · 脂肪 ${Math.round(item.f || 0)}g</div>
               </div>
-            `;
-          }).join('');
-
-        updateInsight({ tdee, totalBurn, totalIntake, totalProtein, water, waterGoal, goal });
-        renderTrendChart(days, date);
+              <div class="flex items-center gap-2.5">
+                <span class="font-bold text-amber-400">+${item.kcal} kcal</span>
+                <button data-del-food="${idx}" class="text-slate-500 hover:text-rose-400 px-1">✕</button>
+              </div>
+            </div>
+          `).join('');
       };
+
+      const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
       // 彈窗控制
-      const openModal = () => {
-        els.profileModal.classList.remove('hidden');
-        els.profileModal.classList.add('flex');
-      };
-      const closeModal = () => {
-        els.profileModal.classList.add('hidden');
-        els.profileModal.classList.remove('flex');
-      };
+      els.openProfileModal.addEventListener('click', () => { loadProfileToInputs(); els.profileModal.classList.replace('hidden', 'flex'); });
+      els.closeProfileModal.addEventListener('click', () => els.profileModal.classList.replace('flex', 'hidden'));
+      els.openPbModal.addEventListener('click', () => { updatePbAuthUI(); els.pbModal.classList.replace('hidden', 'flex'); });
+      els.closePbModal.addEventListener('click', () => els.pbModal.classList.replace('flex', 'hidden'));
 
-      els.openProfileModal.addEventListener('click', openModal);
-      els.closeProfileModal.addEventListener('click', closeModal);
-      els.profileModal.addEventListener('click', (e) => {
-        if (e.target === els.profileModal) closeModal();
+      els.resetPbUrl.addEventListener('click', () => {
+        initPocketBase(DEFAULT_PB_URL);
+        els.pbModalMsg.textContent = '已重設為預設 Cloudflare Tunnel 網址。';
       });
 
       // 儲存體態設定
       els.saveProfile.addEventListener('click', () => {
         const profile = {
+          displayName: els.displayName.value.trim() || '健身夥伴',
           weight: parseFloat(els.weight.value) || 65,
           height: parseFloat(els.height.value) || 170,
           age: parseFloat(els.age.value) || 30,
           gender: els.gender.value,
           activity: els.activity.value,
-          goal: parseFloat(els.goal.value) || 300,
-          waterGoal: parseFloat(els.waterGoalInput.value) || 2000
+          goal: parseFloat(els.goal.value) || 300
         };
         localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
+        els.profileModal.classList.replace('flex', 'hidden');
         updateEstimates();
         render();
-        closeModal();
-        showToast('個人體態與目標已更新');
       });
 
-      // 日期切換
-      els.day.addEventListener('change', render);
-      els.prevDayBtn.addEventListener('click', () => {
-        els.day.value = formatDateOffset(els.day.value || getTodayStr(), -1);
-        render();
-      });
-      els.nextDayBtn.addEventListener('click', () => {
-        els.day.value = formatDateOffset(els.day.value || getTodayStr(), 1);
-        render();
-      });
-      els.trendChartContainer.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-jump-date]');
-        if (!btn) return;
-        els.day.value = btn.dataset.jumpDate;
-        render();
+      // JSON 備份匯出與匯入
+      els.exportJson.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ profile: getProfile(), days: getDaysData() }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `fitburn-backup-${getTodayStr()}.json`;
+        a.click();
       });
 
-      // 飲水追蹤按鈕
-      document.querySelectorAll('.water-btn').forEach(btn => {
+      els.importJson.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.profile) localStorage.setItem(STORAGE_PROFILE, JSON.stringify(data.profile));
+            if (data.days) localStorage.setItem(STORAGE_DAYS, JSON.stringify(data.days));
+            loadProfileToInputs();
+            render();
+            els.syncToast.textContent = '已成功匯入備份資料';
+          } catch {
+            alert('JSON 檔案格式無效');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // 飲水打卡按鈕
+      document.querySelectorAll('[data-water]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const addMl = Number(btn.dataset.water) || 250;
-          const { days, record } = getCurrentDayRecord();
-          record.water = (record.water || 0) + addMl;
+          const delta = parseInt(btn.dataset.water, 10);
+          const { days, record } = getDayRecord();
+          record.water = Math.max(0, (record.water || 0) + delta);
           saveDaysData(days);
           render();
-          showToast(`已記錄飲水 +${addMl} ml 💧`);
         });
       });
 
-      els.resetWaterBtn.addEventListener('click', () => {
-        const { days, record } = getCurrentDayRecord();
-        record.water = 0;
-        saveDaysData(days);
+      // 7日趨勢圖點擊切換日期
+      els.weekChart.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-date]');
+        if (!btn) return;
+        els.day.value = btn.dataset.pickDate;
         render();
-        showToast('今日飲水已重設');
       });
 
-      // 運動選擇與快速加入
+      els.day.addEventListener('change', render);
+
+      // 快捷運動標籤
+      document.querySelectorAll('.quick-ex').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = parseFloat(getProfile().weight) || 65;
+          const met = parseFloat(btn.dataset.met);
+          const duration = parseInt(btn.dataset.dur, 10);
+          const kcal = Math.round(met * w * (duration / 60));
+          const { days, record } = getDayRecord();
+          record.exercises.push({ name: btn.dataset.name, met, duration, kcal, ts: Date.now() });
+          saveDaysData(days);
+          render();
+        });
+      });
+
+      // 運動下拉選單連動
       els.exerciseChoice.addEventListener('change', (e) => {
         const opt = e.target.selectedOptions[0];
         if (!opt || !opt.value) return;
@@ -1000,229 +742,249 @@
         updateEstimates();
       });
 
-      els.exerciseName.addEventListener('input', (e) => {
-        const match = Array.from(els.exerciseChoice.options).find(o => o.value === e.target.value);
-        if (match && match.dataset.met) {
-          els.met.value = match.dataset.met;
-          updateEstimates();
-        }
-      });
-
       ['met', 'duration'].forEach(id => els[id].addEventListener('input', updateEstimates));
-
-      const commitExercise = (name, met, duration) => {
-        const weight = parseFloat(els.weight.value) || 65;
-        const kcal = Math.round(met * weight * (duration / 60));
-        const { days, record } = getCurrentDayRecord();
-        record.exercises.push({ name, met, duration, kcal, ts: Date.now() });
-        saveDaysData(days);
-        render();
-        showToast(`已加入運動：${name} (−${kcal} kcal)`);
-      };
 
       els.addExercise.addEventListener('click', () => {
         const name = els.exerciseName.value.trim();
         const met = parseFloat(els.met.value);
         const duration = parseFloat(els.duration.value);
-        if (!name || isNaN(met) || met <= 0 || isNaN(duration) || duration <= 0) {
-          showToast('請輸入有效的運動名稱、MET 強度與時間', 'error');
-          return;
-        }
-        commitExercise(name, met, duration);
+        const w = parseFloat(getProfile().weight) || 65;
+        if (!name || isNaN(met) || met <= 0 || isNaN(duration) || duration <= 0) return;
+
+        const kcal = Math.round(met * w * (duration / 60));
+        const { days, record } = getDayRecord();
+        record.exercises.push({ name, met, duration, kcal, ts: Date.now() });
+        saveDaysData(days);
         els.exerciseChoice.value = '';
         els.exerciseName.value = '';
         updateEstimates();
-      });
-
-      document.querySelectorAll('.quick-ex').forEach(btn => {
-        btn.addEventListener('click', () => {
-          commitExercise(btn.dataset.name, parseFloat(btn.dataset.met), parseFloat(btn.dataset.dur));
-        });
+        render();
       });
 
       els.exerciseList.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-del-ex]');
-        if (!btn) return;
-        const { days, record } = getCurrentDayRecord();
-        record.exercises.splice(Number(btn.dataset.delEx), 1);
+        const idx = e.target.dataset.delEx;
+        if (idx === undefined) return;
+        const { days, record } = getDayRecord();
+        record.exercises.splice(Number(idx), 1);
         saveDaysData(days);
         render();
       });
 
-      // 飲食選擇與營養素連動
-      els.toggleMacroInputs.addEventListener('click', () => {
-        const hidden = els.macroInputsBox.classList.toggle('hidden');
-        els.macroToggleArrow.textContent = hidden ? '▸' : '▾';
+      // 快捷飲食標籤
+      document.querySelectorAll('.quick-food').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kcal = parseFloat(btn.dataset.cal);
+          const p = parseFloat(btn.dataset.p) || 0;
+          const c = parseFloat(btn.dataset.c) || 0;
+          const f = parseFloat(btn.dataset.f) || 0;
+          const { days, record } = getDayRecord();
+          record.foods.push({ name: btn.dataset.name, unitCal: kcal, servings: 1, kcal, p, c, f, ts: Date.now() });
+          saveDaysData(days);
+          render();
+        });
       });
 
-      const applyFoodOption = (opt) => {
-        if (!opt) return;
-        if (opt.dataset.cal !== undefined) els.calories.value = opt.dataset.cal;
-        els.inProtein.value = opt.dataset.p || '';
-        els.inCarbs.value = opt.dataset.c || '';
-        els.inFat.value = opt.dataset.f || '';
-        updateEstimates();
-      };
-
+      // 食物下拉選單連動
       els.foodChoice.addEventListener('change', (e) => {
         const opt = e.target.selectedOptions[0];
         if (!opt || !opt.value) return;
         els.foodName.value = opt.value;
-        applyFoodOption(opt);
-      });
-
-      els.foodName.addEventListener('input', (e) => {
-        const match = Array.from(els.foodChoice.options).find(o => o.value === e.target.value);
-        if (match) applyFoodOption(match);
+        els.calories.value = opt.dataset.cal || '';
+        els.inP.value = opt.dataset.p || '';
+        els.inC.value = opt.dataset.c || '';
+        els.inF.value = opt.dataset.f || '';
+        updateEstimates();
       });
 
       ['calories', 'servings'].forEach(id => els[id].addEventListener('input', updateEstimates));
-
-      const commitFood = (name, unitCal, servings, p = 0, c = 0, f = 0) => {
-        const kcal = Math.round(unitCal * servings);
-        const { days, record } = getCurrentDayRecord();
-        record.foods.push({
-          name,
-          unitCal,
-          servings,
-          kcal,
-          protein: +(p * servings).toFixed(1),
-          carbs: +(c * servings).toFixed(1),
-          fat: +(f * servings).toFixed(1),
-          ts: Date.now()
-        });
-        saveDaysData(days);
-        render();
-        showToast(`已加入飲食：${name} (+${kcal} kcal)`);
-      };
 
       els.addFood.addEventListener('click', () => {
         const name = els.foodName.value.trim();
         const unitCal = parseFloat(els.calories.value);
         const servings = parseFloat(els.servings.value) || 1;
-        const p = parseFloat(els.inProtein.value) || 0;
-        const c = parseFloat(els.inCarbs.value) || 0;
-        const f = parseFloat(els.inFat.value) || 0;
+        if (!name || isNaN(unitCal) || unitCal < 0 || servings <= 0) return;
 
-        if (!name || isNaN(unitCal) || unitCal < 0 || servings <= 0) {
-          showToast('請輸入有效的食物名稱、熱量與份數', 'error');
-          return;
-        }
-        commitFood(name, unitCal, servings, p, c, f);
+        const kcal = Math.round(unitCal * servings);
+        const p = (parseFloat(els.inP.value) || 0) * servings;
+        const c = (parseFloat(els.inC.value) || 0) * servings;
+        const f = (parseFloat(els.inF.value) || 0) * servings;
+
+        const { days, record } = getDayRecord();
+        record.foods.push({ name, unitCal, servings, kcal, p, c, f, ts: Date.now() });
+        saveDaysData(days);
+
         els.foodChoice.value = '';
         els.foodName.value = '';
         els.calories.value = '';
+        els.inP.value = '';
+        els.inC.value = '';
+        els.inF.value = '';
         els.servings.value = '1';
-        els.inProtein.value = '';
-        els.inCarbs.value = '';
-        els.inFat.value = '';
         updateEstimates();
-      });
-
-      document.querySelectorAll('.quick-food').forEach(btn => {
-        btn.addEventListener('click', () => {
-          commitFood(
-            btn.dataset.name,
-            parseFloat(btn.dataset.cal),
-            1,
-            parseFloat(btn.dataset.p) || 0,
-            parseFloat(btn.dataset.c) || 0,
-            parseFloat(btn.dataset.f) || 0
-          );
-        });
+        render();
       });
 
       els.foodList.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-del-food]');
-        if (!btn) return;
-        const { days, record } = getCurrentDayRecord();
-        record.foods.splice(Number(btn.dataset.delFood), 1);
+        const idx = e.target.dataset.delFood;
+        if (idx === undefined) return;
+        const { days, record } = getDayRecord();
+        record.foods.splice(Number(idx), 1);
         saveDaysData(days);
         render();
       });
 
-      // JSON 匯出與匯入
-      els.exportJsonBtn.addEventListener('click', () => {
-        const payload = {
-          version: 2,
-          exportedAt: new Date().toISOString(),
-          profile: JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}'),
-          days: getDaysData()
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `fitburn-backup-${getTodayStr()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('備份檔案已下載');
-      });
-
-      els.importJsonInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (parsed.profile) localStorage.setItem(STORAGE_PROFILE, JSON.stringify(parsed.profile));
-            if (parsed.days) localStorage.setItem(STORAGE_DAYS, JSON.stringify(parsed.days));
-            loadProfile();
-            render();
-            closeModal();
-            showToast('資料已成功匯入還原');
-          } catch {
-            showToast('JSON 檔案格式無效', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      // PocketBase / SayoDB 雲端同步處理
-      els.sync.addEventListener('click', async () => {
-        els.sync.disabled = true;
-        els.syncText.textContent = '同步中…';
-        els.syncDot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
-
+      // PocketBase 登入
+      els.pbLoginBtn.addEventListener('click', async () => {
+        const url = els.pbUrl.value.trim().replace(/\/+$/, '') || DEFAULT_PB_URL;
+        const identity = els.pbIdentity.value.trim();
+        const password = els.pbPassword.value;
+        if (!identity || !password) {
+          els.pbModalMsg.textContent = '請填寫帳號（Email 或 Username）與密碼。';
+          return;
+        }
+        els.pbLoginBtn.disabled = true;
+        els.pbModalMsg.textContent = '連線驗證中...';
         try {
-          const days = getDaysData();
-          const summaryPayload = {};
-          Object.keys(days).forEach(d => {
-            const rec = days[d];
-            const burn = (rec.exercises || []).reduce((s, x) => s + (x.kcal || 0), 0);
-            const intake = (rec.foods || []).reduce((s, x) => s + (x.kcal || 0), 0);
-            summaryPayload[d] = { burn, intake, water: rec.water || 0 };
-          });
-
-          if (window.sayoDb && typeof window.sayoDb.sync === 'function') {
-            await window.sayoDb.sync({
-              dailySummaries: { days: summaryPayload, updatedAt: new Date().toISOString() },
-              accountProfiles: {
-                goalNote: `運動目標 ${els.goal.value} kcal · 飲水 ${els.waterGoalInput.value} ml`,
-                updatedAt: new Date().toISOString()
-              }
-            });
-            els.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            showToast('已同步至 PocketBase 雲端資料庫');
-          } else {
-            await new Promise(r => setTimeout(r, 350));
-            els.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            showToast('本機摘要已校驗更新（離線模式）');
-          }
+          initPocketBase(url);
+          await pb.collection('users').authWithPassword(identity, password);
+          els.pbModalMsg.textContent = '登入成功！正在同步資料...';
+          updatePbAuthUI();
+          await syncWithPocketBase();
+          els.pbModal.classList.replace('flex', 'hidden');
         } catch (err) {
-          els.syncDot.className = 'w-2 h-2 rounded-full bg-rose-400';
-          showToast(`同步失敗：${err.message}`, 'error');
+          els.pbModalMsg.textContent = `登入失敗：${err.message || '請確認帳密或 Tunnel 狀態'}`;
         } finally {
-          els.sync.disabled = false;
-          els.syncText.textContent = '同步資料';
+          els.pbLoginBtn.disabled = false;
         }
       });
 
+      // PocketBase 註冊新帳號
+      els.pbRegisterBtn.addEventListener('click', async () => {
+        const url = els.pbUrl.value.trim().replace(/\/+$/, '') || DEFAULT_PB_URL;
+        const email = els.pbIdentity.value.trim();
+        const password = els.pbPassword.value;
+        if (!email || !email.includes('@') || password.length < 8) {
+          els.pbModalMsg.textContent = '註冊需填寫有效的 Email，且密碼至少 8 個字元。';
+          return;
+        }
+        els.pbRegisterBtn.disabled = true;
+        els.pbModalMsg.textContent = '建立帳號中...';
+        try {
+          initPocketBase(url);
+          await pb.collection('users').create({
+            email,
+            password,
+            passwordConfirm: password,
+            name: getProfile().displayName
+          });
+          await pb.collection('users').authWithPassword(email, password);
+          els.pbModalMsg.textContent = '註冊並登入成功！正在同步資料...';
+          updatePbAuthUI();
+          await syncWithPocketBase();
+          els.pbModal.classList.replace('flex', 'hidden');
+        } catch (err) {
+          els.pbModalMsg.textContent = `註冊失敗：${err.message || '請檢查欄位或權限設定'}`;
+        } finally {
+          els.pbRegisterBtn.disabled = false;
+        }
+      });
+
+      els.pbLogoutBtn.addEventListener('click', () => {
+        if (pb) pb.authStore.clear();
+        updatePbAuthUI();
+        els.pbModalMsg.textContent = '已登出 PocketBase 帳號。';
+      });
+
+      // 實際讀寫 PocketBase 的 dailySummaries 與 accountProfiles
+      const syncWithPocketBase = async () => {
+        const user = getCurrentAuthRecord();
+        if (!pb || !pb.authStore.isValid || !user) {
+          els.pbModal.classList.replace('hidden', 'flex');
+          els.pbModalMsg.textContent = '已連線至預設 PocketBase，請先登入或註冊帳號以同步雲端資料。';
+          return;
+        }
+
+        els.sync.disabled = true;
+        els.syncToast.textContent = '正在同步 PocketBase...';
+
+        try {
+          const userId = user.id;
+          const nowIso = new Date().toISOString();
+          const localProfile = getProfile();
+          let localDays = getDaysData();
+
+          // 1. 同步 accountProfiles
+          const existingProfiles = await pb.collection('accountProfiles').getList(1, 1, {
+            filter: `authorUserId = "${userId}"`
+          });
+          const profilePayload = {
+            authorUserId: userId,
+            displayName: localProfile.displayName,
+            goalNote: JSON.stringify({
+              weight: localProfile.weight,
+              height: localProfile.height,
+              age: localProfile.age,
+              gender: localProfile.gender,
+              activity: localProfile.activity,
+              goal: localProfile.goal
+            }),
+            updatedAt: nowIso
+          };
+
+          if (existingProfiles.items.length > 0) {
+            await pb.collection('accountProfiles').update(existingProfiles.items[0].id, profilePayload);
+          } else {
+            await pb.collection('accountProfiles').create(profilePayload);
+          }
+
+          // 2. 雙向合併並同步 dailySummaries
+          const existingSummaries = await pb.collection('dailySummaries').getList(1, 1, {
+            filter: `authorUserId = "${userId}"`
+          });
+
+          if (existingSummaries.items.length > 0) {
+            const remoteRecord = existingSummaries.items[0];
+            const remoteDays = (remoteRecord.days && typeof remoteRecord.days === 'object') ? remoteRecord.days : {};
+            const allDates = new Set([...Object.keys(remoteDays), ...Object.keys(localDays)]);
+            allDates.forEach(d => {
+              const r = remoteDays[d];
+              const l = localDays[d];
+              if (!l && r) {
+                localDays[d] = r;
+              } else if (l && r) {
+                const rCount = (r.exercises?.length || 0) + (r.foods?.length || 0) + (r.water > 0 ? 1 : 0);
+                const lCount = (l.exercises?.length || 0) + (l.foods?.length || 0) + (l.water > 0 ? 1 : 0);
+                if (rCount > lCount) localDays[d] = r;
+              }
+            });
+            saveDaysData(localDays);
+            await pb.collection('dailySummaries').update(remoteRecord.id, {
+              days: localDays,
+              updatedAt: nowIso
+            });
+          } else {
+            await pb.collection('dailySummaries').create({
+              authorUserId: userId,
+              days: localDays,
+              updatedAt: nowIso
+            });
+          }
+
+          render();
+          els.syncToast.textContent = `✅ 已同步 (${new Date().toLocaleTimeString()})`;
+        } catch (err) {
+          console.error(err);
+          els.syncToast.textContent = `❌ 同步失敗：${err.message}`;
+        } finally {
+          els.sync.disabled = false;
+        }
+      };
+
+      els.sync.addEventListener('click', syncWithPocketBase);
+
       // 啟動初始化
-      populateDatalists();
-      loadProfile();
+      initPocketBase();
+      loadProfileToInputs();
       updateEstimates();
       render();
     })();
