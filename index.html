@@ -48,7 +48,7 @@
         <button id="openProfileModal" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition">⚙️ 體態設定</button>
         <button id="openPbModal" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-indigo-300 transition">☁️ 雲端帳號</button>
         <button id="sync" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition flex items-center gap-1.5">
-          <span>🔄 同步 PocketBase</span>
+          <span>🔄 立即同步</span>
         </button>
       </div>
     </div>
@@ -507,7 +507,7 @@
             匯入還原<input id="importJson" type="file" accept=".json" class="hidden">
           </label>
         </div>
-        <button id="saveProfile" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white">儲存並套用</button>
+        <button id="saveProfile" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white">儲存並自動同步</button>
       </div>
     </div>
   </div>
@@ -543,7 +543,7 @@
 
         <div id="pbLoggedBox" class="hidden rounded-xl bg-indigo-950/50 border border-indigo-700/50 p-3 space-y-2">
           <div class="text-xs text-indigo-200">已登入帳號：<strong id="pbUserEmail"></strong></div>
-          <div class="text-[11px] text-slate-400">已對接集合：<code class="text-indigo-300">fitness_profiles</code>、<code class="text-indigo-300">food_records</code>、<code class="text-indigo-300">dailySummaries</code></div>
+          <div class="text-[11px] text-slate-400">已開啟：重整自動載入 + 新增紀錄即時自動寫入雲端</div>
           <button id="pbLogoutBtn" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 px-3 py-1 text-[11px] text-rose-200">登出帳號</button>
         </div>
         <p id="pbModalMsg" class="text-[11px] text-slate-400 leading-relaxed"></p>
@@ -557,6 +557,7 @@
       const STORAGE_PROFILE = 'fitburn_profile_v3';
       const STORAGE_DAYS = 'fitburn_days_v3';
       const STORAGE_PB_URL = 'fitburn_pb_url';
+      const STORAGE_SELECTED_DAY = 'fitburn_selected_day';
 
       const $ = (id) => document.getElementById(id);
       const els = {
@@ -602,6 +603,9 @@
       };
 
       let pb = null;
+      let autoSyncTimer = null;
+      let isSyncing = false;
+
       const getCurrentAuthRecord = () => pb?.authStore?.record || pb?.authStore?.model || null;
       const genClientId = () => `fb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -637,7 +641,9 @@
         d.setDate(d.getDate() + offsetDays);
         return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
       };
-      els.day.value = getTodayStr();
+
+      // 記住上次檢視的日期（若無則預設今天）
+      els.day.value = sessionStorage.getItem(STORAGE_SELECTED_DAY) || getTodayStr();
 
       const getProfile = () => {
         try {
@@ -674,6 +680,17 @@
         if (!days[dateStr]) days[dateStr] = { exercises: [], foods: [], water: 0 };
         if (days[dateStr].water === undefined) days[dateStr].water = 0;
         return { days, date: dateStr, record: days[dateStr] };
+      };
+
+      // 新增或修改後自動排程背景寫入 PocketBase（防抖 800ms）
+      const scheduleAutoPush = () => {
+        const user = getCurrentAuthRecord();
+        if (!pb || !pb.authStore.isValid || !user) return;
+        els.syncToast.textContent = '⏳ 正在自動儲存至雲端...';
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          syncWithPocketBase('push', true);
+        }, 800);
       };
 
       const calcMetabolism = (p = getProfile()) => {
@@ -851,6 +868,7 @@
         els.profileModal.classList.replace('flex', 'hidden');
         updateEstimates();
         render();
+        scheduleAutoPush();
       });
 
       els.exportJson.addEventListener('click', () => {
@@ -872,6 +890,7 @@
             if (data.days) saveDaysData(data.days);
             loadProfileToInputs();
             render();
+            scheduleAutoPush();
             els.syncToast.textContent = '已成功匯入備份資料';
           } catch {
             alert('JSON 檔案格式無效');
@@ -887,6 +906,7 @@
           record.water = Math.max(0, (record.water || 0) + delta);
           saveDaysData(days);
           render();
+          scheduleAutoPush();
         });
       });
 
@@ -894,10 +914,14 @@
         const btn = e.target.closest('[data-pick-date]');
         if (!btn) return;
         els.day.value = btn.dataset.pickDate;
+        sessionStorage.setItem(STORAGE_SELECTED_DAY, els.day.value);
         render();
       });
 
-      els.day.addEventListener('change', render);
+      els.day.addEventListener('change', () => {
+        sessionStorage.setItem(STORAGE_SELECTED_DAY, els.day.value);
+        render();
+      });
 
       document.querySelectorAll('.quick-ex').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -909,6 +933,7 @@
           record.exercises.push({ clientId: genClientId(), name: btn.dataset.name, met, duration, kcal, ts: Date.now() });
           saveDaysData(days);
           render();
+          scheduleAutoPush();
         });
       });
 
@@ -945,6 +970,7 @@
         els.exerciseName.value = '';
         updateEstimates();
         render();
+        scheduleAutoPush();
       });
 
       els.exerciseList.addEventListener('click', (e) => {
@@ -954,6 +980,7 @@
         record.exercises.splice(Number(idx), 1);
         saveDaysData(days);
         render();
+        scheduleAutoPush();
       });
 
       document.querySelectorAll('.quick-food').forEach(btn => {
@@ -975,6 +1002,7 @@
           });
           saveDaysData(days);
           render();
+          scheduleAutoPush();
         });
       });
 
@@ -1032,6 +1060,7 @@
         els.servings.value = '1';
         updateEstimates();
         render();
+        scheduleAutoPush();
       });
 
       els.foodList.addEventListener('click', async (e) => {
@@ -1046,6 +1075,7 @@
         if (removed?.pbId && pb && pb.authStore.isValid && user) {
           try { await pb.collection('food_records').delete(removed.pbId); } catch {}
         }
+        scheduleAutoPush();
       });
 
       els.pbLoginBtn.addEventListener('click', async () => {
@@ -1061,9 +1091,9 @@
         try {
           initPocketBase(url);
           await pb.collection('users').authWithPassword(identity, password);
-          els.pbModalMsg.textContent = '登入成功！正在與現有資料庫同步...';
+          els.pbModalMsg.textContent = '登入成功！正在從雲端載入你的歷史紀錄...';
           updatePbAuthUI();
-          await syncWithPocketBase();
+          await syncWithPocketBase('pull');
           els.pbModal.classList.replace('flex', 'hidden');
         } catch (err) {
           els.pbModalMsg.textContent = `登入失敗：${err.message || '請確認帳密或 Tunnel 狀態'}`;
@@ -1091,9 +1121,9 @@
             name: getProfile().displayName
           });
           await pb.collection('users').authWithPassword(email, password);
-          els.pbModalMsg.textContent = '註冊並登入成功！正在同步資料...';
+          els.pbModalMsg.textContent = '註冊並登入成功！正在建立雲端資料...';
           updatePbAuthUI();
-          await syncWithPocketBase();
+          await syncWithPocketBase('push');
           els.pbModal.classList.replace('flex', 'hidden');
         } catch (err) {
           els.pbModalMsg.textContent = `註冊失敗：${err.message || '請檢查欄位或權限設定'}`;
@@ -1108,16 +1138,24 @@
         els.pbModalMsg.textContent = '已登出 PocketBase 帳號。';
       });
 
-      const syncWithPocketBase = async () => {
+      /**
+       * mode = 'pull': 網頁啟動 / 重整 / 剛登入時使用，優先從雲端拉取體態與歷史紀錄，避免被預設值覆蓋
+       * mode = 'push': 使用者新增 / 刪除 / 修改資料後使用，將本機最新狀態寫入雲端
+       */
+      const syncWithPocketBase = async (mode = 'push', isAuto = false) => {
         const user = getCurrentAuthRecord();
         if (!pb || !pb.authStore.isValid || !user) {
-          els.pbModal.classList.replace('hidden', 'flex');
-          els.pbModalMsg.textContent = '請先登入 PocketBase 帳號以同步現有資料庫。';
+          if (!isAuto) {
+            els.pbModal.classList.replace('hidden', 'flex');
+            els.pbModalMsg.textContent = '請先登入 PocketBase 帳號以同步現有資料庫。';
+          }
           return;
         }
 
+        if (isSyncing) return;
+        isSyncing = true;
         els.sync.disabled = true;
-        els.syncToast.textContent = '正在同步現有資料庫...';
+        els.syncToast.textContent = mode === 'pull' ? '🔄 正在從雲端載入紀錄...' : '☁️ 正在同步至雲端...';
 
         try {
           const userId = user.id;
@@ -1126,23 +1164,44 @@
           let localDays = getDaysData();
           const syncedParts = [];
 
-          // 1. 同步 fitness_profiles
+          // 1. 同步 fitness_profiles 與 accountProfiles（pull 模式優先以雲端為準）
           try {
             const fpList = await pb.collection('fitness_profiles').getList(1, 1, {
               filter: `user = "${userId}"`
             });
-            if (fpList.items.length > 0) {
-              const remoteFp = fpList.items[0];
-              if (!localStorage.getItem(STORAGE_PROFILE) && remoteFp.weight) {
-                localProfile.weight = remoteFp.weight;
+            const apList = await pb.collection('accountProfiles').getList(1, 1, {
+              filter: `authorUserId = "${userId}"`
+            });
+
+            if (mode === 'pull') {
+              if (fpList.items.length > 0) {
+                const remoteFp = fpList.items[0];
+                localProfile.weight = remoteFp.weight || localProfile.weight;
                 localProfile.height = remoteFp.height || localProfile.height;
                 localProfile.age = remoteFp.age || localProfile.age;
                 localProfile.gender = remoteFp.gender || localProfile.gender;
                 localProfile.activity = String(remoteFp.activity || localProfile.activity);
                 localProfile.goal = remoteFp.goal ?? localProfile.goal;
-                saveProfileLocal(localProfile);
               }
-              await pb.collection('fitness_profiles').update(remoteFp.id, {
+              if (apList.items.length > 0) {
+                const remoteAp = apList.items[0];
+                if (remoteAp.displayName) localProfile.displayName = remoteAp.displayName;
+                if (remoteAp.goalNote) {
+                  try {
+                    const noteObj = JSON.parse(remoteAp.goalNote);
+                    if (noteObj && typeof noteObj === 'object') {
+                      localProfile = Object.assign(localProfile, noteObj);
+                    }
+                  } catch {}
+                }
+              }
+              saveProfileLocal(localProfile);
+              loadProfileToInputs();
+            }
+
+            // 若為 push 模式，或 pull 模式下雲端尚未建立紀錄，則寫入雲端
+            if (mode === 'push' || fpList.items.length === 0) {
+              const fpPayload = {
                 user: userId,
                 weight: Number(localProfile.weight),
                 height: Number(localProfile.height),
@@ -1151,53 +1210,75 @@
                 activity: Number(localProfile.activity),
                 goal: Number(localProfile.goal),
                 updatedAt: nowIso
-              });
-            } else {
-              await pb.collection('fitness_profiles').create({
-                user: userId,
-                weight: Number(localProfile.weight),
-                height: Number(localProfile.height),
-                age: Number(localProfile.age),
-                gender: localProfile.gender,
-                activity: Number(localProfile.activity),
-                goal: Number(localProfile.goal),
-                updatedAt: nowIso
-              });
+              };
+              if (fpList.items.length > 0) {
+                await pb.collection('fitness_profiles').update(fpList.items[0].id, fpPayload);
+              } else {
+                await pb.collection('fitness_profiles').create(fpPayload);
+              }
             }
             syncedParts.push('fitness_profiles');
-          } catch (e) {
-            console.warn('fitness_profiles 同步略過:', e.message);
-          }
 
-          // 2. 同步 accountProfiles
-          try {
-            const apList = await pb.collection('accountProfiles').getList(1, 1, {
-              filter: `authorUserId = "${userId}"`
-            });
-            const apPayload = {
-              authorUserId: userId,
-              displayName: localProfile.displayName,
-              goalNote: JSON.stringify({
-                weight: localProfile.weight,
-                height: localProfile.height,
-                age: localProfile.age,
-                gender: localProfile.gender,
-                activity: localProfile.activity,
-                goal: localProfile.goal
-              }),
-              updatedAt: nowIso
-            };
-            if (apList.items.length > 0) {
-              await pb.collection('accountProfiles').update(apList.items[0].id, apPayload);
-            } else {
-              await pb.collection('accountProfiles').create(apPayload);
+            if (mode === 'push' || apList.items.length === 0) {
+              const apPayload = {
+                authorUserId: userId,
+                displayName: localProfile.displayName,
+                goalNote: JSON.stringify({
+                  weight: localProfile.weight,
+                  height: localProfile.height,
+                  age: localProfile.age,
+                  gender: localProfile.gender,
+                  activity: localProfile.activity,
+                  goal: localProfile.goal
+                }),
+                updatedAt: nowIso
+              };
+              if (apList.items.length > 0) {
+                await pb.collection('accountProfiles').update(apList.items[0].id, apPayload);
+              } else {
+                await pb.collection('accountProfiles').create(apPayload);
+              }
             }
             syncedParts.push('accountProfiles');
           } catch (e) {
-            console.warn('accountProfiles 同步略過:', e.message);
+            console.warn('個人設定同步略過:', e.message);
           }
 
-          // 3. 雙向同步 food_records
+          // 2. 先從 dailySummaries 還原完整每日摘要（包含營養素細節、運動、飲水）
+          let dsRecord = null;
+          try {
+            const dsList = await pb.collection('dailySummaries').getList(1, 1, {
+              filter: `authorUserId = "${userId}"`
+            });
+            if (dsList.items.length > 0) {
+              dsRecord = dsList.items[0];
+              const remoteDays = dsRecord.days || {};
+              if (mode === 'pull') {
+                // 將雲端 days 完整合併進 localDays
+                Object.keys(remoteDays).forEach(d => {
+                  if (!localDays[d]) {
+                    localDays[d] = remoteDays[d];
+                  } else {
+                    const localExIds = new Set((localDays[d].exercises || []).map(x => x.clientId));
+                    (remoteDays[d].exercises || []).forEach(rx => {
+                      if (!localExIds.has(rx.clientId)) localDays[d].exercises.push(rx);
+                    });
+
+                    const localFoodIds = new Set((localDays[d].foods || []).map(x => x.clientId));
+                    (remoteDays[d].foods || []).forEach(rf => {
+                      if (!localFoodIds.has(rf.clientId)) localDays[d].foods.push(rf);
+                    });
+
+                    localDays[d].water = Math.max(localDays[d].water || 0, remoteDays[d].water || 0);
+                  }
+                });
+              }
+            }
+          } catch (e) {
+            console.warn('讀取 dailySummaries 略過:', e.message);
+          }
+
+          // 3. 雙向同步 food_records 明細表
           try {
             const remoteFoods = await pb.collection('food_records').getFullList({
               filter: `user = "${userId}"`
@@ -1207,30 +1288,11 @@
               if (rf.clientId) remoteByClientId.set(rf.clientId, rf);
             });
 
-            for (const dateKey of Object.keys(localDays)) {
-              const dayObj = localDays[dateKey];
-              if (!dayObj || !Array.isArray(dayObj.foods)) continue;
-              for (const fItem of dayObj.foods) {
-                if (!fItem.clientId) fItem.clientId = genClientId();
-                if (!remoteByClientId.has(fItem.clientId)) {
-                  const created = await pb.collection('food_records').create({
-                    user: userId,
-                    clientId: fItem.clientId,
-                    date: dateKey,
-                    name: fItem.name,
-                    meal: fItem.meal || '午餐',
-                    calories: Number(fItem.kcal) || 0
-                  });
-                  fItem.pbId = created.id;
-                  remoteByClientId.set(fItem.clientId, created);
-                } else {
-                  fItem.pbId = remoteByClientId.get(fItem.clientId).id;
-                }
-              }
-            }
-
+            // 將雲端 food_records 有、但本機沒有的紀錄補回本機
             const localClientIds = new Set();
-            Object.values(localDays).forEach(d => (d.foods || []).forEach(f => { if (f.clientId) localClientIds.add(f.clientId); }));
+            Object.values(localDays).forEach(d => (d.foods || []).forEach(f => {
+              if (f.clientId) localClientIds.add(f.clientId);
+            }));
 
             remoteFoods.forEach(rf => {
               const cId = rf.clientId || `pb_${rf.id}`;
@@ -1252,30 +1314,39 @@
               }
             });
 
-            saveDaysData(localDays);
+            // 將本機尚未上傳的食物寫入 food_records
+            for (const dateKey of Object.keys(localDays)) {
+              const dayObj = localDays[dateKey];
+              if (!dayObj || !Array.isArray(dayObj.foods)) continue;
+              for (const fItem of dayObj.foods) {
+                if (!fItem.clientId) fItem.clientId = genClientId();
+                if (!remoteByClientId.has(fItem.clientId)) {
+                  const created = await pb.collection('food_records').create({
+                    user: userId,
+                    clientId: fItem.clientId,
+                    date: dateKey,
+                    name: fItem.name,
+                    meal: fItem.meal || '午餐',
+                    calories: Number(fItem.kcal) || 0
+                  });
+                  fItem.pbId = created.id;
+                  remoteByClientId.set(fItem.clientId, created);
+                } else {
+                  fItem.pbId = remoteByClientId.get(fItem.clientId).id;
+                }
+              }
+            }
             syncedParts.push('food_records');
           } catch (e) {
             console.warn('food_records 同步略過:', e.message);
           }
 
-          // 4. 同步 dailySummaries
+          saveDaysData(localDays);
+
+          // 4. 更新或建立 dailySummaries（將合併後的最新 days 寫回雲端）
           try {
-            const dsList = await pb.collection('dailySummaries').getList(1, 1, {
-              filter: `authorUserId = "${userId}"`
-            });
-            if (dsList.items.length > 0) {
-              const remoteDays = dsList.items[0].days || {};
-              Object.keys(remoteDays).forEach(d => {
-                if (!localDays[d]) localDays[d] = remoteDays[d];
-                else {
-                  if ((remoteDays[d].exercises?.length || 0) > (localDays[d].exercises?.length || 0)) {
-                    localDays[d].exercises = remoteDays[d].exercises;
-                  }
-                  localDays[d].water = Math.max(localDays[d].water || 0, remoteDays[d].water || 0);
-                }
-              });
-              saveDaysData(localDays);
-              await pb.collection('dailySummaries').update(dsList.items[0].id, {
+            if (dsRecord) {
+              await pb.collection('dailySummaries').update(dsRecord.id, {
                 days: localDays,
                 updatedAt: nowIso
               });
@@ -1288,29 +1359,36 @@
             }
             syncedParts.push('dailySummaries');
           } catch (e) {
-            console.warn('dailySummaries 同步略過:', e.message);
+            console.warn('寫入 dailySummaries 略過:', e.message);
           }
 
+          updateEstimates();
           render();
+          const timeStr = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           els.syncToast.textContent = syncedParts.length > 0
-            ? `✅ 已同步 (${syncedParts.join(', ')})`
+            ? `✅ 已自動同步 (${timeStr})`
             : '⚠️ 未偵測到可寫入的資料表';
         } catch (err) {
           console.error(err);
           els.syncToast.textContent = `❌ 同步失敗：${err.message}`;
         } finally {
+          isSyncing = false;
           els.sync.disabled = false;
         }
       };
 
-      els.sync.addEventListener('click', syncWithPocketBase);
+      els.sync.addEventListener('click', () => syncWithPocketBase('pull', false));
 
-      // 啟動初始化
+      // 啟動初始化：若已登入 PocketBase，重整時自動從雲端拉取資料
       populateSuggestions();
       initPocketBase();
       loadProfileToInputs();
       updateEstimates();
       render();
+
+      if (pb && pb.authStore && pb.authStore.isValid && getCurrentAuthRecord()) {
+        syncWithPocketBase('pull', true);
+      }
     })();
   </script>
 </body>
