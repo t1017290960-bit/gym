@@ -3,17 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FitBurn</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self';">
+  <title>FitBurn HK — 港式能量、睡眠步伐與運動飲食追蹤</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pocketbase@0.21.5/dist/pocketbase.umd.js"></script>
-  <script type="application/json" id="sayo-db-schema">
-    {"collections":[
-      {"name":"fitness_profiles","label":"個人體態設定","fields":["id","user","weight","height","age","gender","activity","goal","updatedAt"]},
-      {"name":"food_records","label":"飲食明細紀錄","fields":["id","user","clientId","date","name","meal","calories"]},
-      {"name":"dailySummaries","label":"每日健康摘要","fields":["id","authorUserId","days","updatedAt"]},
-      {"name":"accountProfiles","label":"個人資料卡","fields":["id","authorUserId","displayName","goalNote","updatedAt"]}
-    ]}
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { background: radial-gradient(circle at top, #0f172a 0%, #020617 65%); color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
     input, select { color-scheme: dark; }
@@ -36,9 +29,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-black tracking-tight text-white">FitBurn <span class="text-xs font-bold text-amber-400">HK</span></h1>
-            <span id="pbBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-700 px-2.5 py-0.5 text-[11px] text-slate-400">
-              <span id="pbDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="pbStatusText">已連線 Tunnel（未登入）</span>
+            <span id="sbBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-700 px-2.5 py-0.5 text-[11px] text-slate-400">
+              <span id="sbDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="sbStatusText">本機模式（未登入）</span>
             </span>
           </div>
           <p class="text-[11px] text-slate-400" id="headerMeta">體重 65 kg · TDEE — kcal</p>
@@ -48,8 +41,8 @@
       <div class="flex items-center gap-2">
         <input id="day" type="date" class="rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-emerald-500">
         <button id="openProfileModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-300">⚙️ 體態</button>
-        <button id="openPbModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-indigo-300">☁️ 帳號</button>
-        <button id="sync" class="chip-pop rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm">🔄 同步</button>
+        <button id="openSbModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-emerald-300">🔒 帳號</button>
+        <button id="sync" class="chip-pop rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm">🔄 同步</button>
       </div>
     </div>
   </header>
@@ -315,13 +308,12 @@
           <span class="text-[11px] text-slate-400">預估：<strong id="foodEstimate" class="text-amber-400">— kcal</strong></span>
         </div>
 
-        <!-- 一鍵港式掃街與茶記快捷標籤 -->
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="咖喱魚蛋（十粒）" data-cal="130" data-p="12" data-c="14" data-f="3">🍢 魚蛋 130</button>
           <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="魚肉燒賣（五粒）" data-cal="210" data-p="9" data-c="24" data-f="8">🥟 燒賣 210</button>
           <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="原味雞蛋仔（一底）" data-cal="390" data-p="9" data-c="62" data-f="12">🧇 雞蛋仔 390</button>
           <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="菠蘿油（一個）" data-cal="460" data-p="8" data-c="54" data-f="23">🥐 菠蘿油 460</button>
-          <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="凍檸茶（一杯）" data-cal="138" data-p="0" data-c="34" data-f="0">🥤 凍檸茶 138</button>
+          <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="凍檸茶（標準甜）" data-cal="138" data-p="0" data-c="34" data-f="0">🥤 凍檸茶 138</button>
           <button type="button" class="chip-pop quick-food rounded-lg bg-slate-800/90 hover:bg-amber-950/80 border border-slate-700/80 px-2 py-1 text-[11px] text-slate-300" data-name="烤雞胸肉（100g）" data-cal="165" data-p="31" data-c="0" data-f="3.6">🍗 雞胸 165</button>
         </div>
 
@@ -360,7 +352,7 @@
         <button id="closeProfileModal" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <label class="text-xs text-slate-400">顯示暱稱<input id="displayName" type="text" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white"></label>
+        <label class="text-xs text-slate-400">顯示暱稱<input id="displayName" type="text" maxlength="30" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white"></label>
         <label class="text-xs text-slate-400">體重 (kg)<input id="weight" type="number" min="30" max="250" step="0.1" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white"></label>
         <label class="text-xs text-slate-400">身高 (cm)<input id="height" type="number" min="100" max="250" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white"></label>
         <label class="text-xs text-slate-400">年齡<input id="age" type="number" min="15" max="100" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white"></label>
@@ -378,42 +370,43 @@
     </div>
   </div>
 
-  <!-- 彈窗 2：PocketBase 雲端連線 -->
-  <div id="pbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="glass w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl border border-indigo-500/30">
+  <!-- 彈窗 2：Supabase 帳號驗證（已鎖定官方專案網域，防止憑證外洩） -->
+  <div id="sbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl border border-emerald-500/30">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-bold text-white">☁️ PocketBase 雲端連線設定</h3>
-        <button id="closePbModal" class="text-slate-400 hover:text-white text-sm">✕</button>
+        <h3 class="font-bold text-white">🔒 雲端帳號同步（Supabase）</h3>
+        <button id="closeSbModal" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <div class="space-y-3">
-        <label class="block text-xs text-slate-400">
-          <div class="flex justify-between"><span>PocketBase 網址</span><button id="resetPbUrl" type="button" class="text-[11px] text-indigo-400 hover:underline">重設預設</button></div>
-          <input id="pbUrl" type="url" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
-        </label>
-        <div id="pbAuthBox" class="space-y-2.5">
-          <input id="pbIdentity" type="text" placeholder="帳號 Email / Username" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
-          <input id="pbPassword" type="password" placeholder="密碼（至少 8 碼）" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-xs text-white">
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>安全連線節點：<strong class="text-emerald-400">malzsozlmawfohsqpbro.supabase.co</strong></span>
+          <span>TLS 加密</span>
+        </div>
+        <div id="sbAuthBox" class="space-y-2.5 pt-1">
+          <input id="sbEmail" type="email" autocomplete="email" placeholder="帳號 Email" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-xs text-white">
+          <input id="sbPassword" type="password" autocomplete="current-password" placeholder="密碼（至少 6 碼）" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-xs text-white">
           <div class="grid grid-cols-2 gap-2">
-            <button id="pbLoginBtn" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 py-2 text-xs font-bold text-white">登入並同步</button>
-            <button id="pbRegisterBtn" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 text-xs font-bold text-slate-200">註冊新帳號</button>
+            <button id="sbLoginBtn" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 text-xs font-bold text-white">登入並同步</button>
+            <button id="sbRegisterBtn" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 text-xs font-bold text-slate-200">註冊新帳號</button>
           </div>
         </div>
-        <div id="pbLoggedBox" class="hidden rounded-xl bg-indigo-950/50 border border-indigo-700/50 p-3 space-y-2">
-          <div class="text-xs text-indigo-200">已登入：<strong id="pbUserEmail"></strong></div>
-          <button id="pbLogoutBtn" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 px-3 py-1 text-[11px] text-rose-200">登出帳號</button>
+        <div id="sbLoggedBox" class="hidden rounded-xl bg-emerald-950/50 border border-emerald-700/50 p-3 space-y-2">
+          <div class="text-xs text-emerald-200">已安全登入：<strong id="sbUserEmail"></strong></div>
+          <div class="text-[11px] text-slate-400">登出時將自動清除本機暫存，避免共用裝置資料外洩。</div>
+          <button id="sbLogoutBtn" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 px-3 py-1 text-[11px] text-rose-200">安全登出並清除本機快取</button>
         </div>
-        <p id="pbModalMsg" class="text-[11px] text-slate-400"></p>
+        <p id="sbModalMsg" class="text-[11px] text-slate-400 leading-relaxed"></p>
       </div>
     </div>
   </div>
 
   <script>
     (() => {
-      const DEFAULT_PB_URL = 'https://equally-states-transmission-gate.trycloudflare.com';
-      const KEYS = { P: 'fitburn_profile_v3', D: 'fitburn_days_v3', U: 'fitburn_pb_url', S: 'fitburn_selected_day' };
+      // 鎖定單一受信任的 Supabase 專案端點（移除 /rest/v1/ 後綴以符合 JS SDK 規範）
+      const SB_URL = 'https://malzsozlmawfohsqpbro.supabase.co';
+      const SB_KEY = 'sb_publishable_F1Gu0lKuyBAqpH-TM_owXg_UWZs4B2b';
       const $ = id => document.getElementById(id);
 
-      // 緊湊型資料庫：[名稱, 參數1(MET或卡路里), 蛋白, 碳水, 脂肪]
       const NEAT_DB = [
         ['站立辦公', 1.8], ['煮飯／洗碗備餐', 2.3], ['手洗衣服／曬衣', 2.0], ['照顧小孩／遛狗', 3.0],
         ['吸塵／拖地打掃', 3.3], ['超市買菜提重物', 3.5], ['洗車／園藝整理', 3.5], ['搬家／大掃除', 4.5]
@@ -480,10 +473,8 @@
       const exCatMap = new Map();
       const foodLookup = new Map();
 
-      // 動態初始化所有下拉選單與自動完成清單
       const initDatabases = () => {
         $('neatChoice').innerHTML = NEAT_DB.map(([n, m]) => `<option value="${n}" data-met="${m}">${n} (MET ${m})</option>`).join('');
-
         $('exerciseChoice').innerHTML = '<option value="">選擇分類運動項目（涵蓋重訓、有氧與行山球類）</option>' +
           Object.entries(EX_DB).map(([cat, list]) => `<optgroup label="${cat}">${
             list.map(([n, m]) => {
@@ -492,7 +483,6 @@
               return `<option value="${n}" data-met="${m}">${n} (MET ${m})</option>`;
             }).join('')
           }</optgroup>`).join('');
-
         $('foodChoice').innerHTML = '<option value="">選擇香港小食、茶餐廳、燒味、點心與飲品</option>' +
           Object.entries(FOOD_DB).map(([cat, list]) => `<optgroup label="${cat}">${
             list.map(([n, cal, p, c, f]) => {
@@ -503,7 +493,77 @@
           }</optgroup>`).join('');
       };
 
-      // 點擊微互動：在點擊處飄出卡路里氣泡
+      // 嚴格資料清洗與原型污染防護（Sanitizer）
+      const clampNum = (v, min, max, def = 0) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+      };
+      const cleanStr = (v, maxLen = 60, def = '') => typeof v === 'string' ? v.trim().slice(0, maxLen) : def;
+      const isValidDateStr = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+      const sanitizeProfile = (raw) => {
+        const p = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        return {
+          displayName: cleanStr(p.displayName, 30, '健身夥伴') || '健身夥伴',
+          weight: clampNum(p.weight, 30, 250, 65),
+          height: clampNum(p.height, 100, 250, 170),
+          age: clampNum(p.age, 15, 100, 30),
+          gender: p.gender === 'female' ? 'female' : 'male',
+          activity: ['1.2', '1.375', '1.55', '1.725'].includes(String(p.activity)) ? String(p.activity) : '1.375',
+          goal: clampNum(p.goal, 0, 5000, 300)
+        };
+      };
+
+      const sanitizeDayRecord = (raw) => {
+        const r = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        const validQualities = ['深度熟睡', '良好穩定', '淺眠多夢', '熬夜不足'];
+        const validMeals = ['早餐', '午餐', '晚餐', '點心'];
+        return {
+          exercises: Array.isArray(r.exercises) ? r.exercises.slice(0, 100).map(x => ({
+            clientId: cleanStr(x?.clientId, 40) || genId(),
+            name: cleanStr(x?.name, 60, '運動'),
+            category: cleanStr(x?.category, 30),
+            met: clampNum(x?.met, 0.5, 25, 4),
+            duration: clampNum(x?.duration, 1, 600, 30),
+            kcal: clampNum(x?.kcal, 0, 10000, 0)
+          })) : [],
+          foods: Array.isArray(r.foods) ? r.foods.slice(0, 150).map(x => ({
+            clientId: cleanStr(x?.clientId, 40) || genId(),
+            name: cleanStr(x?.name, 60, '食物'),
+            meal: validMeals.includes(x?.meal) ? x.meal : '午餐',
+            unitCal: clampNum(x?.unitCal, 0, 5000, 0),
+            servings: clampNum(x?.servings, 0.1, 20, 1),
+            kcal: clampNum(x?.kcal, 0, 10000, 0),
+            p: clampNum(x?.p, 0, 1000, 0),
+            c: clampNum(x?.c, 0, 1000, 0),
+            f: clampNum(x?.f, 0, 1000, 0)
+          })) : [],
+          neats: Array.isArray(r.neats) ? r.neats.slice(0, 100).map(x => ({
+            clientId: cleanStr(x?.clientId, 40) || genId(),
+            name: cleanStr(x?.name, 40, '日常活動'),
+            met: clampNum(x?.met, 0.5, 15, 2),
+            duration: clampNum(x?.duration, 1, 600, 30),
+            kcal: clampNum(x?.kcal, 0, 5000, 0)
+          })) : [],
+          water: clampNum(r.water, 0, 20000, 0),
+          steps: clampNum(r.steps, 0, 200000, 0),
+          stepIntensity: [1, 1.25, 1.55].includes(Number(r.stepIntensity)) ? Number(r.stepIntensity) : 1,
+          sleepHours: clampNum(r.sleepHours, 0, 24, 0),
+          sleepQuality: validQualities.includes(r.sleepQuality) ? r.sleepQuality : '良好穩定',
+          alcoholKcal: clampNum(r.alcoholKcal, 0, 10000, 0),
+          alcoholDrinks: clampNum(r.alcoholDrinks, 0, 50, 0)
+        };
+      };
+
+      const sanitizeDaysMap = (rawDays) => {
+        const clean = {};
+        if (!rawDays || typeof rawDays !== 'object' || Array.isArray(rawDays)) return clean;
+        Object.keys(rawDays).forEach(k => {
+          if (isValidDateStr(k)) clean[k] = sanitizeDayRecord(rawDays[k]);
+        });
+        return clean;
+      };
+
       const popFloatBadge = (text, color = '#34d399', e = null) => {
         const el = document.createElement('div');
         el.className = 'float-badge';
@@ -528,8 +588,7 @@
         return '🏸 球類行山';
       };
 
-      let pb = null, autoSyncTimer = null, isSyncing = false, selFoodCat = 'ALL', selExCat = 'ALL';
-      const authUser = () => pb?.authStore?.record || pb?.authStore?.model || null;
+      let sb = null, currentUser = null, autoSyncTimer = null, isSyncing = false, selFoodCat = 'ALL', selExCat = 'ALL';
       const genId = () => `fb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -538,48 +597,64 @@
         return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
       };
 
-      $('day').value = sessionStorage.getItem(KEYS.S) || getTodayStr();
+      const savedDay = sessionStorage.getItem('fitburn_selected_day');
+      $('day').value = isValidDateStr(savedDay) ? savedDay : getTodayStr();
 
-      const getProfile = () => Object.assign({ displayName: '健身夥伴', weight: 65, height: 170, age: 30, gender: 'male', activity: '1.375', goal: 300 }, JSON.parse(localStorage.getItem(KEYS.P) || '{}'));
-      const saveProfileLocal = p => localStorage.setItem(KEYS.P, JSON.stringify(p));
-      const getDays = () => JSON.parse(localStorage.getItem(KEYS.D) || '{}');
-      const saveDays = d => localStorage.setItem(KEYS.D, JSON.stringify(d));
-
-      const getDayRecord = (dateStr = $('day').value) => {
-        const days = getDays();
-        const r = days[dateStr] = Object.assign({
-          exercises: [], foods: [], neats: [], water: 0, steps: 0, stepIntensity: 1,
-          sleepHours: 0, sleepQuality: '良好穩定', alcoholKcal: 0, alcoholDrinks: 0
-        }, days[dateStr] || {});
-        return { days, date: dateStr, record: r };
+      // 按帳號隔離本機儲存空間，防止共用裝置多帳號資料混淆
+      const getStorageKeys = () => {
+        const suffix = currentUser?.id ? `_${currentUser.id}` : '_guest';
+        return { P: `fitburn_profile${suffix}`, D: `fitburn_days${suffix}` };
       };
 
-      const initPb = (customUrl) => {
-        const url = (customUrl || localStorage.getItem(KEYS.U) || DEFAULT_PB_URL).trim().replace(/\/+$/, '');
-        localStorage.setItem(KEYS.U, url);
-        $('pbUrl').value = url;
-        if (window.PocketBase) { pb = new window.PocketBase(url); pb.autoCancellation(false); }
-        const u = authUser();
-        const valid = pb?.authStore?.isValid && u;
-        $('pbDot').className = `w-1.5 h-1.5 rounded-full ${valid ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`;
-        $('pbStatusText').textContent = valid ? (u.email || u.username || '已連線') : '已連線 Tunnel（未登入）';
-        $('pbAuthBox').classList.toggle('hidden', !!valid);
-        $('pbLoggedBox').classList.toggle('hidden', !valid);
-        if (valid) $('pbUserEmail').textContent = u.email || u.username || u.id;
+      const getProfile = () => {
+        try { return sanitizeProfile(JSON.parse(localStorage.getItem(getStorageKeys().P) || '{}')); }
+        catch { return sanitizeProfile({}); }
+      };
+      const saveProfileLocal = p => localStorage.setItem(getStorageKeys().P, JSON.stringify(sanitizeProfile(p)));
+
+      const getDays = () => {
+        try { return sanitizeDaysMap(JSON.parse(localStorage.getItem(getStorageKeys().D) || '{}')); }
+        catch { return {}; }
+      };
+      const saveDays = d => localStorage.setItem(getStorageKeys().D, JSON.stringify(sanitizeDaysMap(d)));
+
+      const getDayRecord = (dateStr = $('day').value) => {
+        const validDate = isValidDateStr(dateStr) ? dateStr : getTodayStr();
+        const days = getDays();
+        days[validDate] = sanitizeDayRecord(days[validDate]);
+        return { days, date: validDate, record: days[validDate] };
+      };
+
+      const updateAuthUI = () => {
+        const valid = !!currentUser;
+        $('sbDot').className = `w-1.5 h-1.5 rounded-full ${valid ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`;
+        $('sbStatusText').textContent = valid ? currentUser.email : '本機模式（未登入）';
+        $('sbAuthBox').classList.toggle('hidden', valid);
+        $('sbLoggedBox').classList.toggle('hidden', !valid);
+        if (valid) $('sbUserEmail').textContent = currentUser.email;
+      };
+
+      const initSb = async () => {
+        if (window.supabase) {
+          sb = window.supabase.createClient(SB_URL, SB_KEY);
+          const { data } = await sb.auth.getUser().catch(() => ({ data: { user: null } }));
+          currentUser = data?.user || null;
+        }
+        updateAuthUI();
       };
 
       const schedulePush = () => {
-        if (!pb?.authStore?.isValid || !authUser()) return;
+        if (!sb || !currentUser) return;
         $('syncToast').textContent = '⏳ 自動儲存中...';
         clearTimeout(autoSyncTimer);
-        autoSyncTimer = setTimeout(() => syncPb('push', true), 800);
+        autoSyncTimer = setTimeout(() => syncSb('push', true), 800);
       };
 
       const calcStepsKcal = (steps, w, mult = 1) => Math.round((Number(steps) || 0) * (parseFloat(w) || 65) * 0.0005 * (parseFloat(mult) || 1));
       const calcTEF = (foods = []) => Math.round(foods.reduce((s, x) => s + (x.p || 0) * 1 + (x.c || 0) * 0.32 + (x.f || 0) * 0.27, 0));
 
       const updateEstimates = () => {
-        const w = parseFloat(getProfile().weight) || 65;
+        const w = getProfile().weight;
         const ex = Math.round((parseFloat($('met').value) || 0) * w * ((parseFloat($('duration').value) || 0) / 60));
         $('exerciseEstimate').textContent = ex > 0 ? `${ex} kcal` : '— kcal';
         const fd = Math.round((parseFloat($('calories').value) || 0) * (parseFloat($('servings').value) || 0));
@@ -588,8 +663,8 @@
 
       const render = () => {
         const p = getProfile();
-        const w = parseFloat(p.weight) || 65;
-        const bmr = Math.max(0, Math.round(10 * w + 6.25 * (parseFloat(p.height) || 170) - 5 * (parseFloat(p.age) || 30) + (p.gender === 'male' ? 5 : -161)));
+        const w = p.weight;
+        const bmr = Math.max(0, Math.round(10 * w + 6.25 * p.height - 5 * p.age + (p.gender === 'male' ? 5 : -161)));
         const tdee = Math.round(bmr * (parseFloat(p.activity) || 1.375));
         const { days, date, record } = getDayRecord();
 
@@ -598,37 +673,32 @@
         $('tdee').textContent = tdee.toLocaleString();
         $('goalDisplay').textContent = p.goal;
 
-        // 睡眠
-        const sH = Number(record.sleepHours) || 0;
+        const sH = record.sleepHours;
         $('sleepHours').value = sH > 0 ? sH : '';
         $('sleepQuality').value = record.sleepQuality;
         $('sleepBar').style.width = `${Math.min(100, Math.round((sH / 8) * 100))}%`;
         $('overviewSleep').textContent = sH > 0 ? `${sH}h · ${record.sleepQuality}` : '未紀錄';
         $('sleepBadge').textContent = sH > 0 ? (sH >= 7 ? `✅ 充足 (${sH}h)` : `⚠️ 偏少 (${sH}h)`) : '目標 7.5–8.5h';
 
-        // 步伐
-        const steps = Number(record.steps) || 0;
-        const sMult = parseFloat(record.stepIntensity) || 1;
-        const stepBurn = calcStepsKcal(steps, w, sMult);
+        const steps = record.steps;
+        const stepBurn = calcStepsKcal(steps, w, record.stepIntensity);
         $('stepsInput').value = steps > 0 ? steps : '';
-        $('stepIntensity').value = String(sMult);
+        $('stepIntensity').value = String(record.stepIntensity);
         $('stepKcalBadge').textContent = `${stepBurn.toLocaleString()} kcal`;
         $('stepDistDisplay').textContent = `${((steps * 0.72) / 1000).toFixed(1)} km`;
         $('stepPctText').textContent = `${Math.round((steps / 8000) * 100)}%`;
         $('overviewSteps').textContent = `${steps.toLocaleString()} 步 (-${stepBurn})`;
 
-        // NEAT & TEF & 飲酒
-        const neatBurn = record.neats.reduce((s, x) => s + (x.kcal || 0), 0);
+        const neatBurn = record.neats.reduce((s, x) => s + x.kcal, 0);
         $('neatKcalBadge').textContent = `${neatBurn.toLocaleString()} kcal`;
         $('neatSummaryText').textContent = record.neats.length ? record.neats.map(n => `${n.name} ${n.duration}m`).join('、') : '尚未紀錄日常家務活動';
 
         const tefBurn = calcTEF(record.foods);
-        const alcKcal = Number(record.alcoholKcal) || 0;
+        const alcKcal = record.alcoholKcal;
         $('tefBadge').textContent = tefBurn;
         $('alcoholKcalVal').textContent = alcKcal.toLocaleString();
-        $('alcoholDrinksVal').textContent = record.alcoholDrinks || 0;
+        $('alcoholDrinksVal').textContent = record.alcoholDrinks;
 
-        // 總能量收支
         const exBurn = record.exercises.reduce((s, x) => s + x.kcal, 0);
         const extraBurn = exBurn + stepBurn + neatBurn + tefBurn;
         const totalIn = record.foods.reduce((s, x) => s + x.kcal, 0) + alcKcal;
@@ -642,8 +712,7 @@
         $('intake').textContent = totalIn.toLocaleString();
         $('totalOut').textContent = totalOut.toLocaleString();
 
-        const goal = parseFloat(p.goal) || 300;
-        const pct = goal > 0 ? Math.min(100, Math.round((extraBurn / goal) * 100)) : 0;
+        const pct = p.goal > 0 ? Math.min(100, Math.round((extraBurn / p.goal) * 100)) : 0;
         $('ringCircle').style.strokeDashoffset = 251.2 - (251.2 * pct) / 100;
         $('ringPct').textContent = `${pct}%`;
         $('intakeBar').style.width = `${totalOut > 0 ? Math.min(100, Math.round((totalIn / totalOut) * 100)) : 0}%`;
@@ -663,16 +732,14 @@
             : 'rounded-full bg-amber-950 border border-amber-700/60 px-3 py-1 text-xs font-bold text-amber-300';
         }
 
-        // 營養素與飲水
-        const sumP = Math.round(record.foods.reduce((s, x) => s + (x.p || 0), 0));
-        const sumC = Math.round(record.foods.reduce((s, x) => s + (x.c || 0), 0));
-        const sumF = Math.round(record.foods.reduce((s, x) => s + (x.f || 0), 0));
+        const sumP = Math.round(record.foods.reduce((s, x) => s + x.p, 0));
+        const sumC = Math.round(record.foods.reduce((s, x) => s + x.c, 0));
+        const sumF = Math.round(record.foods.reduce((s, x) => s + x.f, 0));
         const recP = Math.round(w * 1.5);
         $('macroP').textContent = sumP; $('macroC').textContent = sumC; $('macroF').textContent = sumF; $('targetP').textContent = recP;
-        $('waterVal').textContent = record.water || 0;
-        $('waterBar').style.width = `${Math.min(100, Math.round(((record.water || 0) / 2000) * 100))}%`;
+        $('waterVal').textContent = record.water;
+        $('waterBar').style.width = `${Math.min(100, Math.round((record.water / 2000) * 100))}%`;
 
-        // 智能洞察與心情表情
         if (pct >= 100) {
           $('moodEmoji').textContent = '🏆';
           $('insightText').textContent = `今日額外消耗達 ${extraBurn} kcal（${pct}% 達標），超額完成任務！`;
@@ -687,16 +754,15 @@
           $('insightText').textContent = `蛋白質目前 ${sumP}g（目標 ${recP}g），便利店買隻茶葉蛋或無糖豆漿就能輕鬆補強！`;
         } else {
           $('moodEmoji').textContent = pct >= 50 ? '🔥' : '🔋';
-          $('insightText').textContent = `距離今日額外消耗目標還差 ${Math.max(0, goal - extraBurn)} kcal，去散步或做組訓練吧！`;
+          $('insightText').textContent = `距離今日額外消耗目標還差 ${Math.max(0, p.goal - extraBurn)} kcal，去散步或做組訓練吧！`;
         }
 
-        // 近 7 日趨勢圖
         const dates = Array.from({ length: 7 }, (_, i) => getTodayStr(i - 6));
         let maxVal = 500;
         const stats = dates.map(d => {
-          const r = days[d] || {};
-          const b = (r.exercises || []).reduce((s, x) => s + (x.kcal || 0), 0) + calcStepsKcal(r.steps, w, r.stepIntensity) + (r.neats || []).reduce((s, x) => s + (x.kcal || 0), 0) + calcTEF(r.foods);
-          const inc = (r.foods || []).reduce((s, x) => s + (x.kcal || 0), 0) + (r.alcoholKcal || 0);
+          const r = days[d] || sanitizeDayRecord({});
+          const b = r.exercises.reduce((s, x) => s + x.kcal, 0) + calcStepsKcal(r.steps, w, r.stepIntensity) + r.neats.reduce((s, x) => s + x.kcal, 0) + calcTEF(r.foods);
+          const inc = r.foods.reduce((s, x) => s + x.kcal, 0) + r.alcoholKcal;
           maxVal = Math.max(maxVal, b, inc);
           return { d, label: d.slice(5), b, inc };
         });
@@ -709,46 +775,27 @@
             <span class="mt-1.5 text-[10px] ${s.d === date ? 'text-emerald-300 font-bold' : 'text-slate-400'}">${s.label}</span>
           </button>`).join('');
 
-        // 分類渲染運動清單
         renderGroupedList({
-          items: record.exercises,
-          barEl: $('exCategoryBar'),
-          listEl: $('exerciseList'),
-          selCat: selExCat,
-          filterAttr: 'data-ex-cat',
-          delAttr: 'data-del-ex',
-          activeCls: 'bg-emerald-600 text-white',
-          titleCls: 'text-emerald-300',
-          valCls: 'text-emerald-400',
-          sign: '-',
-          emptyMsg: '點擊上方快捷標籤或從分類選單加入運動',
-          getCat: inferExCat,
+          items: record.exercises, barEl: $('exCategoryBar'), listEl: $('exerciseList'), selCat: selExCat,
+          filterAttr: 'data-ex-cat', delAttr: 'data-del-ex', activeCls: 'bg-emerald-600 text-white',
+          titleCls: 'text-emerald-300', valCls: 'text-emerald-400', sign: '-',
+          emptyMsg: '點擊上方快捷標籤或從分類選單加入運動', getCat: inferExCat,
           subText: x => `MET ${x.met} · ${x.duration} 分鐘`
         });
 
-        // 分類渲染飲食清單
         const mealOrder = ['早餐', '午餐', '晚餐', '點心'];
         const mealLabels = { '早餐': '🌅 早餐', '午餐': '☀️ 午餐', '晚餐': '🌙 晚餐', '點心': '🍢 小食/點心' };
         renderGroupedList({
-          items: record.foods,
-          barEl: $('foodCategoryBar'),
-          listEl: $('foodList'),
-          selCat: selFoodCat,
-          filterAttr: 'data-food-cat',
-          delAttr: 'data-del-food',
-          activeCls: 'bg-amber-500 text-slate-950 font-bold',
-          titleCls: 'text-amber-300',
-          valCls: 'text-amber-400',
-          sign: '+',
-          emptyMsg: '點擊上方掃街小食或搜尋超過 115 款港式美食',
-          getCat: x => x.meal || '午餐',
+          items: record.foods, barEl: $('foodCategoryBar'), listEl: $('foodList'), selCat: selFoodCat,
+          filterAttr: 'data-food-cat', delAttr: 'data-del-food', activeCls: 'bg-amber-500 text-slate-950 font-bold',
+          titleCls: 'text-amber-300', valCls: 'text-amber-400', sign: '+',
+          emptyMsg: '點擊上方掃街小食或搜尋超過 115 款港式美食', getCat: x => x.meal || '午餐',
           formatCat: c => mealLabels[c] || c,
           sortCats: keys => [...mealOrder.filter(m => keys.includes(m)), ...keys.filter(m => !mealOrder.includes(m))],
-          subText: x => `蛋白 ${Math.round(x.p || 0)}g · 碳水 ${Math.round(x.c || 0)}g · 脂肪 ${Math.round(x.f || 0)}g`
+          subText: x => `蛋白 ${Math.round(x.p)}g · 碳水 ${Math.round(x.c)}g · 脂肪 ${Math.round(x.f)}g`
         });
       };
 
-      // 通用分類分組清單渲染器（大幅減少重複代碼）
       const renderGroupedList = ({ items, barEl, listEl, selCat, filterAttr, delAttr, activeCls, titleCls, valCls, sign, emptyMsg, getCat, formatCat = c => c, sortCats = k => k, subText }) => {
         if (!items?.length) {
           barEl.innerHTML = '';
@@ -789,49 +836,47 @@
           </div>`).join('');
       };
 
-      // 統一事件委派處理（精簡綁定邏輯）
       document.addEventListener('click', async (e) => {
         const t = e.target.closest('button');
         if (!t) return;
 
         if (t.dataset.exCat) { selExCat = t.dataset.exCat; render(); }
         else if (t.dataset.foodCat) { selFoodCat = t.dataset.foodCat; render(); }
-        else if (t.dataset.pickDate) { $('day').value = t.dataset.pickDate; sessionStorage.setItem(KEYS.S, $('day').value); render(); }
+        else if (t.dataset.pickDate && isValidDateStr(t.dataset.pickDate)) {
+          $('day').value = t.dataset.pickDate;
+          sessionStorage.setItem('fitburn_selected_day', $('day').value);
+          render();
+        }
         else if (t.dataset.water) {
           const { days, record } = getDayRecord();
-          record.water = Math.max(0, (record.water || 0) + parseInt(t.dataset.water, 10));
+          record.water = clampNum(record.water + parseInt(t.dataset.water, 10), 0, 20000, 0);
           saveDays(days); render(); schedulePush();
           popFloatBadge(`${t.dataset.water > 0 ? '+' : ''}${t.dataset.water}ml 💧`, '#22d3ee', e);
         }
         else if (t.classList.contains('quick-alc')) {
-          const kcal = parseInt(t.dataset.kcal, 10);
+          const kcal = clampNum(t.dataset.kcal, 0, 2000, 0);
           const { days, record } = getDayRecord();
-          record.alcoholKcal = (record.alcoholKcal || 0) + kcal;
-          record.alcoholDrinks = (record.alcoholDrinks || 0) + 1;
+          record.alcoholKcal = clampNum(record.alcoholKcal + kcal, 0, 10000, 0);
+          record.alcoholDrinks = clampNum(record.alcoholDrinks + 1, 0, 50, 0);
           saveDays(days); render(); schedulePush();
           popFloatBadge(`+${kcal} kcal 🍻`, '#e879f9', e);
         }
         else if (t.classList.contains('quick-sleep')) {
           const { days, record } = getDayRecord();
-          record.sleepHours = parseFloat(t.dataset.hours); record.sleepQuality = t.dataset.quality;
+          record.sleepHours = clampNum(t.dataset.hours, 0, 24, 8);
+          record.sleepQuality = cleanStr(t.dataset.quality, 20, '良好穩定');
           saveDays(days); render(); schedulePush();
           popFloatBadge(`睡眠 ${record.sleepHours}h 😴`, '#818cf8', e);
         }
         else if (t.classList.contains('quick-steps')) {
           const { days, record } = getDayRecord();
-          record.steps = t.dataset.add ? (record.steps || 0) + parseInt(t.dataset.add, 10) : parseInt(t.dataset.set, 10);
+          record.steps = clampNum(t.dataset.add ? record.steps + parseInt(t.dataset.add, 10) : parseInt(t.dataset.set, 10), 0, 200000, 0);
           saveDays(days); render(); schedulePush();
           popFloatBadge(`${record.steps.toLocaleString()} 步 👣`, '#38bdf8', e);
         }
-        else if (t.classList.contains('quick-neat')) {
-          addNeat(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
-        }
-        else if (t.classList.contains('quick-ex')) {
-          addExercise(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
-        }
-        else if (t.classList.contains('quick-food')) {
-          addFood(t.dataset.name, $('mealType').value, parseFloat(t.dataset.cal), 1, parseFloat(t.dataset.p), parseFloat(t.dataset.c), parseFloat(t.dataset.f), e);
-        }
+        else if (t.classList.contains('quick-neat')) addNeat(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
+        else if (t.classList.contains('quick-ex')) addExercise(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
+        else if (t.classList.contains('quick-food')) addFood(t.dataset.name, $('mealType').value, parseFloat(t.dataset.cal), 1, parseFloat(t.dataset.p), parseFloat(t.dataset.c), parseFloat(t.dataset.f), e);
         else if (t.dataset.delEx !== undefined) {
           const { days, record } = getDayRecord();
           record.exercises.splice(Number(t.dataset.delEx), 1);
@@ -841,43 +886,50 @@
           const { days, record } = getDayRecord();
           const [rem] = record.foods.splice(Number(t.dataset.delFood), 1);
           saveDays(days); render();
-          if (rem?.pbId && pb?.authStore?.isValid) try { await pb.collection('food_records').delete(rem.pbId); } catch {}
+          if (rem?.clientId && sb && currentUser) {
+            try { await sb.from('food_records').delete().match({ user_id: currentUser.id, client_id: rem.clientId }); } catch {}
+          }
           schedulePush();
         }
       });
 
       const addNeat = (name, met, dur, e = null) => {
-        const kcal = Math.round(met * (parseFloat(getProfile().weight) || 65) * (dur / 60));
+        const cleanN = cleanStr(name, 40), cleanM = clampNum(met, 0.5, 15, 2), cleanD = clampNum(dur, 1, 600, 30);
+        const kcal = Math.round(cleanM * getProfile().weight * (cleanD / 60));
         const { days, record } = getDayRecord();
-        record.neats.push({ clientId: genId(), name, met, duration: dur, kcal });
+        record.neats.push({ clientId: genId(), name: cleanN, met: cleanM, duration: cleanD, kcal });
         saveDays(days); render(); schedulePush();
         popFloatBadge(`-${kcal} kcal 🏠`, '#c084fc', e);
       };
 
       const addExercise = (name, met, dur, e = null) => {
-        const kcal = Math.round(met * (parseFloat(getProfile().weight) || 65) * (dur / 60));
+        const cleanN = cleanStr(name, 60), cleanM = clampNum(met, 0.5, 25, 5), cleanD = clampNum(dur, 1, 600, 30);
+        const kcal = Math.round(cleanM * getProfile().weight * (cleanD / 60));
         const { days, record } = getDayRecord();
-        record.exercises.push({ clientId: genId(), name, category: inferExCat({ name }), met, duration: dur, kcal });
+        record.exercises.push({ clientId: genId(), name: cleanN, category: inferExCat({ name: cleanN }), met: cleanM, duration: cleanD, kcal });
         saveDays(days); render(); schedulePush();
         popFloatBadge(`-${kcal} kcal 🔥`, '#34d399', e);
       };
 
       const addFood = (name, meal, unitCal, servings, p, c, f, e = null) => {
-        const kcal = Math.round(unitCal * servings);
+        const cleanN = cleanStr(name, 60), cleanCal = clampNum(unitCal, 0, 5000, 0), cleanSrv = clampNum(servings, 0.1, 20, 1);
+        const kcal = Math.round(cleanCal * cleanSrv);
         const { days, record } = getDayRecord();
-        record.foods.push({ clientId: genId(), name, meal, unitCal, servings, kcal, p: p * servings, c: c * servings, f: f * servings });
+        record.foods.push({
+          clientId: genId(), name: cleanN, meal, unitCal: cleanCal, servings: cleanSrv, kcal,
+          p: clampNum(p, 0, 500, 0) * cleanSrv, c: clampNum(c, 0, 500, 0) * cleanSrv, f: clampNum(f, 0, 500, 0) * cleanSrv
+        });
         saveDays(days); render(); schedulePush();
         popFloatBadge(`+${kcal} kcal 🍽️`, '#fbbf24', e);
       };
 
-      // 表單按鈕事件
       $('clearAlcoholBtn').onclick = () => { const { days, record } = getDayRecord(); record.alcoholKcal = 0; record.alcoholDrinks = 0; saveDays(days); render(); schedulePush(); };
       $('clearNeatBtn').onclick = () => { const { days, record } = getDayRecord(); record.neats = []; saveDays(days); render(); schedulePush(); };
       $('addNeatBtn').onclick = () => { const o = $('neatChoice').selectedOptions[0], d = parseInt($('neatDuration').value, 10); if (o && d > 0) addNeat(o.value, parseFloat(o.dataset.met), d); };
       $('saveSleepBtn').onclick = () => { const h = parseFloat($('sleepHours').value); if (h >= 0 && h <= 24) { const { days, record } = getDayRecord(); record.sleepHours = h; record.sleepQuality = $('sleepQuality').value; saveDays(days); render(); schedulePush(); } };
-      $('saveStepsBtn').onclick = () => { const s = parseInt($('stepsInput').value, 10); if (s >= 0) { const { days, record } = getDayRecord(); record.steps = s; record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(); } };
+      $('saveStepsBtn').onclick = () => { const s = parseInt($('stepsInput').value, 10); if (s >= 0 && s <= 200000) { const { days, record } = getDayRecord(); record.steps = s; record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(); } };
       $('stepIntensity').onchange = () => { const { days, record } = getDayRecord(); record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(); };
-      $('day').onchange = () => { sessionStorage.setItem(KEYS.S, $('day').value); render(); };
+      $('day').onchange = () => { if (isValidDateStr($('day').value)) { sessionStorage.setItem('fitburn_selected_day', $('day').value); render(); } };
 
       $('exerciseChoice').onchange = e => { const o = e.target.selectedOptions[0]; if (o?.value) { $('exerciseName').value = o.value; $('met').value = o.dataset.met; updateEstimates(); } };
       $('exerciseName').oninput = e => { const m = exCatMap.has(e.target.value.trim()) && Array.from($('exerciseChoice').options).find(o => o.value === e.target.value.trim()); if (m) { $('met').value = m.dataset.met; updateEstimates(); } };
@@ -899,105 +951,165 @@
         }
       };
 
-      // 彈窗與備份
       $('openProfileModal').onclick = () => { const p = getProfile(); ['displayName','weight','height','age','gender','activity','goal'].forEach(k => $(k).value = p[k]); $('profileModal').classList.replace('hidden', 'flex'); };
       $('closeProfileModal').onclick = () => $('profileModal').classList.replace('flex', 'hidden');
       $('saveProfile').onclick = () => {
-        saveProfileLocal({ displayName: $('displayName').value.trim() || '健身夥伴', weight: parseFloat($('weight').value) || 65, height: parseFloat($('height').value) || 170, age: parseFloat($('age').value) || 30, gender: $('gender').value, activity: $('activity').value, goal: parseFloat($('goal').value) || 300 });
+        saveProfileLocal({ displayName: $('displayName').value, weight: $('weight').value, height: $('height').value, age: $('age').value, gender: $('gender').value, activity: $('activity').value, goal: $('goal').value });
         $('profileModal').classList.replace('flex', 'hidden'); updateEstimates(); render(); schedulePush();
       };
-      $('exportJson').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile: getProfile(), days: getDays() }, null, 2)], { type: 'application/json' })); a.download = `fitburn-hk-${getTodayStr()}.json`; a.click(); };
-      $('importJson').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.profile) saveProfileLocal(d.profile); if (d.days) saveDays(d.days); render(); schedulePush(); $('syncToast').textContent = '✅ 已還原備份'; } catch { alert('格式錯誤'); } }; r.readAsText(f); };
 
-      $('openPbModal').onclick = () => { initPb(); $('pbModal').classList.replace('hidden', 'flex'); };
-      $('closePbModal').onclick = () => $('pbModal').classList.replace('flex', 'hidden');
-      $('resetPbUrl').onclick = () => { initPb(DEFAULT_PB_URL); $('pbModalMsg').textContent = '已重設網址'; };
-      $('pbLogoutBtn').onclick = () => { pb?.authStore?.clear(); initPb(); $('pbModalMsg').textContent = '已登出'; };
-
-      $('pbLoginBtn').onclick = async () => {
-        const id = $('pbIdentity').value.trim(), pw = $('pbPassword').value;
-        if (!id || !pw) return ($('pbModalMsg').textContent = '請填寫帳密');
-        try { initPb($('pbUrl').value); await pb.collection('users').authWithPassword(id, pw); initPb(); await syncPb('pull'); $('pbModal').classList.replace('flex', 'hidden'); }
-        catch (err) { $('pbModalMsg').textContent = `登入失敗：${err.message}`; }
+      $('exportJson').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile: getProfile(), days: getDays() }, null, 2)], { type: 'application/json' }));
+        a.download = `fitburn-hk-${getTodayStr()}.json`;
+        a.click();
       };
 
-      $('pbRegisterBtn').onclick = async () => {
-        const email = $('pbIdentity').value.trim(), pw = $('pbPassword').value;
-        if (!email.includes('@') || pw.length < 8) return ($('pbModalMsg').textContent = '需有效 Email 且密碼至少 8 碼');
-        try { initPb($('pbUrl').value); await pb.collection('users').create({ email, password: pw, passwordConfirm: pw, name: getProfile().displayName }); await pb.collection('users').authWithPassword(email, pw); initPb(); await syncPb('push'); $('pbModal').classList.replace('flex', 'hidden'); }
-        catch (err) { $('pbModalMsg').textContent = `註冊失敗：${err.message}`; }
+      $('importJson').onchange = e => {
+        const f = e.target.files[0];
+        if (!f || f.size > 5 * 1024 * 1024) return alert('檔案過大或無效（上限 5MB）');
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(r.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error();
+            if (parsed.profile) saveProfileLocal(sanitizeProfile(parsed.profile));
+            if (parsed.days) saveDays(sanitizeDaysMap(parsed.days));
+            render(); schedulePush();
+            $('syncToast').textContent = '✅ 已安全驗證並還原備份';
+          } catch {
+            alert('JSON 備份檔案格式不符或包含無效資料');
+          }
+        };
+        r.readAsText(f);
       };
 
-      // PocketBase 雙向同步
-      const syncPb = async (mode = 'push', isAuto = false) => {
-        const user = authUser();
-        if (!pb?.authStore?.isValid || !user) {
-          if (!isAuto) { $('pbModal').classList.replace('hidden', 'flex'); $('pbModalMsg').textContent = '請先登入帳號同步資料'; }
+      $('openSbModal').onclick = () => { updateAuthUI(); $('sbModal').classList.replace('hidden', 'flex'); };
+      $('closeSbModal').onclick = () => $('sbModal').classList.replace('flex', 'hidden');
+
+      $('sbLoginBtn').onclick = async () => {
+        const email = $('sbEmail').value.trim(), password = $('sbPassword').value;
+        if (!email || !password) return ($('sbModalMsg').textContent = '請填寫 Email 與密碼');
+        $('sbModalMsg').textContent = '安全驗證中...';
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return ($('sbModalMsg').textContent = `登入失敗：${error.message}`);
+        currentUser = data.user;
+        $('sbPassword').value = '';
+        updateAuthUI();
+        await syncSb('pull');
+        $('sbModal').classList.replace('flex', 'hidden');
+      };
+
+      $('sbRegisterBtn').onclick = async () => {
+        const email = $('sbEmail').value.trim(), password = $('sbPassword').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
+          return ($('sbModalMsg').textContent = '請輸入有效 Email 且密碼至少 6 碼');
+        }
+        $('sbModalMsg').textContent = '建立帳號中...';
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) return ($('sbModalMsg').textContent = `註冊失敗：${error.message}`);
+        $('sbPassword').value = '';
+        if (!data.session) return ($('sbModalMsg').textContent = '註冊成功！請至信箱點擊驗證連結後再登入。');
+        currentUser = data.user;
+        updateAuthUI();
+        await syncSb('push');
+        $('sbModal').classList.replace('flex', 'hidden');
+      };
+
+      // 安全登出：清除本機該帳號快取，防止共用裝置資料殘留
+      $('sbLogoutBtn').onclick = async () => {
+        const keys = getStorageKeys();
+        localStorage.removeItem(keys.P);
+        localStorage.removeItem(keys.D);
+        if (sb) await sb.auth.signOut();
+        currentUser = null;
+        updateAuthUI();
+        render();
+        $('sbModalMsg').textContent = '已安全登出並清除本機快取。';
+      };
+
+      const syncSb = async (mode = 'push', isAuto = false) => {
+        if (!sb || !currentUser) {
+          if (!isAuto) { $('sbModal').classList.replace('hidden', 'flex'); $('sbModalMsg').textContent = '請先登入帳號以同步雲端資料'; }
           return;
         }
         if (isSyncing) return;
         isSyncing = true; $('sync').disabled = true;
-        $('syncToast').textContent = mode === 'pull' ? '🔄 載入雲端中...' : '☁️ 同步中...';
+        $('syncToast').textContent = mode === 'pull' ? '🔄 從雲端載入中...' : '⚡ 安全同步中...';
 
         try {
-          const uid = user.id, now = new Date().toISOString();
+          const uid = currentUser.id, now = new Date().toISOString();
           let prof = getProfile(), days = getDays();
 
-          // 1. 體態設定
-          const fpList = await pb.collection('fitness_profiles').getList(1, 1, { filter: `user="${uid}"` }).catch(() => ({ items: [] }));
-          if (mode === 'pull' && fpList.items[0]) {
-            const r = fpList.items[0];
-            Object.assign(prof, { weight: r.weight || prof.weight, height: r.height || prof.height, age: r.age || prof.age, gender: r.gender || prof.gender, activity: String(r.activity || prof.activity), goal: r.goal ?? prof.goal });
+          const { data: fp } = await sb.from('fitness_profiles').select('*').eq('user_id', uid).maybeSingle();
+          if (mode === 'pull' && fp) {
+            prof = sanitizeProfile({
+              displayName: prof.displayName,
+              weight: fp.weight ?? prof.weight,
+              height: fp.height ?? prof.height,
+              age: fp.age ?? prof.age,
+              gender: fp.gender ?? prof.gender,
+              activity: fp.activity ?? prof.activity,
+              goal: fp.goal ?? prof.goal
+            });
             saveProfileLocal(prof);
-          } else if (mode === 'push' || !fpList.items[0]) {
-            const payload = { user: uid, weight: +prof.weight, height: +prof.height, age: +prof.age, gender: prof.gender, activity: +prof.activity, goal: +prof.goal, updatedAt: now };
-            fpList.items[0] ? await pb.collection('fitness_profiles').update(fpList.items[0].id, payload) : await pb.collection('fitness_profiles').create(payload);
+          } else {
+            await sb.from('fitness_profiles').upsert({
+              user_id: uid, weight: prof.weight, height: prof.height,
+              age: prof.age, gender: prof.gender, activity: prof.activity,
+              goal: prof.goal, updated_at: now
+            });
           }
 
-          // 2. dailySummaries 合併
-          const dsList = await pb.collection('dailySummaries').getList(1, 1, { filter: `authorUserId="${uid}"` }).catch(() => ({ items: [] }));
-          const dsRec = dsList.items[0];
-          if (mode === 'pull' && dsRec?.days) {
-            Object.entries(dsRec.days).forEach(([d, r]) => {
+          const { data: ds } = await sb.from('daily_summaries').select('*').eq('user_id', uid).maybeSingle();
+          if (mode === 'pull' && ds?.days) {
+            const safeRemoteDays = sanitizeDaysMap(ds.days);
+            Object.entries(safeRemoteDays).forEach(([d, r]) => {
               if (!days[d]) days[d] = r;
               else {
                 ['exercises', 'foods', 'neats'].forEach(k => {
-                  const ids = new Set((days[d][k] || []).map(x => x.clientId));
-                  (r[k] || []).forEach(x => { if (!ids.has(x.clientId)) (days[d][k] = days[d][k] || []).push(x); });
+                  const ids = new Set(days[d][k].map(x => x.clientId));
+                  r[k].forEach(x => { if (!ids.has(x.clientId)) days[d][k].push(x); });
                 });
-                ['water', 'steps', 'alcoholKcal', 'alcoholDrinks'].forEach(k => days[d][k] = Math.max(days[d][k] || 0, r[k] || 0));
-                if ((r.sleepHours || 0) > 0 && !(days[d].sleepHours > 0)) { days[d].sleepHours = r.sleepHours; days[d].sleepQuality = r.sleepQuality; }
+                ['water', 'steps', 'alcoholKcal', 'alcoholDrinks'].forEach(k => days[d][k] = Math.max(days[d][k], r[k]));
+                if (r.sleepHours > 0 && !(days[d].sleepHours > 0)) {
+                  days[d].sleepHours = r.sleepHours;
+                  days[d].sleepQuality = r.sleepQuality;
+                }
               }
             });
           }
 
-          // 3. food_records 同步
-          const rFoods = await pb.collection('food_records').getFullList({ filter: `user="${uid}"` }).catch(() => []);
-          const rMap = new Map(rFoods.filter(x => x.clientId).map(x => [x.clientId, x]));
-          const lIds = new Set(Object.values(days).flatMap(d => (d.foods || []).map(f => f.clientId)));
-          rFoods.forEach(rf => {
-            const cid = rf.clientId || `pb_${rf.id}`;
-            if (!lIds.has(cid)) {
-              const dk = rf.date || getTodayStr();
-              days[dk] = days[dk] || { exercises: [], foods: [], neats: [], water: 0, steps: 0, sleepHours: 0 };
-              days[dk].foods.push({ pbId: rf.id, clientId: cid, name: rf.name, meal: rf.meal || '餐食', unitCal: +rf.calories || 0, servings: 1, kcal: +rf.calories || 0, p: 0, c: 0, f: 0 });
+          const { data: rFoods } = await sb.from('food_records').select('*').eq('user_id', uid);
+          const lIds = new Set(Object.values(days).flatMap(d => d.foods.map(f => f.clientId)));
+          (rFoods || []).forEach(rf => {
+            const cid = cleanStr(rf.client_id, 40);
+            if (cid && !lIds.has(cid)) {
+              const dk = isValidDateStr(rf.date) ? rf.date : getTodayStr();
+              days[dk] = sanitizeDayRecord(days[dk]);
+              days[dk].foods.push({
+                clientId: cid, name: cleanStr(rf.name, 60, '飲食'), meal: cleanStr(rf.meal, 10, '午餐'),
+                unitCal: clampNum(rf.calories, 0, 5000, 0), servings: 1, kcal: clampNum(rf.calories, 0, 10000, 0), p: 0, c: 0, f: 0
+              });
             }
           });
-          for (const [dk, dObj] of Object.entries(days)) {
-            for (const f of (dObj.foods || [])) {
-              if (!f.clientId) f.clientId = genId();
-              if (!rMap.has(f.clientId)) {
-                const c = await pb.collection('food_records').create({ user: uid, clientId: f.clientId, date: dk, name: f.name, meal: f.meal || '午餐', calories: +f.kcal || 0 }).catch(() => null);
-                if (c) f.pbId = c.id;
-              }
-            }
+
+          const foodRows = Object.entries(days).flatMap(([dk, dObj]) =>
+            dObj.foods.map(f => ({
+              user_id: uid, client_id: f.clientId, date: dk, name: f.name, meal: f.meal, calories: f.kcal
+            }))
+          );
+          if (foodRows.length) {
+            await sb.from('food_records').upsert(foodRows, { onConflict: 'user_id,client_id' });
           }
 
+          days = sanitizeDaysMap(days);
           saveDays(days);
-          dsRec ? await pb.collection('dailySummaries').update(dsRec.id, { days, updatedAt: now }) : await pb.collection('dailySummaries').create({ authorUserId: uid, days, updatedAt: now });
+          await sb.from('daily_summaries').upsert({ user_id: uid, days, updated_at: now });
+          await sb.from('account_profiles').upsert({ user_id: uid, display_name: prof.displayName, updated_at: now });
 
           updateEstimates(); render();
-          $('syncToast').textContent = `✅ 已同步 (${new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' })})`;
+          $('syncToast').textContent = `✅ 已安全同步 (${new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' })})`;
         } catch (err) {
           $('syncToast').textContent = `❌ 同步失敗：${err.message}`;
         } finally {
@@ -1005,13 +1117,15 @@
         }
       };
 
-      $('sync').onclick = () => syncPb('pull', false);
+      $('sync').onclick = () => syncSb('pull', false);
 
       initDatabases();
-      initPb();
       updateEstimates();
       render();
-      if (pb?.authStore?.isValid && authUser()) syncPb('pull', true);
+      initSb().then(() => {
+        render();
+        if (sb && currentUser) syncSb('pull', true);
+      });
     })();
   </script>
 </body>
