@@ -26,7 +26,7 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     html { font-size:16px; } body { font-size:15px; line-height:1.55; }
-    button { min-height:44px; } input,select { min-height:44px; font-size:16px !important; }
+    button { min-height:44px; } .compact-btn{min-height:32px!important;padding-top:.25rem!important;padding-bottom:.25rem!important} .quick-chip{min-height:44px} details.enh>summary{list-style:none;cursor:pointer} details.enh>summary::-webkit-details-marker{display:none} .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none} input,select { min-height:44px; font-size:16px !important; }
     :focus-visible { outline:3px solid #34d399; outline-offset:2px; }
     .text-slate-500 { color:#a8b3c5 !important; } .text-slate-400 { color:#c3ccd9 !important; }
     @media (max-width:640px){ button{padding-top:.65rem;padding-bottom:.65rem} }
@@ -66,6 +66,17 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-5">
     <div id="viewTracker" class="space-y-5">
+    <!-- 快速記錄：㩒一下就記，唔使展開 -->
+    <section class="glass rounded-2xl px-3 py-2.5" aria-label="快速記錄">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <span class="text-xs font-black text-white shrink-0">⚡快速記</span>
+        <button id="quickWater500" class="quick-chip shrink-0 rounded-xl bg-cyan-700 px-3 py-2 text-sm font-bold text-white">＋飲水 500ml</button>
+        <button id="quickProtein" class="quick-chip shrink-0 rounded-xl bg-sky-700 px-3 py-2 text-sm font-bold text-white">＋乳清蛋白</button>
+        <button data-scroll-to="foodName" class="quick-chip shrink-0 rounded-xl bg-amber-500 px-3 py-2 text-sm font-bold text-slate-950">＋加食物</button>
+        <button data-scroll-to="exerciseName" class="quick-chip shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-bold text-white">＋加運動</button>
+      </div>
+      <div id="quickRecent" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 text-[11px] text-slate-400">最近食過載入中…</div>
+    </section>
     <!-- 智能健康洞察橫幅 -->
     <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border-l-4 border-l-emerald-500">
       <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200">
@@ -291,26 +302,26 @@
 
 
     <!-- 完善版：體重、快速記錄、趨勢、提醒、匯出 -->
-    <section class="glass rounded-2xl p-4 space-y-4" aria-label="體重趨勢快速記錄與提醒">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-base font-bold text-white">體重、趨勢與快速記錄</h2>
-        <span id="streakBadge" class="rounded-full bg-slate-900 border border-slate-700 px-3 py-1 text-xs text-emerald-300">連續記錄 0 日</span>
-        <span id="offlineBadge" class="rounded-full bg-slate-900 border border-slate-700 px-3 py-1 text-xs text-slate-200">連線狀態檢查中</span>
+    <section class="glass rounded-2xl p-3" aria-label="體重趨勢與紀錄編輯">
+     <details id="enhDetails" class="enh">
+      <summary class="flex flex-wrap items-center gap-x-2 gap-y-1 py-1" aria-label="展開體重趨勢與紀錄編輯">
+        <span class="text-sm font-bold text-white">體重・趨勢・編輯 ▾</span>
+        <span id="streakBadge" class="rounded-full bg-slate-900 border border-slate-700 px-2 py-0.5 text-[11px] text-emerald-300">連續記錄 0 日</span>
+        <span id="weightSummaryBadge" class="rounded-full bg-slate-900 border border-slate-700 px-2 py-0.5 text-[11px] text-slate-200">體重未紀錄</span>
+        <span id="offlineBadge" class="rounded-full bg-slate-900 border border-slate-700 px-2 py-0.5 text-[11px] text-slate-200">連線狀態檢查中</span>
+      </summary>
+      <div class="space-y-3 pt-3">
+      <details class="text-xs text-slate-300"><summary class="cursor-pointer text-slate-400">消耗點計？</summary>
+      <p class="leading-relaxed pt-1">基準消耗 = BMR × 1.2（已含基本日常活動、首 2,000 步與平均食物產熱 TEF）；總消耗 = 基準 + 運動淨消耗 (MET−1) + 超出首 2,000 步的步數 + NEAT 淨消耗。TEF 只作參考，唔重複加入。運動目標只計運動淨消耗。</p></details>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-xs text-slate-300 flex items-center gap-1.5">今日體重 <input id="weightToday" type="number" min="30" max="250" step="0.1" placeholder="74.8" class="w-24 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white"> kg</label>
+        <button id="saveWeightBtn" class="compact-btn rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1 text-xs font-bold text-white">儲存</button>
+        <span id="weightAvgText" class="text-[11px] text-slate-400">7 日平均：未有足夠紀錄</span>
+        <button id="copyYesterdayBtn" class="compact-btn rounded-lg bg-slate-800 border border-slate-600 px-2.5 py-1 text-xs font-bold text-white">複製尋日飲食＋運動</button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">消耗公式：基準消耗 = BMR × 1.2（已含基本日常活動、首 2,000 步與平均食物產熱 TEF）；總消耗 = 基準 + 運動淨消耗 (MET−1) + 超出首 2,000 步的步數 + NEAT 淨消耗。TEF 只作參考，唔重複加入。運動目標只計運動淨消耗。</p>
-      <div class="grid sm:grid-cols-3 gap-3">
-        <label class="text-xs text-slate-300">今日體重 (kg)<input id="weightToday" type="number" min="30" max="250" step="0.1" placeholder="例如 74.8" class="mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white"></label>
-        <div class="flex items-end"><button id="saveWeightBtn" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-sm font-bold text-white">儲存體重</button></div>
-        <p id="weightAvgText" class="text-xs text-slate-300 self-end pb-2">7 日平均：未有足夠紀錄</p>
-      </div>
-      <div class="flex flex-wrap gap-2" aria-label="快速記錄">
-        <button id="quickWater500" class="rounded-xl bg-cyan-700 px-3 py-2 text-sm font-bold text-white">＋飲水 500 ml</button>
-        <button id="quickProtein" class="rounded-xl bg-sky-700 px-3 py-2 text-sm font-bold text-white">＋乳清蛋白 1 勺（120 kcal，蛋白 24g）</button>
-        <button id="copyYesterdayBtn" class="rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm font-bold text-white">複製尋日飲食＋運動</button>
-      </div>
-      <div><h3 class="text-sm font-bold text-white mb-2">常用／最愛食物（一鍵加入）</h3><div id="favFoods" class="flex flex-wrap gap-2 text-xs text-slate-300">未有最愛，喺下方紀錄按「☆最愛」加入。</div></div>
-      <div><h3 class="text-sm font-bold text-white mb-2">最近食過（一鍵加入）</h3><div id="recentFoods" class="flex flex-wrap gap-2 text-xs text-slate-300">未有紀錄。</div></div>
-      <div><h3 class="text-sm font-bold text-white mb-2">今日紀錄編輯（時間／最愛／運動時長）</h3><div id="editTodayList" class="space-y-2 text-xs text-slate-200">未有紀錄。</div></div>
+      <div><h3 class="text-xs font-bold text-white mb-1">常用／最愛（一鍵加入）</h3><div id="favFoods" class="flex flex-wrap gap-1.5 text-[11px] text-slate-300">未有最愛，喺下方紀錄按「☆」加入。</div></div>
+      <div><h3 class="text-xs font-bold text-white mb-1">最近食過（一鍵加入）</h3><div id="recentFoods" class="flex flex-wrap gap-1.5 text-[11px] text-slate-300">未有紀錄。</div></div>
+      <div><h3 class="text-xs font-bold text-white mb-1">今日紀錄（最近 5 條）</h3><div id="editTodayList" class="space-y-1 text-[11px] text-slate-200">未有紀錄。</div></div>
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-bold text-white">趨勢圖</h3>
           <button data-trend-days="7" class="trendBtn rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white">7 日</button>
@@ -337,7 +348,9 @@
           <p class="text-amber-200">安全提示：OpenRouter API Key 只存喺呢部裝置瀏覽器 localStorage；共用裝置唔好儲存，登出會清除。唔好將 Key 分享俾人。</p>
         </div>
       </div>
-      <p class="text-xs text-slate-300 border-t border-slate-800 pt-3">健康聲明：所有卡路里、消耗同營養數字都係估算，只供日常追蹤參考，唔係醫療或營養建議；如有健康問題請諮詢醫生或註冊營養師。</p>
+      <p class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">健康聲明：所有卡路里、消耗同營養數字都係估算，只供日常追蹤參考，唔係醫療或營養建議；如有健康問題請諮詢醫生或註冊營養師。</p>
+      </div>
+     </details>
     </section>
 
     <!-- 運動與港式飲食紀錄雙欄 -->
@@ -2245,7 +2258,7 @@
         const avg=k=>{const v=rows.map(r=>r[k]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:0;};
         $('trendSummary').textContent=`近 ${trendDays} 日平均：攝取 ${avg('intake')} kcal、總消耗 ${avg('out')} kcal、蛋白質 ${avg('protein')} g、睡眠 ${avg('sleep')} 小時；體重最新 ${rows.filter(r=>r.weight).slice(-1)[0]?.weight||'未紀錄'} kg。圖中每條線已標明名稱同最新值。`;
         const w7=Object.keys(days).sort().slice(-7).map(d=>days[d].weightKg).filter(v=>v>0);
-        $('weightAvgText').textContent=w7.length?`7 日平均體重：${(w7.reduce((a,b)=>a+b,0)/w7.length).toFixed(1)} kg（${w7.length} 次紀錄）`:'7 日平均：未有足夠紀錄';
+        const _wa=w7.length?(w7.reduce((a,b)=>a+b,0)/w7.length).toFixed(1):null; const _wb=$('weightSummaryBadge'); if(_wb) _wb.textContent=_wa?`7日平均 ${_wa} kg`:'體重未紀錄'; $('weightAvgText').textContent=w7.length?`7 日平均體重：${(w7.reduce((a,b)=>a+b,0)/w7.length).toFixed(1)} kg（${w7.length} 次紀錄）`:'7 日平均：未有足夠紀錄';
       };
       const refreshEnh = () => {
         if(!$('streakBadge')) return;
@@ -2256,20 +2269,25 @@
         $('offlineBadge').textContent=navigator.onLine?'在線：可同步':'離線：紀錄會存本機，連線後再同步';
         const {record}=getDayRecord(); if(document.activeElement!==$('weightToday')) $('weightToday').value=record.weightKg||'';
         const favs=getFavs();
-        $('favFoods').innerHTML=favs.length?favs.map((f,i)=>`<button data-fav="${i}" class="rounded-lg bg-amber-500/20 border border-amber-500/50 px-3 py-2 text-amber-200">★ ${esc(f.name)} ${Math.round(f.kcal)} kcal</button>`).join(''):'未有最愛，喺下方紀錄按「☆最愛」加入。';
+        $('favFoods').innerHTML=favs.length?favs.map((f,i)=>`<button data-fav="${i}" class="compact-btn rounded-full bg-amber-500/20 border border-amber-500/50 px-2 py-1 text-amber-200">★ ${esc(f.name)} ${Math.round(f.kcal)}</button>`).join(''):'未有最愛，喺下方紀錄按「☆」加入。';
         const recent=[]; const seen=new Set();
         Object.keys(days).sort().reverse().forEach(d=>(days[d].foods||[]).forEach(f=>{if(!seen.has(f.name)&&recent.length<8){seen.add(f.name);recent.push(f);}}));
-        $('recentFoods').innerHTML=recent.length?recent.map((f,i)=>`<button data-recent="${i}" class="rounded-lg bg-slate-800 border border-slate-600 px-3 py-2 text-slate-100">${esc(f.name)} ${Math.round(f.kcal)} kcal</button>`).join(''):'未有紀錄。';
+        $('recentFoods').innerHTML=recent.length?recent.map((f,i)=>`<button data-recent="${i}" class="compact-btn rounded-full bg-slate-800 border border-slate-600 px-2 py-1 text-slate-100">${esc(f.name)} ${Math.round(f.kcal)}</button>`).join(''):'未有紀錄。';
+        const qr=$('quickRecent'); if(qr) qr.innerHTML=recent.length?'<span class="shrink-0">最近：</span>'+recent.slice(0,6).map((f,i)=>`<button data-recent="${i}" class="compact-btn shrink-0 rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 text-slate-100">＋${esc(f.name)} ${Math.round(f.kcal)}</button>`).join(''):'最近食過會喺度一鍵加入。';
         window.__fitburnRecent=recent;
-        const items=[...record.foods.map((f,i)=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900 px-3 py-2"><span>食物：${esc(f.name)} ${f.time?esc(f.time):''} ${Math.round(f.kcal)} kcal</span><span class="flex gap-1"><button data-fav-food="${i}" class="rounded bg-slate-800 px-2 py-1">☆最愛</button><button data-time-food="${i}" class="rounded bg-slate-800 px-2 py-1">改時間</button></span></div>`),
-          ...record.exercises.map((x,i)=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900 px-3 py-2"><span>運動：${esc(x.name)} ${x.time?esc(x.time):''} ${x.duration} 分鐘</span><span class="flex gap-1"><button data-edit-ex="${i}" class="rounded bg-slate-800 px-2 py-1">改時長／時間</button><button data-del-ex2="${i}" class="rounded bg-rose-900 px-2 py-1">刪除</button></span></div>`)];
-        $('editTodayList').innerHTML=items.length?items.join(''):'未有紀錄。';
+        const items=[...record.foods.map((f,i)=>`<div class="flex items-center gap-1.5 rounded bg-slate-900 px-2 py-1"><span class="flex-1 truncate">${esc(f.name)}${f.time?' '+esc(f.time):''} · ${Math.round(f.kcal)} kcal</span><button data-fav-food="${i}" title="加入最愛" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">☆</button><button data-time-food="${i}" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">時間</button><button data-del-food="${i}" class="compact-btn shrink-0 rounded bg-rose-900 px-1.5 py-0.5">刪</button></div>`),
+          ...record.exercises.map((x,i)=>`<div class="flex items-center gap-1.5 rounded bg-slate-900 px-2 py-1"><span class="flex-1 truncate">運動：${esc(x.name)}${x.time?' '+esc(x.time):''} · ${x.duration} 分鐘</span><button data-edit-ex="${i}" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">改</button><button data-del-ex2="${i}" class="compact-btn shrink-0 rounded bg-rose-900 px-1.5 py-0.5">刪</button></div>`)];
+        const showAll=window.__showAllToday; const vis=showAll?items:items.slice(-5);
+        $('editTodayList').innerHTML=items.length?vis.join('')+(items.length>5?`<button data-show-all-today="1" class="compact-btn w-full rounded bg-slate-800 px-2 py-1 text-slate-300">${showAll?'收起，淨顯示最近 5 條':`顯示全部 ${items.length} 條`}</button>`:''):'未有紀錄。';
         drawTrends();
       };
       document.addEventListener('click', e=>{
         const t=e.target.closest('button'); if(!t) return;
         const {days,date,record}=getDayRecord();
-        if(t.dataset.trendDays){trendDays=Number(t.dataset.trendDays);refreshEnh();}
+        if(t.dataset.scrollTo){const el=$(t.dataset.scrollTo); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>el.focus({preventScroll:true}),350);}}
+        else if(t.dataset.showAllToday){window.__showAllToday=!window.__showAllToday;refreshEnh();}
+        else if(t.dataset.delFood!==undefined){if(confirm('刪除呢項食物？')){record.foods.splice(Number(t.dataset.delFood),1);saveDays(days);render();refreshEnh();schedulePush(date);}}
+        else if(t.dataset.trendDays){trendDays=Number(t.dataset.trendDays);refreshEnh();}
         else if(t.id==='saveWeightBtn'){const v=parseFloat($('weightToday').value); if(!(v>=30&&v<=250)) return alert('體重請輸入 30–250 kg');
           if(Math.abs(v-getProfile().weight)>10 && !confirm(`體重 ${v} kg 同設定相差超過 10 kg，確定儲存？`)) return;
           record.weightKg=v; saveDays(days); const p=getProfile(); p.weight=v; saveProfileLocal(p); render(); refreshEnh(); schedulePush(date);}
