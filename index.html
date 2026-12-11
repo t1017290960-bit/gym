@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self';">
-  <title>FitBurn</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co https://generativelanguage.googleapis.com http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com; img-src 'self' data:; base-uri 'none'; form-action 'self';">
+  <title>FitBurn HK — 港式能量、睡眠步伐與運動飲食追蹤</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -303,8 +303,11 @@
 
       <!-- 港式飲食紀錄區 -->
       <article class="glass rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white">🇭🇰 飲食與港式小食紀錄</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-white">🇭🇰 飲食與港式小食紀錄</h2>
+            <button type="button" id="openAiFoodModal" class="chip-pop inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 shadow-sm">📸 AI 影相計卡路里</button>
+          </div>
           <span class="text-[11px] text-slate-400">預估：<strong id="foodEstimate" class="text-amber-400">— kcal</strong></span>
         </div>
 
@@ -370,7 +373,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 2：Supabase 帳號驗證（已鎖定官方專案網域，防止憑證外洩） -->
+  <!-- 彈窗 2：Supabase 帳號驗證（已鎖定官方專案網域與 fitburn_ 隔離資料表） -->
   <div id="sbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="glass w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl border border-emerald-500/30">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -379,8 +382,8 @@
       </div>
       <div class="space-y-3">
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-[11px] text-slate-400 flex items-center justify-between">
-          <span>安全連線節點：<strong class="text-emerald-400">malzsozlmawfohsqpbro.supabase.co</strong></span>
-          <span>TLS 加密</span>
+          <span>安全節點：<strong class="text-emerald-400">malzsozlmawfohsqpbro.supabase.co</strong></span>
+          <span>fitburn_* 隔離</span>
         </div>
         <div id="sbAuthBox" class="space-y-2.5 pt-1">
           <input id="sbEmail" type="email" autocomplete="email" placeholder="帳號 Email" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-xs text-white">
@@ -392,7 +395,7 @@
         </div>
         <div id="sbLoggedBox" class="hidden rounded-xl bg-emerald-950/50 border border-emerald-700/50 p-3 space-y-2">
           <div class="text-xs text-emerald-200">已安全登入：<strong id="sbUserEmail"></strong></div>
-          <div class="text-[11px] text-slate-400">登出時將自動清除本機暫存，避免共用裝置資料外洩。</div>
+          <div class="text-[11px] text-slate-400">已啟用 30 天增量節流同步與 2.5 秒防抖，降低資料庫流量與記憶體負載。</div>
           <button id="sbLogoutBtn" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 px-3 py-1 text-[11px] text-rose-200">安全登出並清除本機快取</button>
         </div>
         <p id="sbModalMsg" class="text-[11px] text-slate-400 leading-relaxed"></p>
@@ -400,11 +403,140 @@
     </div>
   </div>
 
+  <!-- 彈窗 3：AI 影相／上載食物計算卡路里 -->
+  <div id="aiFoodModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="glass w-full max-w-lg rounded-2xl p-5 space-y-4 shadow-2xl border border-amber-500/40 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📸</span>
+          <h3 class="font-bold text-white">AI 影相辨識港式美食與卡路里</h3>
+        </div>
+        <button type="button" id="closeAiFoodModal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <!-- AI 引擎雙模式切換（Google Gemini 雲端 / 本地 Ollama） -->
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2.5">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+            <button type="button" id="tabAiGemini" class="rounded-md py-1.5 text-xs font-bold transition bg-amber-500 text-slate-950">☁️ Google Gemini（雲端）</button>
+            <button type="button" id="tabAiOllama" class="rounded-md py-1.5 text-xs font-bold transition text-slate-400 hover:text-white">🦙 本地 Ollama（離線）</button>
+          </div>
+
+          <!-- 模式 A：Google Gemini 設定 -->
+          <div id="panelAiGemini" class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="geminiApiKeyInput" class="text-[11px] font-semibold text-amber-300">🔑 Google Gemini API Key（僅存於本機）</label>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-400 hover:underline">免費申請 Key ↗</a>
+            </div>
+            <div class="flex gap-2">
+              <input id="geminiApiKeyInput" type="password" placeholder="貼上 AIzaSy... 金鑰" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <button type="button" id="saveGeminiKeyBtn" class="chip-pop rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200">儲存</button>
+            </div>
+          </div>
+
+          <!-- 模式 B：本地 Ollama / OpenAI 相容端點設定 -->
+          <div id="panelAiOllama" class="hidden space-y-2">
+            <div class="grid grid-cols-12 gap-2">
+              <label class="col-span-7 text-[10px] text-slate-400">API 端點網址（支援本機或 Tunnel）
+                <input id="ollamaUrlInput" type="text" value="http://localhost:11434/v1/chat/completions" placeholder="http://localhost:11434/v1/chat/completions" class="mt-0.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+              </label>
+              <label class="col-span-5 text-[10px] text-slate-400">視覺模型名稱
+                <input id="ollamaModelInput" type="text" value="qwen2.5vl:7b" placeholder="qwen2.5vl:7b" class="mt-0.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-emerald-300 font-semibold focus:outline-none focus:border-emerald-500">
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] text-slate-400">請確認已啟動 <code class="text-emerald-400">OLLAMA_ORIGINS="*" ollama serve</code></span>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" id="testOllamaBtn" class="chip-pop rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 text-[11px] text-sky-300">測試連線</button>
+                <button type="button" id="saveOllamaBtn" class="chip-pop rounded-lg bg-emerald-700 hover:bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white">儲存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 拍照或選擇照片 -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="chip-pop flex flex-col items-center justify-center rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-dashed border-amber-500/60 p-3 cursor-pointer text-center">
+            <span class="text-xl mb-1">📷</span>
+            <span class="text-xs font-bold text-amber-300">即時影相</span>
+            <span class="text-[10px] text-slate-400">開啟手機相機拍攝</span>
+            <input id="aiFoodCameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+          </label>
+          <label class="chip-pop flex flex-col items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-700 p-3 cursor-pointer text-center">
+            <span class="text-xl mb-1">🖼️</span>
+            <span class="text-xs font-bold text-slate-200">從相簿選擇</span>
+            <span class="text-[10px] text-slate-400">支援 JPG / PNG / WebP</span>
+            <input id="aiFoodGalleryInput" type="file" accept="image/*" class="hidden">
+          </label>
+        </div>
+
+        <!-- 圖片預覽與辨識狀態 -->
+        <div id="aiPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+          <img id="aiFoodPreviewImg" alt="食物預覽" class="w-full max-h-56 object-cover">
+          <div id="aiScanOverlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-center p-4">
+            <div class="w-7 h-7 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+            <div class="text-xs font-bold text-amber-300">AI 正在分析菜式份量與營養素...</div>
+          </div>
+        </div>
+
+        <!-- AI 分析結果卡片（可微調後一鍵加入） -->
+        <div id="aiResultCard" class="hidden rounded-xl bg-slate-900/95 border border-emerald-500/40 p-3.5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block rounded-full bg-emerald-950 border border-emerald-700/60 px-2 py-0.5 text-[10px] font-bold text-emerald-300 mb-1">✨ AI 辨識結果（可直接微調）</span>
+              <input id="aiResName" type="text" maxlength="60" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-sm font-bold text-white">
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] text-slate-400">餐別</div>
+              <select id="aiResMeal" class="mt-0.5 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-slate-200">
+                <option value="早餐">早餐</option>
+                <option value="午餐" selected>午餐</option>
+                <option value="晚餐">晚餐</option>
+                <option value="點心">小食/點心</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <label class="rounded-lg bg-slate-950 border border-slate-800 p-1.5">
+              <span class="block text-[10px] text-amber-400 font-semibold">熱量 (kcal)</span>
+              <input id="aiResKcal" type="number" min="0" max="5000" class="mt-0.5 w-full bg-transparent text-center text-xs font-black text-white focus:outline-none">
+            </label>
+            <label class="rounded-lg bg-slate-950 border border-slate-800 p-1.5">
+              <span class="block text-[10px] text-sky-400 font-semibold">蛋白質 (g)</span>
+              <input id="aiResP" type="number" min="0" max="500" step="0.5" class="mt-0.5 w-full bg-transparent text-center text-xs font-black text-white focus:outline-none">
+            </label>
+            <label class="rounded-lg bg-slate-950 border border-slate-800 p-1.5">
+              <span class="block text-[10px] text-amber-300 font-semibold">碳水 (g)</span>
+              <input id="aiResC" type="number" min="0" max="500" step="0.5" class="mt-0.5 w-full bg-transparent text-center text-xs font-black text-white focus:outline-none">
+            </label>
+            <label class="rounded-lg bg-slate-950 border border-slate-800 p-1.5">
+              <span class="block text-[10px] text-rose-400 font-semibold">脂肪 (g)</span>
+              <input id="aiResF" type="number" min="0" max="500" step="0.5" class="mt-0.5 w-full bg-transparent text-center text-xs font-black text-white focus:outline-none">
+            </label>
+          </div>
+
+          <p id="aiResNote" class="text-[11px] text-slate-300 bg-slate-950/70 rounded-lg px-2.5 py-1.5 leading-relaxed"></p>
+
+          <button type="button" id="aiConfirmAddBtn" class="chip-pop w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-xs font-bold text-white shadow-lg">＋ 一鍵加入今日飲食並同步</button>
+        </div>
+
+        <p id="aiFoodMsg" class="text-[11px] text-slate-400 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
-      // 鎖定單一受信任的 Supabase 專案端點（移除 /rest/v1/ 後綴以符合 JS SDK 規範）
+      // 鎖定單一受信任的 Supabase 專案端點與隔離資料表前綴 fitburn_
       const SB_URL = 'https://malzsozlmawfohsqpbro.supabase.co';
       const SB_KEY = 'sb_publishable_F1Gu0lKuyBAqpH-TM_owXg_UWZs4B2b';
+      const TABLES = {
+        PROFILES: 'fitburn_profiles',
+        FOODS: 'fitburn_food_records',
+        SUMMARIES: 'fitburn_daily_summaries',
+        ACCOUNTS: 'fitburn_account_profiles'
+      };
       const $ = id => document.getElementById(id);
 
       const NEAT_DB = [
@@ -589,6 +721,7 @@
       };
 
       let sb = null, currentUser = null, autoSyncTimer = null, isSyncing = false, selFoodCat = 'ALL', selExCat = 'ALL';
+      const dirtyDates = new Set(); // 追蹤有變更的日期，僅做增量同步以節省流量與 RAM
       const genId = () => `fb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -600,7 +733,6 @@
       const savedDay = sessionStorage.getItem('fitburn_selected_day');
       $('day').value = isValidDateStr(savedDay) ? savedDay : getTodayStr();
 
-      // 按帳號隔離本機儲存空間，防止共用裝置多帳號資料混淆
       const getStorageKeys = () => {
         const suffix = currentUser?.id ? `_${currentUser.id}` : '_guest';
         return { P: `fitburn_profile${suffix}`, D: `fitburn_days${suffix}` };
@@ -643,11 +775,13 @@
         updateAuthUI();
       };
 
-      const schedulePush = () => {
+      // 2.5 秒防抖節流：避免用戶連續點擊喝水或小食時頻繁發送請求導致資料庫飽和
+      const schedulePush = (changedDate = $('day').value) => {
+        if (isValidDateStr(changedDate)) dirtyDates.add(changedDate);
         if (!sb || !currentUser) return;
-        $('syncToast').textContent = '⏳ 自動儲存中...';
+        $('syncToast').textContent = '⏳ 排程節流儲存中...';
         clearTimeout(autoSyncTimer);
-        autoSyncTimer = setTimeout(() => syncSb('push', true), 800);
+        autoSyncTimer = setTimeout(() => syncSb('push', true), 2500);
       };
 
       const calcStepsKcal = (steps, w, mult = 1) => Math.round((Number(steps) || 0) * (parseFloat(w) || 65) * 0.0005 * (parseFloat(mult) || 1));
@@ -848,87 +982,87 @@
           render();
         }
         else if (t.dataset.water) {
-          const { days, record } = getDayRecord();
+          const { days, date, record } = getDayRecord();
           record.water = clampNum(record.water + parseInt(t.dataset.water, 10), 0, 20000, 0);
-          saveDays(days); render(); schedulePush();
+          saveDays(days); render(); schedulePush(date);
           popFloatBadge(`${t.dataset.water > 0 ? '+' : ''}${t.dataset.water}ml 💧`, '#22d3ee', e);
         }
         else if (t.classList.contains('quick-alc')) {
           const kcal = clampNum(t.dataset.kcal, 0, 2000, 0);
-          const { days, record } = getDayRecord();
+          const { days, date, record } = getDayRecord();
           record.alcoholKcal = clampNum(record.alcoholKcal + kcal, 0, 10000, 0);
           record.alcoholDrinks = clampNum(record.alcoholDrinks + 1, 0, 50, 0);
-          saveDays(days); render(); schedulePush();
+          saveDays(days); render(); schedulePush(date);
           popFloatBadge(`+${kcal} kcal 🍻`, '#e879f9', e);
         }
         else if (t.classList.contains('quick-sleep')) {
-          const { days, record } = getDayRecord();
+          const { days, date, record } = getDayRecord();
           record.sleepHours = clampNum(t.dataset.hours, 0, 24, 8);
           record.sleepQuality = cleanStr(t.dataset.quality, 20, '良好穩定');
-          saveDays(days); render(); schedulePush();
+          saveDays(days); render(); schedulePush(date);
           popFloatBadge(`睡眠 ${record.sleepHours}h 😴`, '#818cf8', e);
         }
         else if (t.classList.contains('quick-steps')) {
-          const { days, record } = getDayRecord();
+          const { days, date, record } = getDayRecord();
           record.steps = clampNum(t.dataset.add ? record.steps + parseInt(t.dataset.add, 10) : parseInt(t.dataset.set, 10), 0, 200000, 0);
-          saveDays(days); render(); schedulePush();
+          saveDays(days); render(); schedulePush(date);
           popFloatBadge(`${record.steps.toLocaleString()} 步 👣`, '#38bdf8', e);
         }
         else if (t.classList.contains('quick-neat')) addNeat(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
         else if (t.classList.contains('quick-ex')) addExercise(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
         else if (t.classList.contains('quick-food')) addFood(t.dataset.name, $('mealType').value, parseFloat(t.dataset.cal), 1, parseFloat(t.dataset.p), parseFloat(t.dataset.c), parseFloat(t.dataset.f), e);
         else if (t.dataset.delEx !== undefined) {
-          const { days, record } = getDayRecord();
+          const { days, date, record } = getDayRecord();
           record.exercises.splice(Number(t.dataset.delEx), 1);
-          saveDays(days); render(); schedulePush();
+          saveDays(days); render(); schedulePush(date);
         }
         else if (t.dataset.delFood !== undefined) {
-          const { days, record } = getDayRecord();
+          const { days, date, record } = getDayRecord();
           const [rem] = record.foods.splice(Number(t.dataset.delFood), 1);
           saveDays(days); render();
           if (rem?.clientId && sb && currentUser) {
-            try { await sb.from('food_records').delete().match({ user_id: currentUser.id, client_id: rem.clientId }); } catch {}
+            try { await sb.from(TABLES.FOODS).delete().match({ user_id: currentUser.id, client_id: rem.clientId }); } catch {}
           }
-          schedulePush();
+          schedulePush(date);
         }
       });
 
       const addNeat = (name, met, dur, e = null) => {
         const cleanN = cleanStr(name, 40), cleanM = clampNum(met, 0.5, 15, 2), cleanD = clampNum(dur, 1, 600, 30);
         const kcal = Math.round(cleanM * getProfile().weight * (cleanD / 60));
-        const { days, record } = getDayRecord();
+        const { days, date, record } = getDayRecord();
         record.neats.push({ clientId: genId(), name: cleanN, met: cleanM, duration: cleanD, kcal });
-        saveDays(days); render(); schedulePush();
+        saveDays(days); render(); schedulePush(date);
         popFloatBadge(`-${kcal} kcal 🏠`, '#c084fc', e);
       };
 
       const addExercise = (name, met, dur, e = null) => {
         const cleanN = cleanStr(name, 60), cleanM = clampNum(met, 0.5, 25, 5), cleanD = clampNum(dur, 1, 600, 30);
         const kcal = Math.round(cleanM * getProfile().weight * (cleanD / 60));
-        const { days, record } = getDayRecord();
+        const { days, date, record } = getDayRecord();
         record.exercises.push({ clientId: genId(), name: cleanN, category: inferExCat({ name: cleanN }), met: cleanM, duration: cleanD, kcal });
-        saveDays(days); render(); schedulePush();
+        saveDays(days); render(); schedulePush(date);
         popFloatBadge(`-${kcal} kcal 🔥`, '#34d399', e);
       };
 
       const addFood = (name, meal, unitCal, servings, p, c, f, e = null) => {
         const cleanN = cleanStr(name, 60), cleanCal = clampNum(unitCal, 0, 5000, 0), cleanSrv = clampNum(servings, 0.1, 20, 1);
         const kcal = Math.round(cleanCal * cleanSrv);
-        const { days, record } = getDayRecord();
+        const { days, date, record } = getDayRecord();
         record.foods.push({
           clientId: genId(), name: cleanN, meal, unitCal: cleanCal, servings: cleanSrv, kcal,
           p: clampNum(p, 0, 500, 0) * cleanSrv, c: clampNum(c, 0, 500, 0) * cleanSrv, f: clampNum(f, 0, 500, 0) * cleanSrv
         });
-        saveDays(days); render(); schedulePush();
+        saveDays(days); render(); schedulePush(date);
         popFloatBadge(`+${kcal} kcal 🍽️`, '#fbbf24', e);
       };
 
-      $('clearAlcoholBtn').onclick = () => { const { days, record } = getDayRecord(); record.alcoholKcal = 0; record.alcoholDrinks = 0; saveDays(days); render(); schedulePush(); };
-      $('clearNeatBtn').onclick = () => { const { days, record } = getDayRecord(); record.neats = []; saveDays(days); render(); schedulePush(); };
+      $('clearAlcoholBtn').onclick = () => { const { days, date, record } = getDayRecord(); record.alcoholKcal = 0; record.alcoholDrinks = 0; saveDays(days); render(); schedulePush(date); };
+      $('clearNeatBtn').onclick = () => { const { days, date, record } = getDayRecord(); record.neats = []; saveDays(days); render(); schedulePush(date); };
       $('addNeatBtn').onclick = () => { const o = $('neatChoice').selectedOptions[0], d = parseInt($('neatDuration').value, 10); if (o && d > 0) addNeat(o.value, parseFloat(o.dataset.met), d); };
-      $('saveSleepBtn').onclick = () => { const h = parseFloat($('sleepHours').value); if (h >= 0 && h <= 24) { const { days, record } = getDayRecord(); record.sleepHours = h; record.sleepQuality = $('sleepQuality').value; saveDays(days); render(); schedulePush(); } };
-      $('saveStepsBtn').onclick = () => { const s = parseInt($('stepsInput').value, 10); if (s >= 0 && s <= 200000) { const { days, record } = getDayRecord(); record.steps = s; record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(); } };
-      $('stepIntensity').onchange = () => { const { days, record } = getDayRecord(); record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(); };
+      $('saveSleepBtn').onclick = () => { const h = parseFloat($('sleepHours').value); if (h >= 0 && h <= 24) { const { days, date, record } = getDayRecord(); record.sleepHours = h; record.sleepQuality = $('sleepQuality').value; saveDays(days); render(); schedulePush(date); } };
+      $('saveStepsBtn').onclick = () => { const s = parseInt($('stepsInput').value, 10); if (s >= 0 && s <= 200000) { const { days, date, record } = getDayRecord(); record.steps = s; record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(date); } };
+      $('stepIntensity').onchange = () => { const { days, date, record } = getDayRecord(); record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(date); };
       $('day').onchange = () => { if (isValidDateStr($('day').value)) { sessionStorage.setItem('fitburn_selected_day', $('day').value); render(); } };
 
       $('exerciseChoice').onchange = e => { const o = e.target.selectedOptions[0]; if (o?.value) { $('exerciseName').value = o.value; $('met').value = o.dataset.met; updateEstimates(); } };
@@ -974,7 +1108,11 @@
             const parsed = JSON.parse(r.result);
             if (!parsed || typeof parsed !== 'object') throw new Error();
             if (parsed.profile) saveProfileLocal(sanitizeProfile(parsed.profile));
-            if (parsed.days) saveDays(sanitizeDaysMap(parsed.days));
+            if (parsed.days) {
+              const safeImported = sanitizeDaysMap(parsed.days);
+              saveDays(safeImported);
+              Object.keys(safeImported).slice(-30).forEach(dk => dirtyDates.add(dk));
+            }
             render(); schedulePush();
             $('syncToast').textContent = '✅ 已安全驗證並還原備份';
           } catch {
@@ -1012,15 +1150,16 @@
         if (!data.session) return ($('sbModalMsg').textContent = '註冊成功！請至信箱點擊驗證連結後再登入。');
         currentUser = data.user;
         updateAuthUI();
+        Object.keys(getDays()).slice(-30).forEach(dk => dirtyDates.add(dk));
         await syncSb('push');
         $('sbModal').classList.replace('flex', 'hidden');
       };
 
-      // 安全登出：清除本機該帳號快取，防止共用裝置資料殘留
       $('sbLogoutBtn').onclick = async () => {
         const keys = getStorageKeys();
         localStorage.removeItem(keys.P);
         localStorage.removeItem(keys.D);
+        dirtyDates.clear();
         if (sb) await sb.auth.signOut();
         currentUser = null;
         updateAuthUI();
@@ -1028,6 +1167,7 @@
         $('sbModalMsg').textContent = '已安全登出並清除本機快取。';
       };
 
+      // 30 天增量節流同步：明確欄位查詢 + limit(300) + 僅 upsert 近期變動資料，大幅減少共用資料庫 Egress 與 RAM 負擔
       const syncSb = async (mode = 'push', isAuto = false) => {
         if (!sb || !currentUser) {
           if (!isAuto) { $('sbModal').classList.replace('hidden', 'flex'); $('sbModalMsg').textContent = '請先登入帳號以同步雲端資料'; }
@@ -1035,13 +1175,19 @@
         }
         if (isSyncing) return;
         isSyncing = true; $('sync').disabled = true;
-        $('syncToast').textContent = mode === 'pull' ? '🔄 從雲端載入中...' : '⚡ 安全同步中...';
+        $('syncToast').textContent = mode === 'pull' ? '🔄 增量載入近 30 天資料...' : '⚡ 節流同步中...';
 
         try {
           const uid = currentUser.id, now = new Date().toISOString();
           let prof = getProfile(), days = getDays();
 
-          const { data: fp } = await sb.from('fitness_profiles').select('*').eq('user_id', uid).maybeSingle();
+          // 1. 體態設定 (fitburn_profiles)
+          const { data: fp } = await sb
+            .from(TABLES.PROFILES)
+            .select('weight, height, age, gender, activity, goal')
+            .eq('user_id', uid)
+            .maybeSingle();
+
           if (mode === 'pull' && fp) {
             prof = sanitizeProfile({
               displayName: prof.displayName,
@@ -1054,62 +1200,88 @@
             });
             saveProfileLocal(prof);
           } else {
-            await sb.from('fitness_profiles').upsert({
+            await sb.from(TABLES.PROFILES).upsert({
               user_id: uid, weight: prof.weight, height: prof.height,
               age: prof.age, gender: prof.gender, activity: prof.activity,
               goal: prof.goal, updated_at: now
             });
           }
 
-          const { data: ds } = await sb.from('daily_summaries').select('*').eq('user_id', uid).maybeSingle();
-          if (mode === 'pull' && ds?.days) {
-            const safeRemoteDays = sanitizeDaysMap(ds.days);
-            Object.entries(safeRemoteDays).forEach(([d, r]) => {
-              if (!days[d]) days[d] = r;
-              else {
-                ['exercises', 'foods', 'neats'].forEach(k => {
-                  const ids = new Set(days[d][k].map(x => x.clientId));
-                  r[k].forEach(x => { if (!ids.has(x.clientId)) days[d][k].push(x); });
-                });
-                ['water', 'steps', 'alcoholKcal', 'alcoholDrinks'].forEach(k => days[d][k] = Math.max(days[d][k], r[k]));
-                if (r.sleepHours > 0 && !(days[d].sleepHours > 0)) {
-                  days[d].sleepHours = r.sleepHours;
-                  days[d].sleepQuality = r.sleepQuality;
+          // 2. 每日健康摘要 (fitburn_daily_summaries)
+          if (mode === 'pull') {
+            const { data: ds } = await sb
+              .from(TABLES.SUMMARIES)
+              .select('days')
+              .eq('user_id', uid)
+              .maybeSingle();
+
+            if (ds?.days) {
+              const safeRemoteDays = sanitizeDaysMap(ds.days);
+              Object.entries(safeRemoteDays).forEach(([d, r]) => {
+                if (!days[d]) days[d] = r;
+                else {
+                  ['exercises', 'foods', 'neats'].forEach(k => {
+                    const ids = new Set(days[d][k].map(x => x.clientId));
+                    r[k].forEach(x => { if (!ids.has(x.clientId)) days[d][k].push(x); });
+                  });
+                  ['water', 'steps', 'alcoholKcal', 'alcoholDrinks'].forEach(k => days[d][k] = Math.max(days[d][k], r[k]));
+                  if (r.sleepHours > 0 && !(days[d].sleepHours > 0)) {
+                    days[d].sleepHours = r.sleepHours;
+                    days[d].sleepQuality = r.sleepQuality;
+                  }
                 }
+              });
+            }
+          }
+
+          // 3. 近 30 天飲食明細增量雙向同步 (fitburn_food_records + 複合索引 + limit 300)
+          const thirtyDaysAgo = getTodayStr(-30);
+          if (mode === 'pull') {
+            const { data: rFoods } = await sb
+              .from(TABLES.FOODS)
+              .select('client_id, date, name, meal, calories')
+              .eq('user_id', uid)
+              .gte('date', thirtyDaysAgo)
+              .order('date', { ascending: false })
+              .limit(300);
+
+            const lIds = new Set(Object.values(days).flatMap(d => d.foods.map(f => f.clientId)));
+            (rFoods || []).forEach(rf => {
+              const cid = cleanStr(rf.client_id, 40);
+              if (cid && !lIds.has(cid)) {
+                const dk = isValidDateStr(rf.date) ? rf.date : getTodayStr();
+                days[dk] = sanitizeDayRecord(days[dk]);
+                days[dk].foods.push({
+                  clientId: cid, name: cleanStr(rf.name, 60, '飲食'), meal: cleanStr(rf.meal, 10, '午餐'),
+                  unitCal: clampNum(rf.calories, 0, 5000, 0), servings: 1, kcal: clampNum(rf.calories, 0, 10000, 0), p: 0, c: 0, f: 0
+                });
               }
             });
           }
 
-          const { data: rFoods } = await sb.from('food_records').select('*').eq('user_id', uid);
-          const lIds = new Set(Object.values(days).flatMap(d => d.foods.map(f => f.clientId)));
-          (rFoods || []).forEach(rf => {
-            const cid = cleanStr(rf.client_id, 40);
-            if (cid && !lIds.has(cid)) {
-              const dk = isValidDateStr(rf.date) ? rf.date : getTodayStr();
-              days[dk] = sanitizeDayRecord(days[dk]);
-              days[dk].foods.push({
-                clientId: cid, name: cleanStr(rf.name, 60, '飲食'), meal: cleanStr(rf.meal, 10, '午餐'),
-                unitCal: clampNum(rf.calories, 0, 5000, 0), servings: 1, kcal: clampNum(rf.calories, 0, 10000, 0), p: 0, c: 0, f: 0
-              });
-            }
-          });
-
-          const foodRows = Object.entries(days).flatMap(([dk, dObj]) =>
-            dObj.foods.map(f => ({
+          // 僅針對最近 14 天內或有標記變動的日期執行 food_records 批次 upsert，減少 Egress
+          const recentCutoff = getTodayStr(-14);
+          const targetDates = Object.keys(days).filter(dk => dk >= recentCutoff || dirtyDates.has(dk));
+          const foodRows = targetDates.flatMap(dk =>
+            (days[dk]?.foods || []).map(f => ({
               user_id: uid, client_id: f.clientId, date: dk, name: f.name, meal: f.meal, calories: f.kcal
             }))
           );
           if (foodRows.length) {
-            await sb.from('food_records').upsert(foodRows, { onConflict: 'user_id,client_id' });
+            await sb.from(TABLES.FOODS).upsert(foodRows, { onConflict: 'user_id,client_id' });
           }
 
+          // 4. 寫回完整摘要與個人資料卡
           days = sanitizeDaysMap(days);
           saveDays(days);
-          await sb.from('daily_summaries').upsert({ user_id: uid, days, updated_at: now });
-          await sb.from('account_profiles').upsert({ user_id: uid, display_name: prof.displayName, updated_at: now });
+          if (mode === 'push' || dirtyDates.size > 0) {
+            await sb.from(TABLES.SUMMARIES).upsert({ user_id: uid, days, updated_at: now });
+            await sb.from(TABLES.ACCOUNTS).upsert({ user_id: uid, display_name: prof.displayName, updated_at: now });
+          }
+          dirtyDates.clear();
 
           updateEstimates(); render();
-          $('syncToast').textContent = `✅ 已安全同步 (${new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' })})`;
+          $('syncToast').textContent = `✅ 增量同步完成 (${new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' })})`;
         } catch (err) {
           $('syncToast').textContent = `❌ 同步失敗：${err.message}`;
         } finally {
@@ -1118,6 +1290,215 @@
       };
 
       $('sync').onclick = () => syncSb('pull', false);
+
+      // === AI 影相食物辨識與卡路里估算模組（支援 Google Gemini + 本地 Ollama 雙引擎） ===
+      const AI_CFG_KEYS = {
+        PROVIDER: 'fitburn_ai_provider',
+        GEMINI_KEY: 'fitburn_gemini_api_key',
+        OLLAMA_URL: 'fitburn_ollama_url',
+        OLLAMA_MODEL: 'fitburn_ollama_model'
+      };
+      const getAiProvider = () => localStorage.getItem(AI_CFG_KEYS.PROVIDER) || 'gemini';
+      const getGeminiKey = () => (localStorage.getItem(AI_CFG_KEYS.GEMINI_KEY) || '').trim();
+      const getOllamaCfg = () => ({
+        url: (localStorage.getItem(AI_CFG_KEYS.OLLAMA_URL) || 'http://localhost:11434/v1/chat/completions').trim(),
+        model: (localStorage.getItem(AI_CFG_KEYS.OLLAMA_MODEL) || 'qwen2.5vl:7b').trim()
+      });
+
+      const switchAiTab = (provider) => {
+        const isOllama = provider === 'ollama';
+        localStorage.setItem(AI_CFG_KEYS.PROVIDER, isOllama ? 'ollama' : 'gemini');
+        $('tabAiGemini').className = `rounded-md py-1.5 text-xs font-bold transition ${!isOllama ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+        $('tabAiOllama').className = `rounded-md py-1.5 text-xs font-bold transition ${isOllama ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+        $('panelAiGemini').classList.toggle('hidden', isOllama);
+        $('panelAiOllama').classList.toggle('hidden', !isOllama);
+        if (isOllama) {
+          const cfg = getOllamaCfg();
+          $('ollamaUrlInput').value = cfg.url;
+          $('ollamaModelInput').value = cfg.model;
+          $('aiFoodMsg').textContent = `🦙 目前使用本地引擎 (${cfg.model})，無需 API Key，適合電腦 Chrome/Edge 連線。`;
+        } else {
+          $('geminiApiKeyInput').value = getGeminiKey();
+          $('aiFoodMsg').textContent = getGeminiKey() ? '☁️ 已載入 Google Gemini API Key，手機與電腦皆可隨時拍照辨識。' : '提示：請貼上 Google Gemini API Key（僅存於本機），或切換至「本地 Ollama」。';
+        }
+      };
+
+      const compressImageToBase64 = (file, maxDim = 896, quality = 0.82) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('無效的圖片格式'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const buildFoodVisionPrompt = () => [
+        '你是一位精通香港茶餐廳、燒味、點心、街頭小食與家常菜的專業營養師。',
+        '請分析這張照片中的所有食物與飲品（若有凍檸茶、醬汁或配菜請一併計入），估算整體份量、總熱量與三大營養素。',
+        '請嚴格只回傳純 JSON 物件（不要包含 Markdown ```json 標記或任何額外文字），格式如下：',
+        '{"name":"食物名稱（繁體中文，簡潔明確，例如：叉燒燒肉雙拼飯連凍檸茶）","calories":1080,"protein":37,"carbs":114,"fat":50,"meal":"午餐","note":"簡短份量估算與健康小貼士（30字內）"}',
+        'meal 只能是「早餐」、「午餐」、「晚餐」或「點心」其中之一。'
+      ].join('\n');
+
+      const callGeminiVision = async (apiKey, prompt, mimeType, base64) => {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+          })
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload?.error?.message || `Gemini API 錯誤 (${res.status})`);
+        return payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      };
+
+      const callOllamaVision = async (cfg, prompt, dataUrl) => {
+        let endpoint = cfg.url;
+        if (!endpoint.endsWith('/chat/completions')) {
+          endpoint = endpoint.replace(/\/+$/, '') + '/v1/chat/completions';
+        }
+        let res;
+        try {
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ollama' },
+            body: JSON.stringify({
+              model: cfg.model || 'qwen2.5vl:7b',
+              temperature: 0.2,
+              messages: [{
+                role: 'user',
+                content: [
+                  { type: 'text', text: prompt },
+                  { type: 'image_url', image_url: { url: dataUrl } }
+                ]
+              }]
+            })
+          });
+        } catch (netErr) {
+          throw new Error('無法連線至本地 Ollama。請確認：① Ollama 已啟動並設定 OLLAMA_ORIGINS="*"；② 使用電腦版 Chrome/Edge 開啟網頁（手機無法直連 localhost）。');
+        }
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(payload?.error?.message || `Ollama 錯誤 (${res.status})，請確認已下載模型 ${cfg.model}`);
+        return payload?.choices?.[0]?.message?.content || '';
+      };
+
+      const analyzeFoodPhoto = async (file) => {
+        if (!file) return;
+        const provider = getAiProvider();
+        const apiKey = getGeminiKey();
+        const ollamaCfg = getOllamaCfg();
+
+        if (provider === 'gemini' && !apiKey) {
+          $('aiFoodMsg').textContent = '⚠️ 請先貼上並儲存 Google Gemini API Key，或切換至「本地 Ollama」。';
+          $('geminiApiKeyInput').focus();
+          return;
+        }
+
+        $('aiFoodMsg').textContent = '';
+        $('aiResultCard').classList.add('hidden');
+        try {
+          const { dataUrl, base64, mimeType } = await compressImageToBase64(file);
+          $('aiFoodPreviewImg').src = dataUrl;
+          $('aiPreviewWrap').classList.remove('hidden');
+          $('aiScanOverlay').classList.remove('hidden');
+
+          const prompt = buildFoodVisionPrompt();
+          const rawText = provider === 'ollama'
+            ? await callOllamaVision(ollamaCfg, prompt, dataUrl)
+            : await callGeminiVision(apiKey, prompt, mimeType, base64);
+
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error('模型未回傳有效 JSON 數據，請確認使用支援視覺的模型（如 qwen2.5vl:7b）');
+          const parsed = JSON.parse(jsonMatch[0]);
+
+          $('aiResName').value = cleanStr(parsed.name, 60, 'AI 辨識餐點');
+          $('aiResKcal').value = Math.round(clampNum(parsed.calories, 0, 5000, 0));
+          $('aiResP').value = Math.round(clampNum(parsed.protein, 0, 500, 0) * 10) / 10;
+          $('aiResC').value = Math.round(clampNum(parsed.carbs, 0, 500, 0) * 10) / 10;
+          $('aiResF').value = Math.round(clampNum(parsed.fat, 0, 500, 0) * 10) / 10;
+          if (['早餐', '午餐', '晚餐', '點心'].includes(parsed.meal)) $('aiResMeal').value = parsed.meal;
+          $('aiResNote').textContent = `💡 ${cleanStr(parsed.note, 100, '已根據常見港式份量估算，你可於上方微調數值。')}`;
+          $('aiResultCard').classList.remove('hidden');
+          $('aiFoodMsg').textContent = `✅ 辨識完成（引擎：${provider === 'ollama' ? `本地 ${ollamaCfg.model}` : 'Google Gemini'}）`;
+        } catch (err) {
+          $('aiFoodMsg').textContent = `❌ ${err.message}`;
+        } finally {
+          $('aiScanOverlay').classList.add('hidden');
+        }
+      };
+
+      $('tabAiGemini').onclick = () => switchAiTab('gemini');
+      $('tabAiOllama').onclick = () => switchAiTab('ollama');
+
+      $('openAiFoodModal').onclick = () => {
+        $('aiResMeal').value = $('mealType').value;
+        switchAiTab(getAiProvider());
+        $('aiFoodModal').classList.replace('hidden', 'flex');
+      };
+      $('closeAiFoodModal').onclick = () => $('aiFoodModal').classList.replace('flex', 'hidden');
+
+      $('saveGeminiKeyBtn').onclick = () => {
+        const k = $('geminiApiKeyInput').value.trim();
+        if (!k) { localStorage.removeItem(AI_CFG_KEYS.GEMINI_KEY); $('aiFoodMsg').textContent = '已清除本機 Gemini API Key。'; return; }
+        localStorage.setItem(AI_CFG_KEYS.GEMINI_KEY, k);
+        $('aiFoodMsg').textContent = '✅ Google Gemini API Key 已安全儲存於本機！';
+      };
+
+      $('saveOllamaBtn').onclick = () => {
+        const url = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
+        const model = $('ollamaModelInput').value.trim() || 'qwen2.5vl:7b';
+        localStorage.setItem(AI_CFG_KEYS.OLLAMA_URL, url);
+        localStorage.setItem(AI_CFG_KEYS.OLLAMA_MODEL, model);
+        $('aiFoodMsg').textContent = `✅ 已儲存本地 Ollama 設定（模型：${model}）`;
+      };
+
+      $('testOllamaBtn').onclick = async () => {
+        const url = ($('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions').replace(/\/v1\/chat\/completions\/?$/, '');
+        $('aiFoodMsg').textContent = '⏳ 正在測試連線至本地 Ollama...';
+        try {
+          const res = await fetch(`${url}/api/tags`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const models = (data.models || []).map(m => m.name);
+          const targetModel = $('ollamaModelInput').value.trim() || 'qwen2.5vl:7b';
+          const hasModel = models.some(m => m.startsWith(targetModel));
+          $('aiFoodMsg').textContent = hasModel
+            ? `✅ 連線成功！已偵測到視覺模型 ${targetModel}，可直接上載食物照片。`
+            : `⚠️ 已連上 Ollama，但尚未找到 ${targetModel}（現有模型：${models.join(', ') || '無'}）。請在終端機執行 ollama pull ${targetModel}`;
+        } catch {
+          $('aiFoodMsg').textContent = '❌ 連線失敗：請確認已執行 OLLAMA_ORIGINS="*" ollama serve，且使用電腦版 Chrome / Edge 開啟網頁。';
+        }
+      };
+
+      $('aiFoodCameraInput').onchange = e => { if (e.target.files?.[0]) analyzeFoodPhoto(e.target.files[0]); e.target.value = ''; };
+      $('aiFoodGalleryInput').onchange = e => { if (e.target.files?.[0]) analyzeFoodPhoto(e.target.files[0]); e.target.value = ''; };
+      $('aiConfirmAddBtn').onclick = e => {
+        const name = $('aiResName').value.trim() || 'AI 辨識餐點';
+        const kcal = clampNum($('aiResKcal').value, 0, 5000, 0);
+        const p = clampNum($('aiResP').value, 0, 500, 0);
+        const c = clampNum($('aiResC').value, 0, 500, 0);
+        const f = clampNum($('aiResF').value, 0, 500, 0);
+        const meal = $('aiResMeal').value;
+        addFood(name, meal, kcal, 1, p, c, f, e);
+        $('aiFoodModal').classList.replace('flex', 'hidden');
+      };
 
       initDatabases();
       updateEstimates();
