@@ -580,11 +580,11 @@
             <div class="flex items-center justify-between gap-2">
               <label for="openrouterModelSelect" class="text-[10px] text-slate-400 shrink-0">雲端視覺模型：</label>
               <select id="openrouterModelSelect" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] text-amber-200 focus:outline-none focus:border-amber-500">
-                <option value="openrouter/free">openrouter/free（自動免費多模態路由 · 推薦）</option>
-                <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free（免費視覺）</option>
-                <option value="qwen/qwen2.5-vl-72b-instruct:free">qwen/qwen2.5-vl-72b-instruct:free（免費通義視覺）</option>
-                <option value="google/gemini-2.5-flash">google/gemini-2.5-flash（付費高速高準確）</option>
-                <option value="openai/gpt-4o-mini">openai/gpt-4o-mini（付費穩定視覺）</option>
+                <option value="openrouter/free">openrouter/free（自動免費視覺路由 · 推薦）</option>
+                <option value="nvidia/nemotron-nano-12b-v2-vl:free">nvidia/nemotron-nano-12b-v2-vl:free（免費 Nemotron 視覺）</option>
+                <option value="mistralai/mistral-small-3.1-24b-instruct:free">mistralai/mistral-small-3.1-24b-instruct:free（免費視覺）</option>
+                <option value="qwen/qwen2.5-vl-72b-instruct">qwen/qwen2.5-vl-72b-instruct（付費通義視覺 · 支援香港）</option>
+                <option value="qwen/qwen-vl-plus">qwen/qwen-vl-plus（付費高性價比 · 支援香港）</option>
               </select>
             </div>
           </div>
@@ -1554,10 +1554,14 @@
         OLLAMA_MODEL: 'fitburn_ollama_model'
       };
       const getAiProvider = () => localStorage.getItem(AI_CFG_KEYS.PROVIDER) || 'openrouter';
-      const getOpenRouterCfg = () => ({
-        key: (localStorage.getItem(AI_CFG_KEYS.OR_KEY) || '').trim(),
-        model: (localStorage.getItem(AI_CFG_KEYS.OR_MODEL) || 'openrouter/free').trim()
-      });
+      const getOpenRouterCfg = () => {
+        const saved = (localStorage.getItem(AI_CFG_KEYS.OR_MODEL) || '').trim();
+        const valid = [...$('openrouterModelSelect').options].some(o => o.value === saved);
+        return {
+          key: (localStorage.getItem(AI_CFG_KEYS.OR_KEY) || '').trim(),
+          model: valid ? saved : 'openrouter/free'
+        };
+      };
       const isAllowedOllamaUrl = (rawUrl) => {
         try {
           const u = new URL(rawUrl);
@@ -1631,13 +1635,13 @@
       ].join('\n');
 
       const callOpenRouterVision = async (cfg, prompt, dataUrl) => {
-        const fallbackModels = cfg.model === 'openrouter/free'
-          ? [
-              'google/gemma-3-27b-it:free',
-              'qwen/qwen2.5-vl-72b-instruct:free',
-              'meta-llama/llama-3.2-11b-vision-instruct:free',
-              'openrouter/free'
-            ]
+        const freePool = [
+          'openrouter/free',
+          'nvidia/nemotron-nano-12b-v2-vl:free',
+          'mistralai/mistral-small-3.1-24b-instruct:free'
+        ];
+        const fallbackModels = freePool.includes(cfg.model)
+          ? [cfg.model, ...freePool.filter(m => m !== cfg.model)]
           : [cfg.model];
         let lastErr = null;
         for (const modelId of fallbackModels) {
@@ -1667,12 +1671,14 @@
               return { text: payload.choices[0].message.content, usedModel: payload.model || modelId };
             }
             const rawDetail = payload?.error?.metadata?.raw || payload?.error?.message || `HTTP ${res.status}`;
+            if (res.status === 401) throw new Error('OpenRouter API Key 無效或已過期，請重新產生並儲存。');
             lastErr = new Error(`[${modelId}] ${rawDetail}`);
           } catch (netErr) {
+            if (netErr.message.includes('API Key 無效')) throw netErr;
             lastErr = netErr;
           }
         }
-        throw lastErr || new Error('OpenRouter 免費節點暫時繁忙，請切換其他模型後重試');
+        throw lastErr || new Error('目前免費視覺節點繁忙或受地區限制，建議切換為「本地 Ollama」或儲值使用 qwen/qwen-vl-plus');
       };
 
       const callOllamaVision = async (cfg, prompt, dataUrl) => {
