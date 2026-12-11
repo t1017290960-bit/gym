@@ -139,6 +139,80 @@
       #sbBadge{display:none}
       .quick-row button{font-size:14px!important}
     }
+
+    /* === 手機比例修正 v2（截圖實測：全面縮細，375-430px） === */
+    @media (max-width:640px){
+      body{font-size:14px!important;line-height:1.4!important}
+      h1{font-size:19px!important} h2{font-size:14px!important;line-height:1.3!important}
+      .glass{border-radius:16px!important}
+      section.glass,article.glass{padding:12px 14px!important}
+      .app-main{padding:10px 12px calc(20px + env(safe-area-inset-bottom))!important}
+      #viewTracker,#viewPlan{gap:10px!important}
+      /* 頂欄：一行緊湊 */
+      .app-header-inner{gap:6px!important;padding:8px 12px!important}
+      .app-header-inner>div:first-child{gap:8px!important;align-items:center!important}
+      .app-header-inner>div:first-child>div:first-child{width:30px!important;height:30px!important;border-radius:9px!important;font-size:15px!important}
+      #sbBadge{max-width:46vw;padding:2px 8px!important;font-size:11px!important}
+      #sbStatusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .header-actions{gap:6px!important}
+      .header-tabs{padding:3px!important;border-radius:12px!important}
+      .header-tabs button{min-height:40px!important;height:40px;font-size:13px!important;padding:0 4px!important;border-radius:9px!important}
+      #day{height:44px!important;min-height:44px!important;padding:0 8px!important;font-size:15px!important;border-radius:12px!important}
+      .header-actions>button{min-height:44px!important;height:44px;padding:0 10px!important;font-size:13px!important;border-radius:12px!important}
+      /* 通用比例 */
+      button{min-height:40px;padding-top:6px!important;padding-bottom:6px!important}
+      .compact-btn{min-height:36px!important;padding:4px 10px!important;font-size:12px!important}
+      input,select,textarea{min-height:44px!important;height:44px;padding-top:0!important;padding-bottom:0!important;border-radius:12px!important}
+      /* 快速記錄 */
+      #quickSection{padding:10px 12px!important}
+      .quick-row{gap:8px!important}
+      .quick-row>span{font-size:13px!important}
+      .quick-row button{min-height:44px!important;height:44px;font-size:14px!important;padding:0 6px!important}
+      #quickRecent{padding-top:8px!important;font-size:12px!important}
+      #quickRecent button{min-height:38px!important;height:38px;padding:0 10px!important;font-size:12px!important}
+      /* 遊戲條/洞察 */
+      .game-strip{padding:10px 12px!important;border-radius:16px!important}
+      .game-strip .text-sm{font-size:13px!important}
+      .encourage{font-size:12px!important;margin-top:2px!important}
+      #badgeWall{padding-top:6px!important}
+      .badge-chip{padding:4px 9px!important;font-size:11px!important}
+      #insightBanner{padding:9px 12px!important}
+      #insightText{font-size:13px!important}
+      /* 儀表板縮細 */
+      #dashboardSection{gap:10px!important}
+      #dashboardSection article{padding:12px 14px!important;gap:10px!important}
+      #dashboardSection article>*+*{margin-top:10px!important}
+      #dashboardSection .relative.w-24{width:76px!important;height:76px!important}
+      #dashboardSection svg.w-24{width:76px!important;height:76px!important}
+      #ringPct{font-size:17px!important}
+      #burn{font-size:17px!important}
+      /* 生活卡/趨勢 */
+      #lifeSection{gap:10px!important}
+      #lifeSection article{padding:12px 14px!important}
+      #lifeSection article>*+*{margin-top:8px!important}
+      #weekChart{height:96px!important;padding-top:8px!important}
+      /* 運動/飲食紀錄卡 */
+      .record-card{padding:12px 14px!important}
+      .record-card>*+*{margin-top:8px!important}
+      .record-card .card-head{flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}
+      .record-card .card-head h2{white-space:nowrap}
+      .record-card .card-head>span{font-size:12px!important;white-space:nowrap;margin-left:auto}
+      .food-card .card-head>div{display:contents!important}
+      #openAiFoodModal{min-height:36px!important;height:36px;padding:0 10px!important;font-size:12px!important;white-space:nowrap;margin-left:auto;border-radius:10px!important}
+      .food-card .card-head>span{margin-left:0}
+      .record-card .flex.flex-wrap.gap-1\.5{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+      .record-card .flex.flex-wrap.gap-1\.5::-webkit-scrollbar{display:none}
+      .quick-ex,.quick-food{flex:0 0 auto;min-height:38px!important;height:38px;padding:0 11px!important;font-size:12px!important;border-radius:10px!important;white-space:nowrap}
+      .record-card .grid{gap:8px!important}
+      #addExercise,#addFood{min-height:48px!important;height:48px;font-size:14px!important;padding:0!important;border-radius:12px!important}
+      #exerciseList,#foodList{max-height:none}
+      #exerciseList>*+*,#foodList>*+*{margin-top:8px!important}
+      .empty-list{padding:2px 0!important;font-size:12px!important}
+      #exCategoryBar,#foodCategoryBar{padding-top:6px!important}
+      #exCategoryBar:empty,#foodCategoryBar:empty{display:none!important}
+      details.enh>summary{min-height:44px!important}
+      [id$="Modal"]>div{padding:14px!important;border-radius:16px!important}
+    }
   </style>
 </head>
 <body class="min-h-screen pb-12 selection:bg-emerald-500/30">
@@ -593,8 +667,8 @@
     <!-- 運動與港式飲食紀錄雙欄 -->
     <section class="grid md:grid-cols-2 gap-4">
       <!-- 運動紀錄區 -->
-      <article class="glass rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between">
+      <article class="glass record-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="card-head flex items-center justify-between">
           <h2 class="text-sm font-bold text-white">🏋️ 運動紀錄</h2>
           <span class="text-[11px] text-slate-400">預估：<strong id="exerciseEstimate" class="text-emerald-400">— kcal</strong></span>
         </div>
@@ -621,11 +695,11 @@
       </article>
 
       <!-- 港式飲食紀錄區 -->
-      <article class="glass rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <article class="glass record-card food-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="card-head flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h2 class="text-sm font-bold text-white">🇭🇰 飲食與港式小食紀錄</h2>
-            <button type="button" id="openAiFoodModal" class="chip-pop inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 shadow-sm">📸 AI 影相計卡路里</button>
+            <button type="button" id="openAiFoodModal" class="chip-pop inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 shadow-sm">📸 AI 影相</button>
           </div>
           <span class="text-[11px] text-slate-400">預估：<strong id="foodEstimate" class="text-amber-400">— kcal</strong></span>
         </div>
@@ -1679,7 +1753,7 @@
           items: record.exercises, barEl: $('exCategoryBar'), listEl: $('exerciseList'), selCat: selExCat,
           filterAttr: 'data-ex-cat', delAttr: 'data-del-ex', activeCls: 'bg-emerald-600 text-white',
           titleCls: 'text-emerald-300', valCls: 'text-emerald-400', sign: '-',
-          emptyMsg: '點擊上方快捷標籤或從分類選單加入運動', getCat: inferExCat, getKcal: x => netMetKcal(x.met, w, x.duration),
+          emptyMsg: '未有運動紀錄', getCat: inferExCat, getKcal: x => netMetKcal(x.met, w, x.duration),
           subText: x => `MET ${x.met} · ${x.duration} 分鐘`
         });
 
@@ -1689,7 +1763,7 @@
           items: record.foods, barEl: $('foodCategoryBar'), listEl: $('foodList'), selCat: selFoodCat,
           filterAttr: 'data-food-cat', editAttr: 'data-edit-food', delAttr: 'data-del-food', activeCls: 'bg-amber-500 text-slate-950 font-bold',
           titleCls: 'text-amber-300', valCls: 'text-amber-400', sign: '+',
-          emptyMsg: '點擊上方掃街小食或搜尋超過 115 款港式美食', getCat: x => x.meal || '午餐',
+          emptyMsg: '未有飲食紀錄', getCat: x => x.meal || '午餐',
           formatCat: c => mealLabels[c] || c,
           sortCats: keys => [...mealOrder.filter(m => keys.includes(m)), ...keys.filter(m => !mealOrder.includes(m))],
           subText: x => `蛋白 ${Math.round(x.p)}g · 碳水 ${Math.round(x.c)}g · 脂肪 ${Math.round(x.f)}g`
@@ -1701,7 +1775,7 @@
       const renderGroupedList = ({ items, barEl, listEl, selCat, filterAttr, editAttr = '', delAttr, activeCls, titleCls, valCls, sign, emptyMsg, getCat, getKcal = null, formatCat = c => c, sortCats = k => k, subText }) => {
         if (!items?.length) {
           barEl.innerHTML = '';
-          listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">${emptyMsg}</p>`;
+          listEl.innerHTML = `<p class="empty-list text-xs text-slate-500 text-center py-1">${emptyMsg}</p>`;
           return;
         }
         const groups = {};
