@@ -425,7 +425,7 @@
           <!-- 模式 A：OpenRouter 雲端設定（支援香港免 VPN 直連） -->
           <div id="panelAiCloud" class="space-y-2">
             <div class="flex items-center justify-between">
-              <label for="openrouterKeyInput" class="text-[11px] font-semibold text-amber-300">🔑 OpenRouter API Key（已內建你的金鑰，可隨時更換）</label>
+              <label for="openrouterKeyInput" class="text-[11px] font-semibold text-amber-300">🔑 OpenRouter API Key（僅存於本機瀏覽器 localStorage）</label>
               <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-400 hover:underline">管理金鑰 ↗</a>
             </div>
             <div class="flex gap-2">
@@ -1302,7 +1302,6 @@
       $('sync').onclick = () => syncSb('pull', false);
 
       // === AI 影相食物辨識與卡路里估算模組（支援 OpenRouter 香港雲端 + 本地 Ollama 雙引擎） ===
-      const DEFAULT_OR_KEY = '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';
       const AI_CFG_KEYS = {
         PROVIDER: 'fitburn_ai_provider',
         OR_KEY: 'fitburn_openrouter_api_key',
@@ -1312,7 +1311,7 @@
       };
       const getAiProvider = () => localStorage.getItem(AI_CFG_KEYS.PROVIDER) || 'openrouter';
       const getOpenRouterCfg = () => ({
-        key: (localStorage.getItem(AI_CFG_KEYS.OR_KEY) ?? DEFAULT_OR_KEY).trim(),
+        key: (localStorage.getItem(AI_CFG_KEYS.OR_KEY) || '').trim(),
         model: (localStorage.getItem(AI_CFG_KEYS.OR_MODEL) || 'openrouter/free').trim()
       });
       const getOllamaCfg = () => ({
