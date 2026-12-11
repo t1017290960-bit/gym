@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co https://openrouter.ai http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com; img-src 'self' data:; base-uri 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co https://openrouter.ai http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self';">
   <title>FitBurn HK — 港式能量、睡眠步伐與運動飲食追蹤</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -769,10 +769,12 @@
       };
 
       const sanitizeDaysMap = (rawDays) => {
-        const clean = {};
+        const clean = Object.create(null);
         if (!rawDays || typeof rawDays !== 'object' || Array.isArray(rawDays)) return clean;
         Object.keys(rawDays).forEach(k => {
-          if (isValidDateStr(k)) clean[k] = sanitizeDayRecord(rawDays[k]);
+          if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && isValidDateStr(k)) {
+            clean[k] = sanitizeDayRecord(rawDays[k]);
+          }
         });
         return clean;
       };
@@ -1178,10 +1180,12 @@
       };
 
       $('exportJson').onclick = () => {
+        const blobUrl = URL.createObjectURL(new Blob([JSON.stringify({ profile: getProfile(), days: getDays() }, null, 2)], { type: 'application/json' }));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile: getProfile(), days: getDays() }, null, 2)], { type: 'application/json' }));
+        a.href = blobUrl;
         a.download = `fitburn-hk-${getTodayStr()}.json`;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
       };
 
       $('importJson').onchange = e => {
@@ -1244,12 +1248,14 @@
         const keys = getStorageKeys();
         localStorage.removeItem(keys.P);
         localStorage.removeItem(keys.D);
+        localStorage.removeItem(AI_CFG_KEYS.OR_KEY);
+        $('openrouterKeyInput').value = '';
         dirtyDates.clear();
         if (sb) await sb.auth.signOut();
         currentUser = null;
         updateAuthUI();
         render();
-        $('sbModalMsg').textContent = '已安全登出並清除本機快取。';
+        $('sbModalMsg').textContent = '已安全登出並清除本機健康快取與 API 金鑰。';
       };
 
       // 30 天增量節流同步：明確欄位查詢 + limit(300) + 僅 upsert 近期變動資料，大幅減少共用資料庫 Egress 與 RAM 負擔
@@ -1353,15 +1359,18 @@
             }))
           );
           if (foodRows.length) {
-            await sb.from(TABLES.FOODS).upsert(foodRows, { onConflict: 'user_id,client_id' });
+            const { error: fErr } = await sb.from(TABLES.FOODS).upsert(foodRows, { onConflict: 'user_id,client_id' });
+            if (fErr) throw fErr;
           }
 
           // 4. 寫回完整摘要與個人資料卡
           days = sanitizeDaysMap(days);
           saveDays(days);
           if (mode === 'push' || dirtyDates.size > 0) {
-            await sb.from(TABLES.SUMMARIES).upsert({ user_id: uid, days, updated_at: now });
-            await sb.from(TABLES.ACCOUNTS).upsert({ user_id: uid, display_name: prof.displayName, updated_at: now });
+            const { error: sErr } = await sb.from(TABLES.SUMMARIES).upsert({ user_id: uid, days, updated_at: now });
+            if (sErr) throw sErr;
+            const { error: aErr } = await sb.from(TABLES.ACCOUNTS).upsert({ user_id: uid, display_name: prof.displayName, updated_at: now });
+            if (aErr) throw aErr;
           }
           dirtyDates.clear();
 
@@ -1389,10 +1398,21 @@
         key: (localStorage.getItem(AI_CFG_KEYS.OR_KEY) || '').trim(),
         model: (localStorage.getItem(AI_CFG_KEYS.OR_MODEL) || 'openrouter/free').trim()
       });
-      const getOllamaCfg = () => ({
-        url: (localStorage.getItem(AI_CFG_KEYS.OLLAMA_URL) || 'http://localhost:11434/v1/chat/completions').trim(),
-        model: (localStorage.getItem(AI_CFG_KEYS.OLLAMA_MODEL) || 'qwen2.5vl:7b').trim()
-      });
+      const isAllowedOllamaUrl = (rawUrl) => {
+        try {
+          const u = new URL(rawUrl);
+          if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
+          if (u.protocol === 'https:' && u.hostname.endsWith('.trycloudflare.com')) return true;
+          return false;
+        } catch { return false; }
+      };
+      const getOllamaCfg = () => {
+        const saved = (localStorage.getItem(AI_CFG_KEYS.OLLAMA_URL) || '').trim();
+        return {
+          url: isAllowedOllamaUrl(saved) ? saved : 'http://localhost:11434/v1/chat/completions',
+          model: cleanStr(localStorage.getItem(AI_CFG_KEYS.OLLAMA_MODEL), 60, 'qwen2.5vl:7b') || 'qwen2.5vl:7b'
+        };
+      };
 
       const switchAiTab = (provider) => {
         const isOllama = provider === 'ollama';
@@ -1486,6 +1506,9 @@
       };
 
       const callOllamaVision = async (cfg, prompt, dataUrl) => {
+        if (!isAllowedOllamaUrl(cfg.url)) {
+          throw new Error('安全限制：僅允許連線至 localhost、127.0.0.1 或 https://*.trycloudflare.com 端點。');
+        }
         let endpoint = cfg.url;
         if (!endpoint.endsWith('/chat/completions')) {
           endpoint = endpoint.replace(/\/+$/, '') + '/v1/chat/completions';
@@ -1574,8 +1597,12 @@
         const k = $('openrouterKeyInput').value.trim();
         const m = $('openrouterModelSelect').value;
         if (!k) {
-          localStorage.setItem(AI_CFG_KEYS.OR_KEY, '');
+          localStorage.removeItem(AI_CFG_KEYS.OR_KEY);
           $('aiFoodMsg').textContent = '已清除 OpenRouter API Key。';
+          return;
+        }
+        if (!/^sk-or-v1-[a-zA-Z0-9_-]{20,}$/.test(k)) {
+          $('aiFoodMsg').textContent = '⚠️ 金鑰格式不符（應以 sk-or-v1- 開頭），請檢查是否複製完整或含多餘空白。';
           return;
         }
         localStorage.setItem(AI_CFG_KEYS.OR_KEY, k);
@@ -1589,14 +1616,23 @@
 
       $('saveOllamaBtn').onclick = () => {
         const url = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
-        const model = $('ollamaModelInput').value.trim() || 'qwen2.5vl:7b';
+        if (!isAllowedOllamaUrl(url)) {
+          $('aiFoodMsg').textContent = '❌ 安全限制：端點網址僅支援 localhost、127.0.0.1 或 https://*.trycloudflare.com';
+          return;
+        }
+        const model = cleanStr($('ollamaModelInput').value, 60, 'qwen2.5vl:7b') || 'qwen2.5vl:7b';
         localStorage.setItem(AI_CFG_KEYS.OLLAMA_URL, url);
         localStorage.setItem(AI_CFG_KEYS.OLLAMA_MODEL, model);
         $('aiFoodMsg').textContent = `✅ 已儲存本地 Ollama 設定（模型：${model}）`;
       };
 
       $('testOllamaBtn').onclick = async () => {
-        const url = ($('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions').replace(/\/v1\/chat\/completions\/?$/, '');
+        const rawInputUrl = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
+        if (!isAllowedOllamaUrl(rawInputUrl)) {
+          $('aiFoodMsg').textContent = '❌ 安全限制：端點網址僅支援 localhost、127.0.0.1 或 https://*.trycloudflare.com';
+          return;
+        }
+        const url = rawInputUrl.replace(/\/v1\/chat\/completions\/?$/, '');
         $('aiFoodMsg').textContent = '⏳ 正在測試連線至本地 Ollama...';
         try {
           const res = await fetch(`${url}/api/tags`);
