@@ -581,8 +581,9 @@
               <label for="openrouterModelSelect" class="text-[10px] text-slate-400 shrink-0">雲端視覺模型：</label>
               <select id="openrouterModelSelect" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] text-amber-200 focus:outline-none focus:border-amber-500">
                 <option value="openrouter/free">openrouter/free（自動免費視覺路由 · 推薦）</option>
-                <option value="nvidia/nemotron-nano-12b-v2-vl:free">nvidia/nemotron-nano-12b-v2-vl:free（免費 Nemotron 視覺）</option>
-                <option value="mistralai/mistral-small-3.1-24b-instruct:free">mistralai/mistral-small-3.1-24b-instruct:free（免費視覺）</option>
+                <option value="nvidia/nemotron-3.5-super-vl:free">nvidia/nemotron-3.5-super-vl:free（免費 Nemotron 3.5 視覺）</option>
+                <option value="nvidia/nemotron-3-nano-omni:free">nvidia/nemotron-3-nano-omni:free（免費 Nemotron 3 Omni）</option>
+                <option value="nvidia/nemotron-nano-12b-v2-vl:free">nvidia/nemotron-nano-12b-v2-vl:free（免費 Nemotron 12B 視覺）</option>
                 <option value="qwen/qwen2.5-vl-72b-instruct">qwen/qwen2.5-vl-72b-instruct（付費通義視覺 · 支援香港）</option>
                 <option value="qwen/qwen-vl-plus">qwen/qwen-vl-plus（付費高性價比 · 支援香港）</option>
               </select>
@@ -1637,13 +1638,14 @@
       const callOpenRouterVision = async (cfg, prompt, dataUrl) => {
         const freePool = [
           'openrouter/free',
-          'nvidia/nemotron-nano-12b-v2-vl:free',
-          'mistralai/mistral-small-3.1-24b-instruct:free'
+          'nvidia/nemotron-3.5-super-vl:free',
+          'nvidia/nemotron-3-nano-omni:free',
+          'nvidia/nemotron-nano-12b-v2-vl:free'
         ];
         const fallbackModels = freePool.includes(cfg.model)
           ? [cfg.model, ...freePool.filter(m => m !== cfg.model)]
           : [cfg.model];
-        let lastErr = null;
+        const errors = [];
         for (const modelId of fallbackModels) {
           try {
             const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -1657,6 +1659,7 @@
               body: JSON.stringify({
                 model: modelId,
                 temperature: 0.2,
+                max_tokens: 4096,
                 messages: [{
                   role: 'user',
                   content: [
@@ -1667,18 +1670,21 @@
               })
             });
             const payload = await res.json().catch(() => ({}));
-            if (res.ok && payload?.choices?.[0]?.message?.content) {
-              return { text: payload.choices[0].message.content, usedModel: payload.model || modelId };
+            const msgContent = payload?.choices?.[0]?.message?.content;
+            if (res.ok && msgContent && /\{[\s\S]*\}/.test(msgContent)) {
+              return { text: msgContent, usedModel: payload.model || modelId };
             }
-            const rawDetail = payload?.error?.metadata?.raw || payload?.error?.message || `HTTP ${res.status}`;
             if (res.status === 401) throw new Error('OpenRouter API Key 無效或已過期，請重新產生並儲存。');
-            lastErr = new Error(`[${modelId}] ${rawDetail}`);
+            const rawDetail = res.ok
+              ? '模型思考過長未輸出 JSON'
+              : (payload?.error?.metadata?.raw || payload?.error?.message || `HTTP ${res.status}`);
+            errors.push(`[${modelId}] ${rawDetail}`);
           } catch (netErr) {
             if (netErr.message.includes('API Key 無效')) throw netErr;
-            lastErr = netErr;
+            errors.push(`[${modelId}] ${netErr.message}`);
           }
         }
-        throw lastErr || new Error('目前免費視覺節點繁忙或受地區限制，建議切換為「本地 Ollama」或儲值使用 qwen/qwen-vl-plus');
+        throw new Error(errors[0] || '目前免費視覺節點繁忙，請稍後再試或切換「本地 Ollama」');
       };
 
       const callOllamaVision = async (cfg, prompt, dataUrl) => {
