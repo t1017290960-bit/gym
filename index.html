@@ -23,9 +23,9 @@
 <body class="min-h-screen pb-12 selection:bg-emerald-500/30">
   <!-- 頂部導覽列 -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-lg shadow-lg shadow-emerald-950">🔥</div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-lg shadow-lg shadow-emerald-950 shrink-0">🔥</div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-black tracking-tight text-white">FitBurn <span class="text-xs font-bold text-amber-400">HK</span></h1>
@@ -38,17 +38,17 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <input id="day" type="date" class="rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-emerald-500">
-        <button id="openProfileModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-slate-300">⚙️ 體態</button>
-        <button id="openSbModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 text-xs font-medium text-emerald-300">🔒 帳號</button>
-        <button id="sync" class="chip-pop rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm">🔄 同步</button>
+      <!-- 頂部單排分頁切換列（直接併入頂部同一列，節省垂直空間） -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="inline-flex items-center rounded-xl bg-slate-900/95 border border-slate-700/80 p-1 gap-1">
+          <button type="button" id="navTabTracker" class="chip-pop rounded-lg bg-emerald-600 text-white px-3 py-1 text-xs font-bold shadow-sm transition">📊 今日追蹤儀表板</button>
+          <button type="button" id="navTabPlan" class="chip-pop rounded-lg bg-transparent hover:bg-slate-800 text-slate-300 px-3 py-1 text-xs font-bold transition">🎯 個人營養與每週訓練計劃</button>
+        </div>
+        <input id="day" type="date" class="rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:outline-none focus:border-emerald-500">
+        <button id="openProfileModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium text-slate-300">⚙️ 體態</button>
+        <button id="openSbModal" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-2.5 py-1.5 text-xs font-medium text-emerald-300">🔒 帳號</button>
+        <button id="sync" class="chip-pop rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">🔄 同步</button>
       </div>
-    </div>
-    <!-- 分頁導覽列：今日追蹤 / 個人營養與每週訓練計劃 -->
-    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center gap-2">
-      <button type="button" id="navTabTracker" class="chip-pop rounded-xl bg-emerald-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm transition">📊 今日追蹤儀表板</button>
-      <button type="button" id="navTabPlan" class="chip-pop rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 px-3.5 py-1.5 text-xs font-bold transition">🎯 個人營養與每週訓練計劃</button>
     </div>
   </header>
 
@@ -1013,6 +1013,11 @@
         autoSyncTimer = setTimeout(() => syncSb('push', true), 2500);
       };
 
+      const calcMetabolism = (p = getProfile()) => {
+        const bmr = Math.max(0, Math.round(10 * p.weight + 6.25 * p.height - 5 * p.age + (p.gender === 'male' ? 5 : -161)));
+        const tdee = Math.round(bmr * (parseFloat(p.activity) || 1.375));
+        return { bmr, tdee };
+      };
       const calcStepsKcal = (steps, w, mult = 1) => Math.round((Number(steps) || 0) * (parseFloat(w) || 65) * 0.0005 * (parseFloat(mult) || 1));
       const calcTEF = (foods = []) => Math.round(foods.reduce((s, x) => s + (x.p || 0) * 1 + (x.c || 0) * 0.32 + (x.f || 0) * 0.27, 0));
 
@@ -1027,8 +1032,7 @@
       const render = () => {
         const p = getProfile();
         const w = p.weight;
-        const bmr = Math.max(0, Math.round(10 * w + 6.25 * p.height - 5 * p.age + (p.gender === 'male' ? 5 : -161)));
-        const tdee = Math.round(bmr * (parseFloat(p.activity) || 1.375));
+        const { bmr, tdee } = calcMetabolism(p);
         const { days, date, record } = getDayRecord();
 
         $('headerMeta').textContent = `${p.displayName} · ${w} kg · TDEE ${tdee.toLocaleString()} kcal`;
@@ -1157,7 +1161,7 @@
           sortCats: keys => [...mealOrder.filter(m => keys.includes(m)), ...keys.filter(m => !mealOrder.includes(m))],
           subText: x => `蛋白 ${Math.round(x.p)}g · 碳水 ${Math.round(x.c)}g · 脂肪 ${Math.round(x.f)}g`
         });
-        if (typeof renderPlanTab === 'function' && activeMainTab === 'plan') renderPlanTab();
+        if (activeMainTab === 'plan') renderPlanTab();
       };
 
       const renderGroupedList = ({ items, barEl, listEl, selCat, filterAttr, editAttr = '', delAttr, activeCls, titleCls, valCls, sign, emptyMsg, getCat, formatCat = c => c, sortCats = k => k, subText }) => {
@@ -1254,13 +1258,7 @@
           addExercise(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
         }
         else if (t.dataset.delFood !== undefined) {
-          const { days, date, record } = getDayRecord();
-          const [rem] = record.foods.splice(Number(t.dataset.delFood), 1);
-          saveDays(days); render();
-          if (rem?.clientId && sb && currentUser) {
-            try { await sb.from(TABLES.FOODS).delete().match({ user_id: currentUser.id, client_id: rem.clientId }); } catch {}
-          }
-          schedulePush(date);
+          await removeFoodAt(Number(t.dataset.delFood));
         }
       });
 
@@ -1280,6 +1278,16 @@
         record.exercises.push({ clientId: genId(), name: cleanN, category: inferExCat({ name: cleanN }), met: cleanM, duration: cleanD, kcal });
         saveDays(days); render(); schedulePush(date);
         popFloatBadge(`-${kcal} kcal 🔥`, '#34d399', e);
+      };
+
+      const removeFoodAt = async (idx) => {
+        const { days, date, record } = getDayRecord();
+        const [rem] = record.foods.splice(idx, 1);
+        saveDays(days); render();
+        if (rem?.clientId && sb && currentUser) {
+          try { await sb.from(TABLES.FOODS).delete().match({ user_id: currentUser.id, client_id: rem.clientId }); } catch {}
+        }
+        schedulePush(date);
       };
 
       const addFood = (name, meal, unitCal, servings, p, c, f, e = null) => {
@@ -1607,7 +1615,7 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+            resolve({ dataUrl });
           };
           img.src = reader.result;
         };
@@ -1776,12 +1784,18 @@
         $('aiFoodMsg').textContent = `✅ 已切換雲端模型為：${$('openrouterModelSelect').value}`;
       };
 
-      $('saveOllamaBtn').onclick = () => {
+      const getValidatedOllamaUrl = () => {
         const url = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
         if (!isAllowedOllamaUrl(url)) {
           $('aiFoodMsg').textContent = '❌ 安全限制：端點網址僅支援 localhost、127.0.0.1 或 https://*.trycloudflare.com';
-          return;
+          return null;
         }
+        return url;
+      };
+
+      $('saveOllamaBtn').onclick = () => {
+        const url = getValidatedOllamaUrl();
+        if (!url) return;
         const model = cleanStr($('ollamaModelInput').value, 60, 'qwen2.5vl:7b') || 'qwen2.5vl:7b';
         localStorage.setItem(AI_CFG_KEYS.OLLAMA_URL, url);
         localStorage.setItem(AI_CFG_KEYS.OLLAMA_MODEL, model);
@@ -1789,11 +1803,8 @@
       };
 
       $('testOllamaBtn').onclick = async () => {
-        const rawInputUrl = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
-        if (!isAllowedOllamaUrl(rawInputUrl)) {
-          $('aiFoodMsg').textContent = '❌ 安全限制：端點網址僅支援 localhost、127.0.0.1 或 https://*.trycloudflare.com';
-          return;
-        }
+        const rawInputUrl = getValidatedOllamaUrl();
+        if (!rawInputUrl) return;
         const url = rawInputUrl.replace(/\/v1\/chat\/completions\/?$/, '');
         $('aiFoodMsg').textContent = '⏳ 正在測試連線至本地 Ollama...';
         try {
@@ -1890,18 +1901,9 @@
       };
 
       $('deleteFromEditBtn').onclick = async () => {
-        const idx = Number($('editFoodIdx').value);
-        const { days, date, record } = getDayRecord();
-        const [rem] = record.foods.splice(idx, 1);
-        saveDays(days);
-        render();
-        if (rem?.clientId && sb && currentUser) {
-          try { await sb.from(TABLES.FOODS).delete().match({ user_id: currentUser.id, client_id: rem.clientId }); } catch {}
-        }
-        schedulePush(date);
+        await removeFoodAt(Number($('editFoodIdx').value));
         $('editFoodModal').classList.replace('flex', 'hidden');
       };
-
 
       // === 分頁 2：個人化營養素推介與每週訓練計劃邏輯 ===
       let activeMainTab = 'tracker';
@@ -1910,8 +1912,8 @@
         const isPlan = activeMainTab === 'plan';
         $('viewTracker').classList.toggle('hidden', isPlan);
         $('viewPlan').classList.toggle('hidden', !isPlan);
-        $('navTabTracker').className = `chip-pop rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${!isPlan ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300'}`;
-        $('navTabPlan').className = `chip-pop rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${isPlan ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300'}`;
+        $('navTabTracker').className = `chip-pop rounded-lg px-3 py-1 text-xs font-bold transition ${!isPlan ? 'bg-emerald-600 text-white shadow-sm' : 'bg-transparent hover:bg-slate-800 text-slate-300'}`;
+        $('navTabPlan').className = `chip-pop rounded-lg px-3 py-1 text-xs font-bold transition ${isPlan ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-transparent hover:bg-slate-800 text-slate-300'}`;
         if (isPlan) renderPlanTab();
       };
       $('navTabTracker').onclick = () => switchMainTab('tracker');
@@ -1922,8 +1924,7 @@
         const w = p.weight;
         const hM = p.height / 100;
         const bmi = hM > 0 ? (w / (hM * hM)) : 22;
-        const bmr = Math.max(0, Math.round(10 * w + 6.25 * p.height - 5 * p.age + (p.gender === 'male' ? 5 : -161)));
-        const tdee = Math.round(bmr * (parseFloat(p.activity) || 1.375));
+        const { bmr, tdee } = calcMetabolism(p);
         const mode = p.planGoal || 'recomp';
 
         // 更新目標按鈕樣式
