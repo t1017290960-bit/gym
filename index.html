@@ -1144,7 +1144,7 @@
               </label>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] text-slate-400">請確認 <code class="text-emerald-400">OLLAMA_ORIGINS="*"</code>；Tailscale 用 <code class="text-emerald-400">tailscale serve --bg 11434</code> 開 HTTPS</span>
+              <span class="text-[10px] text-slate-400">請確認 <code class="text-emerald-400">OLLAMA_ORIGINS="https://t1017290960-bit.github.io"</code>（唔好用 *）；Tailscale 用 <code class="text-emerald-400">tailscale serve --bg 11434</code> 開 HTTPS</span>
               <div class="flex gap-1.5 shrink-0">
                 <button type="button" id="testOllamaBtn" class="chip-pop rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 text-[11px] text-sky-300">測試連線</button>
                 <button type="button" id="saveOllamaBtn" class="chip-pop rounded-lg bg-emerald-700 hover:bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white">儲存</button>
@@ -1153,6 +1153,7 @@
           </div>
         </div>
 
+        <p class="text-[11px] text-amber-200 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-2">🔒 私隱：相片會先喺手機壓縮並重新編碼（移除 EXIF 定位等資料），只傳去你上面設定嘅 Ollama 端點，唔會上載去其他雲端。端點係學校／共用電腦嘅話，管理員理論上接觸到部機，唔好上載敏感相片。</p>
         <!-- 拍照或選擇照片 -->
         <div class="grid grid-cols-2 gap-2">
           <label class="chip-pop flex flex-col items-center justify-center rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-dashed border-amber-500/60 p-3 cursor-pointer text-center">
@@ -1407,7 +1408,7 @@
       const initDatabases = () => {
         $('neatChoice').innerHTML = NEAT_DB.map(([n, m]) => `<option value="${esc(n)}" data-met="${m}">${esc(n)} (MET ${m})</option>`).join('');
         $('exerciseChoice').innerHTML = '<option value="">選擇分類運動項目（涵蓋重訓、有氧與行山球類）</option>' +
-          Object.entries(EX_DB).map(([cat, list]) => `<optgroup label="${cat}">${
+          Object.entries(EX_DB).map(([cat, list]) => `<optgroup label="${esc(cat)}">${
             list.map(([n, m]) => {
               exCatMap.set(n, cat);
               $('exerciseSuggestions').insertAdjacentHTML('beforeend', `<option value="${esc(n)}">`);
@@ -1415,7 +1416,7 @@
             }).join('')
           }</optgroup>`).join('');
         $('foodChoice').innerHTML = '<option value="">選擇香港小食、茶餐廳、燒味、點心與飲品</option>' +
-          Object.entries(FOOD_DB).map(([cat, list]) => `<optgroup label="${cat}">${
+          Object.entries(FOOD_DB).map(([cat, list]) => `<optgroup label="${esc(cat)}">${
             list.map(([n, cal, p, c, f]) => {
               foodLookup.set(n, { cal, p, c, f });
               $('foodSuggestions').insertAdjacentHTML('beforeend', `<option value="${esc(n)}">`);
@@ -2777,9 +2778,11 @@
             if (parsed.app && parsed.app !== 'fitburn-hk') throw new Error();
             if (!parsed.days && !parsed.profile) throw new Error();
             if (parsed.days && (typeof parsed.days !== 'object' || Array.isArray(parsed.days))) throw new Error();
-            if (parsed.profile) saveProfileLocal(sanitizeProfile(parsed.profile));
-            if (parsed.days) {
-              const safeImported = sanitizeDaysMap(parsed.days);
+            if (parsed.extras && (typeof parsed.extras !== 'object' || Array.isArray(parsed.extras))) throw new Error();
+            const safeProfile = parsed.profile ? sanitizeProfile(parsed.profile) : null;
+            const safeImported = parsed.days ? sanitizeDaysMap(parsed.days) : null;
+            if (safeProfile) saveProfileLocal(safeProfile);
+            if (safeImported) {
               saveDays(safeImported);
               dirtyDates.clear(); Object.keys(safeImported).forEach(dk => dirtyDates.add(dk)); persistQueue();
               if (window.__fbClearTombstones) window.__fbClearTombstones();
@@ -3019,10 +3022,10 @@
       const ollamaConnectionHint = (rawUrl) => {
         try {
           if (new URL(rawUrl).hostname.endsWith('.ts.net')) {
-            return '無法連線至 Tailscale Ollama。請確認：① 手機同電腦都連住 Tailscale；② 電腦已執行 tailscale serve --bg 11434 開 HTTPS；③ Ollama 已設定 OLLAMA_ORIGINS="*" 並重開。';
+            return '無法連線至 Tailscale Ollama。請確認：① 手機同電腦都連住 Tailscale；② 電腦已執行 tailscale serve --bg 11434 開 HTTPS；③ Ollama 已設定 OLLAMA_ORIGINS="https://t1017290960-bit.github.io" 並重開。';
           }
         } catch {}
-        return '無法連線至本地 Ollama。請確認：① 已設定 OLLAMA_ORIGINS="*" 並重開 Ollama；② 本機用電腦 Chrome/Edge，手機用 Tailscale https://*.ts.net 端點。';
+        return '無法連線至本地 Ollama。請確認：① 已設定 OLLAMA_ORIGINS="https://t1017290960-bit.github.io" 並重開 Ollama；② 本機用電腦 Chrome/Edge，手機用 Tailscale https://*.ts.net 端點。';
       };
       const getOllamaCfg = () => {
         const saved = (localStorage.getItem(AI_CFG_KEYS.OLLAMA_URL) || '').trim();
@@ -3074,7 +3077,7 @@
 
       const fetchTimeout = async (url, opts = {}, ms = 45000) => {
         const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
-        try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+        try { return await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', ...opts, signal: ctrl.signal }); }
         catch (e) { if (e.name === 'AbortError') throw new Error('AI 回應逾時，請稍後再試或換模型'); throw e; }
         finally { clearTimeout(t); }
       };
@@ -3165,7 +3168,7 @@
         initAiOllamaPanel();
         $('aiFoodModal').classList.replace('hidden', 'flex');
       };
-      $('closeAiFoodModal').onclick = () => $('aiFoodModal').classList.replace('flex', 'hidden');
+      $('closeAiFoodModal').onclick = () => { $('aiFoodModal').classList.replace('flex', 'hidden'); $('aiFoodPreviewImg').removeAttribute('src'); $('aiPreviewWrap').classList.add('hidden'); };
 
       const getValidatedOllamaUrl = () => {
         const url = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
@@ -3180,6 +3183,11 @@
         const url = getValidatedOllamaUrl();
         if (!url) return;
         const model = cleanStr($('ollamaModelInput').value, 60, 'qwen2.5vl:7b') || 'qwen2.5vl:7b';
+        if (!/^[A-Za-z0-9][A-Za-z0-9._:\/-]*$/.test(model)) { $('aiFoodMsg').textContent = '❌ 模型名稱格式唔正確。'; return; }
+        try { const host = new URL(url).hostname;
+          if ((host.endsWith('.ts.net') || host.endsWith('.trycloudflare.com')) &&
+              !confirm(`之後食物相片會傳去 ${host} 辨識。確認呢個係你自己嘅 Ollama 端點？`)) return;
+        } catch { return; }
         localStorage.setItem(AI_CFG_KEYS.OLLAMA_URL, url);
         localStorage.setItem(AI_CFG_KEYS.OLLAMA_MODEL, model);
         $('aiFoodMsg').textContent = `✅ 已儲存本地 Ollama 設定（模型：${model}）`;
@@ -3956,11 +3964,6 @@
             stopSitBreakTimer(); sitBreakTimer=setInterval(tickSitBreak,1000); } renderSitBreak(); }
         else if(t.id==='sitBreakResetBtn'){ sitBreakRunning=false; sitBreakElapsed=0; stopSitBreakTimer(); renderSitBreak(); }
       });
-      window.__fitburnTest = { weeklyReview, weeklyShareText, personalRecords, waterTargetMl, alcoholUnits,
-        fuzzySearchFoods, suggestFoods, goalTargets, gymPlanForDate, moodSleepInsight, sanitizeCombo,
-        comboTotals, expandCombo, sanitizeDayRecord, sanitizeProfile, sanitizeDaysMap, addDaysStr,
-        weeklyDietScore, exerciseCalendar, recoveryInsight, portionScale, proteinGapPlan, workoutFuel, stepGoalLink, weekendPattern, PROTEIN_SOURCES, eatingOutEstimate, rpeLoad, weightPlateau, hydrationTarget, mealTiming, proteinPerMeal, restDayPlan, targetWeightCountdown, remainingBudgetPlan, consistency7, sleepDebt, foodDiversity, weeklyGoalProgress, overeatCompensation, recordCompleteness, tomorrowPlan,
-        postMealWalkPlan, adaptiveTdeeEstimate, indoorSwapPlan, proteinShoppingList, weeklyActivityMinutes, energyAvailability, waistHeightRatio, sitBreakState, macroSourceSplit, exerciseTypeSplit, sleepRegularity, dataQuality14, isValidDateStr, dayStats, foodCatalog, RESTAURANT_MEALS, linkedAdvice, weightForecast, trainingAdjustment };
 
       try { const hr=new Date().getHours(); $('mealType').value = hr<11?'早餐':hr<15?'午餐':hr<22?'晚餐':'點心'; } catch {}
       initDatabases();
