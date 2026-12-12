@@ -278,6 +278,26 @@
       </div>
       <div id="syncBanner" class="hidden mt-1.5 rounded-lg bg-amber-950/70 border border-amber-700/60 px-2.5 py-1.5 text-[11px] font-bold text-amber-200" role="status"></div>
       <div id="quickRecent" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 text-[11px] text-slate-400">最近食過載入中…</div>
+      <details class="enh pt-1">
+        <summary class="cursor-pointer text-xs font-black text-amber-200 py-1" aria-label="展開餐廳模式">🍱 餐廳模式・常用餐一㩒記錄 ▾</summary>
+        <div class="space-y-1.5 pt-1" aria-label="餐廳常用餐">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"><span class="shrink-0 text-[11px] font-bold text-slate-300">茶餐廳</span>
+            <button type="button" data-restaurant="0" class="compact-btn shrink-0 rounded-full bg-amber-950 border border-amber-700 px-2.5 py-1 text-[11px] text-amber-100">餐蛋麵＋凍檸茶走甜 645</button>
+            <button type="button" data-restaurant="1" class="compact-btn shrink-0 rounded-full bg-amber-950 border border-amber-700 px-2.5 py-1 text-[11px] text-amber-100">切雞飯走皮少飯 470</button>
+            <button type="button" data-restaurant="2" class="compact-btn shrink-0 rounded-full bg-amber-950 border border-amber-700 px-2.5 py-1 text-[11px] text-amber-100">沙嗲牛麵＋熱奶茶走糖 675</button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"><span class="shrink-0 text-[11px] font-bold text-slate-300">兩餸飯</span>
+            <button type="button" data-restaurant="3" class="compact-btn shrink-0 rounded-full bg-emerald-950 border border-emerald-700 px-2.5 py-1 text-[11px] text-emerald-100">雞扒＋菜心・少飯 650</button>
+            <button type="button" data-restaurant="4" class="compact-btn shrink-0 rounded-full bg-emerald-950 border border-emerald-700 px-2.5 py-1 text-[11px] text-emerald-100">蒸魚＋西蘭花・少飯 580</button>
+            <button type="button" data-restaurant="5" class="compact-btn shrink-0 rounded-full bg-emerald-950 border border-emerald-700 px-2.5 py-1 text-[11px] text-emerald-100">瘦叉燒＋菜心 760</button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"><span class="shrink-0 text-[11px] font-bold text-slate-300">便利店</span>
+            <button type="button" data-restaurant="6" class="compact-btn shrink-0 rounded-full bg-sky-950 border border-sky-700 px-2.5 py-1 text-[11px] text-sky-100">即食雞胸＋茶葉蛋 265</button>
+            <button type="button" data-restaurant="7" class="compact-btn shrink-0 rounded-full bg-sky-950 border border-sky-700 px-2.5 py-1 text-[11px] text-sky-100">吞拿魚飯糰＋無糖豆漿 275</button>
+            <button type="button" data-restaurant="8" class="compact-btn shrink-0 rounded-full bg-sky-950 border border-sky-700 px-2.5 py-1 text-[11px] text-sky-100">三文治＋希臘乳酪 440</button>
+          </div>
+        </div>
+      </details>
     </section>
     <section id="gameStrip" class="game-strip" aria-label="遊戲化進度">
       <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -532,6 +552,7 @@
         <span id="weightAvgText" class="text-[11px] text-slate-400">7 日平均：未有足夠紀錄</span>
         <button id="copyYesterdayBtn" class="compact-btn rounded-lg bg-slate-800 border border-slate-600 px-2.5 py-1 text-xs font-bold text-white">複製尋日飲食＋運動</button>
       </div>
+      <div id="weightForecastText" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 text-xs font-bold text-slate-100">📈 體重預測載入中…</div>
       <div><h3 class="text-xs font-bold text-white mb-1">常用／最愛（一鍵加入）</h3><div id="favFoods" class="flex flex-wrap gap-1.5 text-[11px] text-slate-300">未有最愛，喺下方紀錄按「☆」加入。</div></div>
       <div><h3 class="text-xs font-bold text-white mb-1">最近食過（一鍵加入）</h3><div id="recentFoods" class="flex flex-wrap gap-1.5 text-[11px] text-slate-300">未有紀錄。</div></div>
       <div><h3 class="text-xs font-bold text-white mb-1">今日紀錄（最近 5 條）</h3><div id="editTodayList" class="space-y-1 text-[11px] text-slate-200">未有紀錄。</div></div>
@@ -585,6 +606,139 @@
         </details>
 
         <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">📈 本週飲食評分・運動日曆・恢復提示</summary>
+          <div class="pt-2 space-y-2.5">
+            <div id="dietScoreBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div>
+              <div id="exCalHead" class="font-bold text-emerald-200 mb-1">運動日曆（近 28 日）</div>
+              <div id="exCalBox" class="grid grid-cols-7 gap-1" role="group" aria-label="近28日運動日曆"></div>
+            </div>
+            <div id="recoveryBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">🧩 蛋白缺口・運動餐・步數・週末模式</summary>
+          <div class="pt-2 space-y-2.5">
+            <div id="proteinPlanBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="workoutFuelBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="stepLinkBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="weekendPatternBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">🍽️ 外食估算・🏋️ RPE・⚖️ 平台期・💧 運動飲水</summary>
+          <div class="pt-2 space-y-2.5">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div class="font-bold text-amber-200">🍽️ 外食份量估算（唔知營養標籤都估到）</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="col-span-2">菜式<select id="eatOutDish" class="mt-0.5 block w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white"></select></label>
+                <label>飯／麵份量<select id="eatOutRice" class="mt-0.5 block w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white">
+                  <option value="0">走飯／麵</option><option value="0.5">半份</option><option value="1" selected>正常一份</option><option value="1.5">大份 1.5</option></select></label>
+                <label>油／汁<select id="eatOutOil" class="mt-0.5 block w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white">
+                  <option value="0">少油走汁</option><option value="1" selected>正常</option><option value="2">多油多汁</option></select></label>
+                <label>飲品甜度<select id="eatOutDrink" class="mt-0.5 block w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white">
+                  <option value="0" selected>走甜／無糖</option><option value="1">少甜</option><option value="2">正常甜</option></select></label>
+                <button type="button" id="eatOutAddBtn" class="compact-btn self-end rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-slate-950">一㩒加入呢餐</button>
+              </div>
+              <div id="eatOutBox" class="leading-relaxed">載入中…</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div class="font-bold text-emerald-200">🏋️ 今日訓練強度 RPE（1 輕鬆 – 10 力竭）</div>
+              <div id="rpeBtns" class="flex flex-wrap gap-1.5"></div>
+              <div id="rpeBox" class="leading-relaxed">載入中…</div>
+            </div>
+            <div id="plateauBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div id="hydrationBox" class="leading-relaxed">載入中…</div>
+              <button type="button" id="hydrationAddBtn" class="compact-btn rounded-lg bg-cyan-700 px-3 py-1.5 font-bold text-white">💧 飲咗 250ml</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">🕐 飲食時間・🥩 蛋白每餐・🌙 恢復日・🎯 目標體重</summary>
+          <div class="pt-2 space-y-2">
+            <div id="mealTimingBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="proteinMealBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="restDayBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div id="targetWeightBox" class="leading-relaxed">載入中…</div>
+              <div class="flex flex-wrap items-end gap-2">
+                <label>目標體重 kg<input id="targetWeightInput" type="number" min="30" max="250" step="0.1" placeholder="例：70" class="mt-0.5 block w-28 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white"></label>
+                <button type="button" id="saveTargetWeightBtn" class="compact-btn rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white">儲存目標</button>
+                <button type="button" id="clearTargetWeightBtn" class="compact-btn rounded-lg bg-slate-800 border border-slate-600 px-3 py-1.5 font-bold text-slate-200">清除</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">🧮 剩餘預算・📊 一致性・😴 睡眠債・🌈 食物多樣性</summary>
+          <div class="pt-2 space-y-2">
+            <div id="remainBudgetBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="consistencyBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="sleepDebtBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="diversityBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">📅 本週目標・🚶 食多補償・✅ 漏記檢查・🔜 聽日計劃</summary>
+          <div class="pt-2 space-y-2">
+            <div id="weekGoalBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="compensationBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="completenessBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="tomorrowBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">🚶 餐後步行・🧭 實測消耗・🏠 室內替代・🛒 蛋白清單</summary>
+          <div class="pt-2 space-y-2">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div id="postMealWalkBox" class="leading-relaxed">載入中…</div>
+              <button type="button" id="postMealWalkBtn" class="compact-btn rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white">🚶 記錄餐後步行</button>
+            </div>
+            <div id="adaptiveTdeeBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="indoorSwapBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div id="proteinShopBox" class="leading-relaxed">載入中…</div>
+              <button type="button" id="proteinShopCopyBtn" class="compact-btn rounded-lg bg-sky-700 px-3 py-1.5 font-bold text-white">📋 複製購物清單</button>
+            </div>
+          </div>
+        </details>
+
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">⏱️ 活動分鐘・⚠️ 能量供應・📐 腰高比・🪑 久坐休息</summary>
+          <div class="pt-2 space-y-2">
+            <div id="activityMinBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="energyAvailBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="waistHeightBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 space-y-2">
+              <div id="sitBreakBox" class="leading-relaxed">🪑 久坐休息：坐 45 分鐘起身行 2–3 分鐘，㩒開始計時，唔會入運動紀錄。</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="sitBreakStartBtn" class="compact-btn rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white">▶ 開始 45 分鐘</button>
+                <button type="button" id="sitBreakPauseBtn" class="compact-btn rounded-lg bg-slate-800 border border-slate-600 px-3 py-1.5 font-bold text-slate-100">⏸ 暫停／繼續</button>
+                <button type="button" id="sitBreakResetBtn" class="compact-btn rounded-lg bg-slate-800 border border-slate-600 px-3 py-1.5 font-bold text-slate-100">重設</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
+          <summary class="font-bold text-white">🥗 宏量來源・🏃 運動分佈・😴 睡眠規律・🧾 數據完整度</summary>
+          <div class="pt-2 space-y-2">
+            <div id="macroSplitBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="exerciseSplitBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="sleepRegularBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+            <div id="dataQualityBox" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">載入中…</div>
+          </div>
+        </details>
+
+        <details class="enh rounded-xl border border-slate-700/80 p-3">
           <summary class="font-bold text-white">🏆 個人紀錄 PR</summary>
           <div id="prBox" class="pt-2 grid grid-cols-2 gap-2">載入中…</div>
         </details>
@@ -610,6 +764,7 @@
           <summary class="font-bold text-white">🏋️ 今日 Gym 計劃打卡</summary>
           <div class="pt-2 space-y-2">
             <p id="gymPlanText" class="leading-relaxed">載入中…</p>
+            <div id="trainingAdjustText" class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 leading-relaxed">訓練調整載入中…</div>
             <label class="flex items-center gap-2 font-bold text-emerald-200">
               <input id="gymDoneCheck" type="checkbox" class="w-5 h-5"> 完成咗（自動加運動紀錄，取消勾選會移除）
             </label>
@@ -796,7 +951,6 @@
             <p id="planCalorieExplain" class="text-[11px] text-slate-400 mt-0.5">基準 TDEE — kcal · 建議每日攝取 — kcal</p>
             <p class="text-[11px] text-amber-200/90 mt-0.5">以下係估算參考，唔係醫療或營養建議；如有健康問題請諮詢醫生或註冊營養師。</p>
           </div>
-          <button type="button" id="applyPlanToProfileBtn" class="chip-pop rounded-xl bg-emerald-600/90 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white">✨ 套用營養目標（唔改你嘅運動消耗目標）</button>
         </div>
 
         <!-- 營養素比例視覺條 -->
@@ -1089,6 +1243,16 @@
             </label>
           </div>
 
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="份量修正">
+            <span class="text-[11px] font-bold text-slate-300">份量</span>
+            <button type="button" data-ai-portion="0.5" class="compact-btn rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 font-bold text-white">½</button>
+            <button type="button" data-ai-portion="0.75" class="compact-btn rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 font-bold text-white">¾</button>
+            <button type="button" data-ai-portion="1" class="compact-btn rounded-full bg-emerald-600 border border-emerald-400 px-2.5 py-1 font-bold text-white">1 份</button>
+            <button type="button" data-ai-portion="1.25" class="compact-btn rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 font-bold text-white">1¼</button>
+            <button type="button" data-ai-portion="1.5" class="compact-btn rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 font-bold text-white">1½</button>
+            <span id="aiPortionText" class="text-[11px] text-slate-400"></span>
+          </div>
+
           <p id="aiResNote" class="text-[11px] text-slate-300 bg-slate-950/70 rounded-lg px-2.5 py-1.5 leading-relaxed"></p>
 
           <button type="button" id="aiConfirmAddBtn" class="chip-pop w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-xs font-bold text-white shadow-lg">＋ 一鍵加入今日飲食並同步</button>
@@ -1310,7 +1474,8 @@
           activity: ['1.2', '1.375', '1.55', '1.725'].includes(String(p.activity)) ? String(p.activity) : '1.375',
           goal: clampNum(p.goal, 0, 5000, 600),
           planGoal: ['cut', 'recomp', 'bulk'].includes(p.planGoal) ? p.planGoal : 'recomp',
-          waterMlPerKg: clampNum(p.waterMlPerKg, 20, 50, 35)
+          waterMlPerKg: clampNum(p.waterMlPerKg, 20, 50, 35),
+          targetWeightKg: clampNum(p.targetWeightKg, 0, 250, 0)
         };
       };
 
@@ -1361,14 +1526,15 @@
           armCm: clampNum(r.armCm, 0, 80, 0),
           gymType: ['push','pull','legs','rest'].includes(r.gymType) ? r.gymType : '',
           gymDone: r.gymDone === true,
-          gymExerciseId: cleanStr(r.gymExerciseId, 40)
+          gymExerciseId: cleanStr(r.gymExerciseId, 40),
+          rpe: Math.round(clampNum(r.rpe, 0, 10, 0))
         };
       };
 
       const sanitizeDaysMap = (rawDays) => {
         const clean = Object.create(null);
         if (!rawDays || typeof rawDays !== 'object' || Array.isArray(rawDays)) return clean;
-        Object.keys(rawDays).slice(0, 1500).forEach(k => {
+        Object.keys(rawDays).filter(k=>isValidDateStr(k)).sort().slice(-1500).forEach(k => {
           if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && isValidDateStr(k)) {
             const rec = sanitizeDayRecord(rawDays[k]);
             ['exercises','foods','neats'].forEach(list => { const seen = new Set();
@@ -1503,11 +1669,11 @@
       const mondayOf = dateStr => addDaysStr(dateStr, -((weekdayOf(dateStr)+6)%7));
       const waterTargetMl = (weightKg, mlPerKg = 35) => Math.round(clampNum(weightKg,30,250,74.8) * clampNum(mlPerKg,20,50,35));
       const alcoholUnits = (volumeMl, abvPct) => Math.round((clampNum(volumeMl,0,5000,0) * clampNum(abvPct,0,100,0) / 100 / 10) * 10) / 10;
-      const netBurn = (met, w, dur) => Math.max(0, Math.round((clampNum(met,0,25,0)-1) * (parseFloat(w)||74.8) * (clampNum(dur,0,600,0)/60)));
+      const netBurn = netMetKcal; // 同一公式，唔重複維護
       const dayStats = (r, w, tdee) => { r = r || {};
         const foods = Array.isArray(r.foods) ? r.foods : [], exs = Array.isArray(r.exercises) ? r.exercises : [], neats = Array.isArray(r.neats) ? r.neats : [];
         const exBurn = exs.reduce((a,x)=>a+netBurn(x.met,w,x.duration),0);
-        const stepBurn = Math.round(Math.max(0,(Number(r.steps)||0)-2000) * (parseFloat(w)||74.8) * 0.0005 * (parseFloat(r.stepIntensity)||1));
+        const stepBurn = calcStepsKcal(r.steps, w, r.stepIntensity);
         const neatBurn = neats.reduce((a,x)=>a+netBurn(x.met,w,x.duration),0);
         const intake = foods.reduce((a,x)=>a+(Number(x.kcal)||0),0) + (Number(r.alcoholKcal)||0);
         return { intake, out: (Number(tdee)||0)+exBurn+stepBurn+neatBurn, exBurn, stepBurn, neatBurn,
@@ -1515,6 +1681,7 @@
           fat: foods.reduce((a,x)=>a+(Number(x.f)||0),0), sleep: Number(r.sleepHours)||0,
           weight: Number(r.weightKg)||0, steps: Number(r.steps)||0, water: Number(r.water)||0,
           alcoholUnits: Number(r.alcoholUnits)||0, mood: Number(r.mood)||0, energy: Number(r.energy)||0,
+          rpe: Number(r.rpe)||0, exDuration: exs.reduce((a,x)=>a+(Number(x.duration)||0),0),
           hasFood: foods.length>0, hasEx: exs.length>0,
           hasAny: foods.length>0||exs.length>0||!!r.weightKg||!!r.water||!!r.steps||!!r.sleepHours||!!r.mood };
       };
@@ -1524,7 +1691,7 @@
         let kcal = Math.round((Number(tdee)||0) + cfg.dk);
         if (mode==='cut') kcal = Math.max(Math.round(Number(bmr)||0), kcal);
         const protein = Math.round(w*cfg.p), fat = Math.round(w*cfg.f);
-        const carbs = Math.round(Math.max(200, kcal - protein*4 - fat*9)/4);
+        const carbs = Math.round(Math.max(0, kcal - protein*4 - fat*9)/4);
         const macroKcal = protein*4 + carbs*4 + fat*9 || 1;
         return { mode: ['cut','recomp','bulk'].includes(mode)?mode:'recomp', label:cfg.label, kcal, protein, carbs, fat,
           pPerKg:cfg.p, fPerKg:cfg.f,
@@ -1640,6 +1807,666 @@
       const expandCombo = (combo, idFn) => (combo?.items||[]).map(x=>({
         clientId:idFn(), name:x.name, meal:combo.meal, unitCal:x.unitCal, servings:x.servings,
         kcal:Math.round(x.unitCal*x.servings), p:x.p*x.servings, c:x.c*x.servings, f:x.f*x.servings, time:'' }));
+      const RESTAURANT_MEALS = [
+        { group:'茶餐廳', name:'茶記：餐蛋麵＋凍檸茶走甜', cal:645, p:21, c:76, f:28 },
+        { group:'茶餐廳', name:'茶記：切雞飯走皮少飯', cal:470, p:40, c:67, f:6 },
+        { group:'茶餐廳', name:'茶記：沙嗲牛肉公仔麵＋熱奶茶走糖', cal:675, p:27, c:71, f:30.5 },
+        { group:'兩餸飯', name:'兩餸飯：雞扒＋菜心（少飯）', cal:650, p:45, c:70, f:20 },
+        { group:'兩餸飯', name:'兩餸飯：蒸魚＋西蘭花（少飯）', cal:580, p:42, c:68, f:14 },
+        { group:'兩餸飯', name:'兩餸飯：瘦叉燒＋菜心', cal:760, p:40, c:92, f:26 },
+        { group:'便利店', name:'便利店：即食雞胸＋茶葉蛋', cal:265, p:42.5, c:2, f:8.8 },
+        { group:'便利店', name:'便利店：吞拿魚御飯糰＋無糖豆漿', cal:275, p:13.5, c:39, f:7 },
+        { group:'便利店', name:'便利店：三文治＋無糖希臘乳酪', cal:440, p:29, c:40, f:16 }
+      ];
+      const linkedAdvice = (protein, targetProtein, exBurn, goalKcal = 600) => {
+        const remainP = Math.max(0, Math.round((Number(targetProtein)||0) - (Number(protein)||0)));
+        const remainEx = Math.max(0, Math.round((Number(goalKcal)||0) - (Number(exBurn)||0)));
+        if (!remainP && !remainEx) return { remainP, remainEx,
+          text:`🏆 蛋白質同運動 ${goalKcal} kcal 都達標，今日收工補水休息啦！` };
+        const parts = [];
+        if (remainP) parts.push(`蛋白質仲差 ${remainP}g`);
+        if (remainEx) parts.push(`運動仲差 ${remainEx} kcal 先到 ${goalKcal}`);
+        const tip = remainP >= 24 ? '下一餐加乳清或雞胸' : remainP ? '加隻茶葉蛋或無糖豆漿' : '做組輕量訓練就夠';
+        return { remainP, remainEx, text:`🎯 ${parts.join('、')}，${tip}。` };
+      };
+      const weightForecast = (days, endDate, w, tdee) => {
+        const dates = Array.from({length:14}, (_,i)=>addDaysStr(endDate, i-13));
+        const rows = dates.map(d=>({ d, ...dayStats(days?.[d], w, tdee) })).filter(r=>r.hasFood);
+        const weights = Object.keys(days||{}).filter(d=>d<=endDate && days[d]?.weightKg>0).sort();
+        const currentWeight = weights.length ? Number(days[weights[weights.length-1]].weightKg) : (Number(w)||0);
+        if (rows.length < 3) return { enough:false, loggedDays:rows.length, currentWeight,
+          text:`📈 體重預測：近 14 日有 ${rows.length} 日飲食紀錄，記滿 3 日先估 4 星期走勢。` };
+        const avgBalance = Math.round(rows.reduce((a,r)=>a+(r.intake-r.out),0)/rows.length);
+        const change28 = Math.round((avgBalance*28/7700)*10)/10;
+        const predicted = Math.round((currentWeight+change28)*10)/10;
+        const direction = change28 < -0.05 ? '跌' : change28 > 0.05 ? '升' : '大致維持';
+        return { enough:true, loggedDays:rows.length, avgBalance, change28, currentWeight, predicted,
+          text:`📈 體重預測（估算）：近 14 日 ${rows.length} 日平均每日 ${avgBalance>0?'+':''}${avgBalance} kcal，照咁 4 星期約${direction} ${Math.abs(change28).toFixed(1)} kg，約 ${predicted.toFixed(1)} kg。` };
+      };
+      const trainingAdjustment = (days, endDate) => {
+        const groups = [
+          ['胸', /胸|臥推|夾胸|伏地挺身|雙槓/], ['背', /背|引體|下拉|划船/],
+          ['腿臀', /腿|臀|深蹲|硬舉|弓箭步/], ['肩核心', /肩|側平舉|面拉|壺鈴|腹|平板|核心/],
+          ['手臂', /手臂|彎舉|三頭|二頭|農夫/], ['有氧', /有氧|跑|快走|散步|單車|飛輪|游泳|跳繩|HIIT|行山|樓梯/]
+        ];
+        const last = Object.fromEntries(groups.map(([name])=>[name,'']));
+        const trainDates = new Set();
+        Object.keys(days||{}).filter(d=>d<=endDate).sort().forEach(d=>{
+          (days[d]?.exercises||[]).forEach(x=>{
+            trainDates.add(d);
+            const label = `${x.category||''} ${x.name||''}`;
+            groups.forEach(([name,re])=>{ if(re.test(label)) last[name]=d; });
+          });
+        });
+        const dayDiff = d => d ? Math.round((new Date(endDate+'T12:00:00')-new Date(d+'T12:00:00'))/86400000) : null;
+        const status = groups.map(([name])=>({ name, last:last[name], daysAgo:dayDiff(last[name]) }))
+          .sort((a,b)=>(b.daysAgo??999)-(a.daysAgo??999));
+        let consecutive = 0;
+        for (let i=0;i<14;i++) { if (trainDates.has(addDaysStr(endDate,-i))) consecutive++; else if (i===0) continue; else break; }
+        const sleep = Number(days?.[endDate]?.sleepHours)||0;
+        const plan = gymPlanForDate(endDate);
+        const stalest = status[0];
+        let advice;
+        if (consecutive >= 3) advice = `已連續訓練 ${consecutive} 日，今日建議休息或輕量步行，唔好再谷同一部位。`;
+        else if (sleep > 0 && sleep < 6 && plan.type !== 'rest') advice = `瞓得 ${sleep} 小時，今日${plan.label}建議減量或改輕量有氧，瞓夠先加返強度。`;
+        else if (!stalest.last) advice = `未有部位紀錄，今日按計劃做${plan.label}，之後會自動追蹤邊個部位耐冇練。`;
+        else if (stalest.daysAgo >= 7) advice = `${stalest.name}已 ${stalest.daysAgo} 日冇練，係最耐冇練部位，下次訓練優先補返。`;
+        else advice = `各部位都算平均，最耐冇練係${stalest.name}（${stalest.daysAgo} 日前），今日跟${plan.label}就得。`;
+        return { status, consecutive, sleep, stalest, advice,
+          text:`🧭 訓練調整：${advice}（${status.map(s=>`${s.name} ${s.daysAgo===null?'未練':s.daysAgo+'日前'}`).join('・')}）` };
+      };
+
+      const weeklyDietScore = (days, anyDateInWeek, w, tdee, targets) => {
+        const mon = mondayOf(anyDateInWeek);
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(mon,i));
+        const rows = dates.map(d=>({ d, ...dayStats(days?.[d], w, tdee) })).filter(r=>r.hasFood);
+        if (!rows.length) return { enough:false, loggedDays:0, score:0, grade:'—',
+          text:'🍽️ 本週飲食評分：未有飲食紀錄，記低一餐就有分。' };
+        const tKcal = Math.max(1, Number(targets?.kcal)||2000), tP = Math.max(1, Number(targets?.protein)||100);
+        const proteinScore = 35 * rows.reduce((a,r)=>a+Math.min(1, r.protein/tP),0)/rows.length;
+        const kcalScore = 35 * rows.reduce((a,r)=>{
+          const goal = tKcal + r.exBurn;
+          const ratio = r.intake/goal;
+          return a + Math.max(0, 1 - Math.abs(1-ratio));
+        },0)/rows.length;
+        const consistencyScore = 20 * rows.length/7;
+        const alcoholUnits = rows.reduce((a,r)=>a+r.alcoholUnits,0);
+        const alcoholScore = Math.max(0, 10 - alcoholUnits*2);
+        const score = Math.round(proteinScore+kcalScore+consistencyScore+alcoholScore);
+        const grade = score>=85?'A':score>=70?'B':score>=55?'C':score>=40?'D':'E';
+        const weakest = [['蛋白質',proteinScore/35],['熱量貼近目標',kcalScore/35],['記錄穩定',consistencyScore/20],['少酒精',alcoholScore/10]]
+          .sort((a,b)=>a[1]-b[1])[0][0];
+        return { enough:true, loggedDays:rows.length, score, grade, weakest,
+          proteinScore:Math.round(proteinScore), kcalScore:Math.round(kcalScore),
+          consistencyScore:Math.round(consistencyScore), alcoholScore:Math.round(alcoholScore),
+          text:`🍽️ 本週飲食評分 ${score}/100（${grade}）· 記咗 ${rows.length}/7 日 · 最弱：${weakest}` };
+      };
+      const exerciseCalendar = (days, endDate, w, tdee, goalKcal = 600) => {
+        const cells = Array.from({length:28},(_,i)=>{
+          const d = addDaysStr(endDate, i-27);
+          const st = dayStats(days?.[d], w, tdee);
+          return { date:d, exBurn:st.exBurn, hasEx:st.hasEx, hit:st.exBurn>=(Number(goalKcal)||600),
+            level: st.exBurn<=0?0:st.exBurn<200?1:st.exBurn<400?2:st.exBurn<(Number(goalKcal)||600)?3:4 };
+        });
+        let streak = 0;
+        for (let i=cells.length-1;i>=0;i--) { if (cells[i].hasEx) streak++; else if (i===cells.length-1) continue; else break; }
+        return { cells, streak, exDays:cells.filter(c=>c.hasEx).length, hitDays:cells.filter(c=>c.hit).length,
+          text:`近 28 日運動 ${cells.filter(c=>c.hasEx).length} 日 · 達標 ${cells.filter(c=>c.hit).length} 日 · 連續運動 ${streak} 日` };
+      };
+      const recoveryInsight = (days, endDate, waterGoalMl = 2600) => {
+        const dates = Object.keys(days||{}).filter(d=>d<endDate).sort();
+        const groups = { sleepGood:[], sleepPoor:[], waterGood:[], waterPoor:[] };
+        dates.forEach(d=>{
+          const r = days[d]||{}, next = days[addDaysStr(d,1)]||{};
+          const energy = Number(next.energy)||0;
+          if (!energy) return;
+          if (r.sleepHours>0) (r.sleepHours>=7.5?groups.sleepGood:groups.sleepPoor).push(energy);
+          if (r.water>0) (r.water>=waterGoalMl*0.8?groups.waterGood:groups.waterPoor).push(energy);
+        });
+        const avg = a => a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10 : 0;
+        const today = days?.[endDate]||{};
+        const hints = [];
+        if (today.sleepHours>0 && today.sleepHours<6) hints.push(`瞓得 ${today.sleepHours}h，今日訓練減量`);
+        if (today.water>0 && today.water<waterGoalMl*0.5) hints.push(`飲水得 ${Math.round(today.water)}ml，補返水先`);
+        let compare = '';
+        if (groups.sleepGood.length>=3 && groups.sleepPoor.length>=3)
+          compare = `瞓夠 7.5h 翌日精力 ${avg(groups.sleepGood)}/5，唔夠 ${avg(groups.sleepPoor)}/5`;
+        else if (groups.waterGood.length>=3 && groups.waterPoor.length>=3)
+          compare = `飲水夠八成翌日精力 ${avg(groups.waterGood)}/5，唔夠 ${avg(groups.waterPoor)}/5`;
+        const text = '🌙 恢復提示：' + (hints.length ? hints.join('；')+'。' : '今日睡眠飲水冇警號。')
+          + (compare ? ` ${compare}（簡單關聯，唔代表因果）。` : ' 記多幾日睡眠、飲水同精力就有趨勢睇。');
+        return { groups:{sleepGood:groups.sleepGood.length,sleepPoor:groups.sleepPoor.length,
+          waterGood:groups.waterGood.length,waterPoor:groups.waterPoor.length},
+          sleepGoodEnergy:avg(groups.sleepGood), sleepPoorEnergy:avg(groups.sleepPoor),
+          waterGoodEnergy:avg(groups.waterGood), waterPoorEnergy:avg(groups.waterPoor), hints, text };
+      };
+      const portionScale = (base, factor) => {
+        const f = clampNum(factor, 0.1, 3, 1);
+        const r1 = v => Math.round((Number(v)||0)*f*10)/10;
+        return { factor:f, kcal:Math.round((Number(base?.kcal)||0)*f),
+          p:r1(base?.p), c:r1(base?.c), f:r1(base?.f) };
+      };
+
+      const PROTEIN_SOURCES = [
+        { name:'乳清蛋白', cal:120, p:25, c:3, f:1.5 },
+        { name:'即食雞胸', cal:165, p:31, c:1, f:3.6 },
+        { name:'無糖希臘乳酪', cal:100, p:17, c:6, f:0.5 },
+        { name:'茶葉蛋', cal:75, p:7, c:1, f:5 },
+        { name:'無糖豆漿', cal:90, p:8, c:5, f:4 },
+        { name:'吞拿魚御飯糰', cal:185, p:6, c:34, f:3 }
+      ];
+      const proteinGapPlan = (remainProtein, remainKcal) => {
+        const gap = Math.max(0, Math.round(Number(remainProtein)||0));
+        const budget = Number(remainKcal);
+        if (!gap) return { gap:0, items:[], totalP:0, totalKcal:0,
+          text:'🥩 蛋白缺口：今日蛋白已達標，唔使特登補。' };
+        // 搜尋最多3樣組合，揀最貼近缺口又唔太超熱量空間嗰組
+        let best=null;
+        const combos=[]; const src=PROTEIN_SOURCES;
+        for(let i=0;i<src.length;i++){ combos.push([src[i]]);
+          for(let j=i+1;j<src.length;j++){ combos.push([src[i],src[j]]);
+            for(let k=j+1;k<src.length;k++) combos.push([src[i],src[j],src[k]]); } }
+        combos.forEach(items=>{ const tp=items.reduce((a,x)=>a+x.p,0), tk=items.reduce((a,x)=>a+x.cal,0);
+          const short=Math.max(0,gap-tp), overP=Math.max(0,tp-gap);
+          const overK=budget>0?Math.max(0,tk-budget):0;
+          const score=short*3+overP+overK/25+items.length*0.5;
+          if(!best||score<best.score) best={items,totalP:tp,totalKcal:tk,score}; });
+        const items=best.items, totalP=best.totalP, totalKcal=best.totalKcal;
+        const over = budget>0 && totalKcal>budget ? `（超熱量空間約 ${totalKcal-Math.round(budget)} kcal，可只加其中一樣）` : '';
+        return { gap, items, totalP, totalKcal,
+          text:`🥩 蛋白缺口 ${gap}g：${items.map(x=>`${x.name} ${x.p}g`).join('＋')}，共蛋白 ${totalP}g／${totalKcal} kcal（估算）${over}。` };
+      };
+      const workoutFuel = (record, dateStr, remainProtein, weightKg) => {
+        const plan = gymPlanForDate(dateStr);
+        const exs = Array.isArray(record?.exercises) ? record.exercises : [];
+        const w = parseFloat(weightKg)||74.8;
+        if (exs.length) {
+          const targetP = Math.max(20, Math.min(45, Math.round(w*0.4)));
+          const snack = remainProtein>0
+            ? `下一餐補蛋白約 ${targetP}g＋碳水，例：切雞飯走皮少飯或乳清加香蕉`
+            : '蛋白已夠，補水同正常一餐就得';
+          return { phase:'post', targetP, plan,
+            text:`🍌 運動後餐：今日已運動，${snack}；唔使為咗窗口即刻食，下一餐食夠就得。` };
+        }
+        if (plan.type!=='rest') return { phase:'pre', targetP:0, plan,
+          text:`🍌 運動前餐：今日${plan.label}未打卡，訓練前1–2小時可食香蕉／飯糰補碳水，太飽就細份啲；運動後再補蛋白。` };
+        return { phase:'rest', targetP:0, plan,
+          text:'🍌 運動前後餐：今日休息／步行，正常三餐補夠蛋白就得，唔使額外加餐。' };
+      };
+      const stepGoalLink = (steps, weightKg, intensity, exRemainKcal) => {
+        const st = Math.max(0, Math.round(Number(steps)||0));
+        const w = parseFloat(weightKg)||74.8, mult = parseFloat(intensity)||1;
+        const per1000 = Math.round(1000*w*0.0005*mult); // 超出首2000步後每1000步估算
+        const to8000 = Math.max(0, 8000-st);
+        const extraKcal = calcStepsKcal(st, w, mult);
+        const stepsFor100 = per1000>0 ? Math.ceil(100/per1000*1000/100)*100 : 0;
+        const remain = Math.max(0, Math.round(Number(exRemainKcal)||0));
+        return { steps:st, to8000, extraKcal, per1000, stepsFor100,
+          text: to8000
+            ? `👣 步數連動：而家 ${st.toLocaleString()} 步，差 ${to8000.toLocaleString()} 步到 8,000；步數已額外約 ${extraKcal} kcal，再行約 ${stepsFor100.toLocaleString()} 步約多 100 kcal。步數計入總消耗，唔充${remain?`仲差 ${remain} kcal 嘅`:''}運動目標。`
+            : `👣 步數連動：已 ${st.toLocaleString()} 步，過 8,000 步，步數額外約 ${extraKcal} kcal；計入總消耗，唔充運動目標。` };
+      };
+      const weekendPattern = (days, endDate, w, tdee) => {
+        const dates = Array.from({length:28},(_,i)=>addDaysStr(endDate,i-27));
+        const groups = { weekday:[], weekend:[] };
+        dates.forEach(d=>{ const st=dayStats(days?.[d],w,tdee); if(!st.hasFood) return;
+          const wd=weekdayOf(d); (wd===0||wd===6?groups.weekend:groups.weekday).push(st); });
+        const avg=(a,k)=>a.length?Math.round(a.reduce((x,r)=>x+r[k],0)/a.length):0;
+        const wd={n:groups.weekday.length,intake:avg(groups.weekday,'intake'),protein:avg(groups.weekday,'protein'),
+          exBurn:avg(groups.weekday,'exBurn'),steps:avg(groups.weekday,'steps'),alcohol:Math.round(groups.weekday.reduce((a,r)=>a+r.alcoholUnits,0)*10)/10};
+        const we={n:groups.weekend.length,intake:avg(groups.weekend,'intake'),protein:avg(groups.weekend,'protein'),
+          exBurn:avg(groups.weekend,'exBurn'),steps:avg(groups.weekend,'steps'),alcohol:Math.round(groups.weekend.reduce((a,r)=>a+r.alcoholUnits,0)*10)/10};
+        if (wd.n<3 || we.n<2) return { enough:false, weekday:wd, weekend:we,
+          text:`📆 週末模式：近28日平日記咗 ${wd.n} 日、週末 ${we.n} 日，記多啲先比較到。` };
+        const dIntake=we.intake-wd.intake, dProtein=we.protein-wd.protein;
+        const insight = Math.abs(dIntake)>=250
+          ? `週末平均${dIntake>0?'多食':'少食'}約 ${Math.abs(dIntake)} kcal`
+          : Math.abs(dProtein)>=15 ? `週末蛋白平均${dProtein>0?'多':'少'}約 ${Math.abs(dProtein)}g`
+          : '週末同平日飲食大致接近';
+        return { enough:true, weekday:wd, weekend:we, dIntake, dProtein,
+          text:`📆 週末模式（近28日）：平日平均 ${wd.intake} kcal／蛋白 ${wd.protein}g（${wd.n}日），週末 ${we.intake} kcal／蛋白 ${we.protein}g（${we.n}日）；${insight}。週末步數平均 ${we.steps.toLocaleString()}，平日 ${wd.steps.toLocaleString()}。` };
+      };
+
+      const eatingOutEstimate = (meal, opts = {}) => {
+        const rice = clampNum(opts.rice, 0, 2, 1), oil = clampNum(opts.oil, 0, 2, 1), drink = clampNum(opts.drink, 0, 2, 0);
+        const oilAdj = oil===0 ? {kcal:-60,f:-7} : oil===2 ? {kcal:90,f:10} : {kcal:0,f:0};
+        const drinkAdj = drink===1 ? {kcal:60,c:15} : drink===2 ? {kcal:120,c:30} : {kcal:0,c:0};
+        const kcal = Math.max(0, Math.round((Number(meal?.cal)||0) + (rice-1)*260 + oilAdj.kcal + drinkAdj.kcal));
+        const r1 = v => Math.round(v*10)/10;
+        const p = Math.max(0, r1((Number(meal?.p)||0) + (rice-1)*4));
+        const c = Math.max(0, r1((Number(meal?.c)||0) + (rice-1)*58 + drinkAdj.c));
+        const f = Math.max(0, r1((Number(meal?.f)||0) + oilAdj.f));
+        const low = Math.round(kcal*0.8), high = Math.round(kcal*1.2);
+        return { name: meal?.name||'外食', kcal, p, c, f, low, high, rice, oil, drink,
+          text:`🍽️ 外食估算：約 ${kcal} kcal（範圍 ${low}–${high}）· 蛋白 ${p}g · 碳水 ${c}g · 脂肪 ${f}g。外食份量同油量差異大，範圍先係重點，唔好當精確數。` };
+      };
+      const rpeLoad = (days, endDate) => {
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6));
+        const rows = dates.map(d=>({ d, rpe:Number(days?.[d]?.rpe)||0,
+          dur:(days?.[d]?.exercises||[]).reduce((a,x)=>a+(Number(x.duration)||0),0) }))
+          .filter(r=>r.rpe>0);
+        const todayRpe = Number(days?.[endDate]?.rpe)||0;
+        if (!rows.length) return { enough:false, todayRpe, sessions:0, load:0, avgRpe:0, highDays:0,
+          text:'🏋️ RPE：未記錄訓練強度，練完㩒上面數字，之後會睇到每週負荷，唔好日日谷到力竭。' };
+        const load = rows.reduce((a,r)=>a+Math.round(r.rpe*(r.dur||50)),0);
+        const avgRpe = Math.round(rows.reduce((a,r)=>a+r.rpe,0)/rows.length*10)/10;
+        const highDays = rows.filter(r=>r.rpe>=9).length;
+        const advice = highDays>=3 ? '近7日有3日或以上 RPE 9+，下次訓練減量或休息，俾身體恢復。'
+          : avgRpe>=8.5 ? '平均強度偏高，留意睡眠同痠痛，唔好連續加重量。'
+          : avgRpe<=6 ? '強度偏輕，狀態好可以逐步加少少重量或次數。'
+          : '強度分布合理，維持節奏就得。';
+        return { enough:true, todayRpe, sessions:rows.length, load, avgRpe, highDays,
+          text:`🏋️ RPE：今日 ${todayRpe||'未記'} · 近7日 ${rows.length} 次 · 平均 ${avgRpe} · 負荷 ${load}（RPE×分鐘）· RPE 9+ 有 ${highDays} 日。${advice}` };
+      };
+      const weightPlateau = (days, endDate) => {
+        const rows = Object.keys(days||{}).filter(d=>d<=endDate && d>=addDaysStr(endDate,-20) && days[d]?.weightKg>0)
+          .sort().map(d=>({ d, w:Number(days[d].weightKg) }));
+        if (rows.length<6) return { enough:false, count:rows.length, plateau:false,
+          text:`⚖️ 平台期：近21日有 ${rows.length} 次體重紀錄，記滿6次先判斷到係咪平台，唔好俾單日上落嚇親。` };
+        const span = Math.round((new Date(rows[rows.length-1].d)-new Date(rows[0].d))/86400000);
+        if (span<13) return { enough:false, count:rows.length, span, plateau:false,
+          text:`⚖️ 平台期：體重紀錄跨度得 ${span} 日，至少兩星期先判斷到趨勢。` };
+        const first = rows.filter(r=>r.d<=addDaysStr(rows[0].d,6));
+        const last = rows.filter(r=>r.d>=addDaysStr(endDate,-6));
+        const avg = a => Math.round(a.reduce((x,r)=>x+r.w,0)/a.length*10)/10;
+        const diff = Math.round((avg(last)-avg(first))*10)/10;
+        const plateau = Math.abs(diff)<0.3;
+        const text = plateau
+          ? `⚖️ 平台期提示：近兩星期平均體重 ${avg(first)}→${avg(last)} kg（${diff>0?'+':''}${diff}），大致停滯。先檢查有冇漏記零食飲品、步數有冇跌、睡眠同腰圍變化，唔好即刻大減熱量。`
+          : diff<0 ? `⚖️ 體重趨勢：近兩星期平均 ${avg(first)}→${avg(last)} kg（${diff}），有進展，唔係平台，維持而家做法。`
+          : `⚖️ 體重趨勢：近兩星期平均 ${avg(first)}→${avg(last)} kg（+${diff}），留意週末攝取同飲品，唔使恐慌式節食。`;
+        return { enough:true, count:rows.length, span, firstAvg:avg(first), lastAvg:avg(last), diff, plateau, text };
+      };
+      const hydrationTarget = (weightKg, mlPerKg, record) => {
+        const base = waterTargetMl(weightKg, mlPerKg);
+        const dur = (record?.exercises||[]).reduce((a,x)=>a+(Number(x.duration)||0),0);
+        const steps = Number(record?.steps)||0;
+        let extra = 0;
+        if (dur>0) extra = Math.max(250, Math.min(900, Math.round(dur*10/50)*50));
+        else if (steps>=10000) extra = 250;
+        const target = base+extra, drank = Math.round(Number(record?.water)||0);
+        const remain = Math.max(0, target-drank);
+        return { base, extra, target, drank, remain, dur,
+          text:`💧 運動飲水：今日目標 ${target.toLocaleString()} ml（基本 ${base.toLocaleString()}${extra?`＋運動額外 ${extra}`:''}），已飲 ${drank.toLocaleString()} ml，仲差 ${remain.toLocaleString()} ml。${dur?'運動前後分段補，唔好一次過灌。':'今日未運動，正常分段飲就得。'}` };
+      };
+
+      const MEAL_ORDER = ['早餐','午餐','晚餐','點心'];
+      const mealTiming = (record) => {
+        const foods = Array.isArray(record?.foods) ? record.foods : [];
+        const byMeal = Object.fromEntries(MEAL_ORDER.map(m=>[m,{meal:m,kcal:0,protein:0,count:0}]));
+        foods.forEach(x=>{ const m=MEAL_ORDER.includes(x.meal)?x.meal:'午餐';
+          byMeal[m].kcal+=Number(x.kcal)||0; byMeal[m].protein+=Number(x.p)||0; byMeal[m].count++; });
+        const total = MEAL_ORDER.reduce((a,m)=>a+byMeal[m].kcal,0);
+        const rows = MEAL_ORDER.map(m=>({...byMeal[m], kcal:Math.round(byMeal[m].kcal),
+          protein:Math.round(byMeal[m].protein*10)/10,
+          pct: total?Math.round(byMeal[m].kcal/total*100):0}));
+        if (!total) return { enough:false, total:0, rows, latePct:0,
+          text:'🕐 飲食時間：今日未有飲食紀錄，記低一餐就睇到早午晚分佈。' };
+        const biggest = [...rows].sort((a,b)=>b.kcal-a.kcal)[0];
+        const latePct = rows.find(r=>r.meal==='點心').pct;
+        const hint = latePct>=25 ? '點心佔比偏高，夜晚口痕可改無糖豆漿／希臘乳酪。'
+          : biggest.pct>=55 ? `${biggest.meal}佔全日過半，試吓分少少去其他餐，唔好一餐谷爆。`
+          : rows.find(r=>r.meal==='早餐').kcal===0 ? '今日未記早餐，唔食早餐唔緊要，午晚蛋白要補夠。'
+          : '分佈算平均，維持就得。';
+        return { enough:true, total:Math.round(total), rows, biggest, latePct,
+          text:`🕐 飲食時間：${rows.map(r=>`${r.meal} ${r.kcal} kcal（${r.pct}%）`).join('・')}。${hint}` };
+      };
+      const proteinPerMeal = (record, targetProtein) => {
+        const t = mealTiming(record);
+        const target = Math.max(0, Math.round(Number(targetProtein)||0));
+        const perMeal = target ? Math.round(target/3) : 30;
+        const mains = t.rows.filter(r=>r.meal!=='點心');
+        const snack = t.rows.find(r=>r.meal==='點心');
+        const weak = [...mains].sort((a,b)=>a.protein-b.protein)[0];
+        const strong = mains.filter(r=>r.protein>=perMeal).length;
+        if (!t.enough) return { enough:false, perMeal, rows:t.rows, weak, strong:0,
+          text:`🥩 蛋白每餐：目標約每餐 ${perMeal}g（全日 ${target||perMeal*3}g ÷ 3 餐），記低一餐就睇到邊餐最弱。` };
+        const hint = weak.protein>=perMeal ? '三餐蛋白都夠均勻，吸收同飽腹都好啲。'
+          : `${weak.meal}蛋白最弱（${weak.protein}g），下一餐嗰陣加雞胸／乳清／茶葉蛋補返約 ${Math.max(0,perMeal-Math.round(weak.protein))}g。`;
+        return { enough:true, perMeal, rows:t.rows, weak, strong,
+          text:`🥩 蛋白每餐（目標約 ${perMeal}g/餐）：${mains.map(r=>`${r.meal} ${r.protein}g${r.protein>=perMeal?' ✅':''}`).join('・')}${snack.protein?`・點心 ${snack.protein}g`:''}。${hint}` };
+      };
+      const restDayPlan = (days, endDate) => {
+        const trainDates = new Set(Object.keys(days||{}).filter(d=>d<=endDate && (days[d]?.exercises||[]).length));
+        let consecutive = 0;
+        for (let i=0;i<14;i++) { if (trainDates.has(addDaysStr(endDate,-i))) consecutive++; else if (i===0) continue; else break; }
+        const lastTrain = [...trainDates].sort().slice(-1)[0] || '';
+        const sinceTrain = lastTrain ? Math.round((new Date(endDate+'T12:00:00')-new Date(lastTrain+'T12:00:00'))/86400000) : null;
+        const rpe = Number(days?.[endDate]?.rpe)||0;
+        const sleep = Number(days?.[endDate]?.sleepHours)||0;
+        const trainedToday = trainDates.has(endDate);
+        let nextRestOffset, reason;
+        if (consecutive>=3 || rpe>=9) { nextRestOffset = trainedToday?1:0;
+          reason = consecutive>=3?`已連續訓練 ${consecutive} 日`:`今日 RPE ${rpe} 偏高`; }
+        else if (sleep>0 && sleep<6) { nextRestOffset = 0; reason = `瞓得 ${sleep} 小時`; }
+        else if (sinceTrain!==null && sinceTrain>=3) { nextRestOffset = 3; reason = `已 ${sinceTrain} 日冇正式訓練，今日適合輕量郁吓`; }
+        else { nextRestOffset = Math.max(1, 3-consecutive); reason = consecutive?`已連續訓練 ${consecutive} 日`:'節奏正常'; }
+        const nextRest = addDaysStr(endDate, nextRestOffset);
+        const label = nextRestOffset===0?'今日':nextRestOffset===1?'聽日':`${nextRest}（${nextRestOffset} 日後）`;
+        return { consecutive, lastTrain, sinceTrain, rpe, sleep, trainedToday, nextRest, nextRestOffset,
+          text:`🌙 恢復日建議：${reason}，建議${label}做恢復日（散步、拉筋、瞓夠），唔使完全唔郁。` };
+      };
+      const targetWeightCountdown = (days, endDate, currentWeight, targetWeight, w, tdee) => {
+        const target = Number(targetWeight)||0;
+        const weights = Object.keys(days||{}).filter(d=>d<=endDate && days[d]?.weightKg>0).sort();
+        const current = weights.length ? Number(days[weights[weights.length-1]].weightKg) : (Number(currentWeight)||0);
+        if (!target) return { enough:false, hasTarget:false, current, target:0, remainKg:null,
+          text:'🎯 目標體重倒數：未設定目標，喺下面填目標體重，就會按近14日平均熱量差估幾時到。' };
+        const remainKg = Math.round((current-target)*10)/10;
+        if (Math.abs(remainKg)<0.1) return { enough:true, hasTarget:true, current, target, remainKg:0, etaDays:0, etaDate:endDate,
+          text:`🎯 目標體重倒數：而家約 ${current.toFixed(1)} kg，已到目標 ${target.toFixed(1)} kg，維持住就得 🎉` };
+        const fc = weightForecast(days, endDate, w, tdee);
+        if (!fc.enough || !fc.avgBalance) return { enough:false, hasTarget:true, current, target, remainKg,
+          text:`🎯 目標體重倒數：而家約 ${current.toFixed(1)} kg，距離目標 ${target.toFixed(1)} kg 仲差 ${Math.abs(remainKg).toFixed(1)} kg；近14日飲食紀錄未夠，記滿3日先估到日期。` };
+        const kgPerDay = fc.avgBalance/7700;
+        const goingRight = (remainKg>0 && kgPerDay<0) || (remainKg<0 && kgPerDay>0);
+        if (!goingRight) return { enough:true, hasTarget:true, current, target, remainKg, avgBalance:fc.avgBalance, etaDays:null,
+          text:`🎯 目標體重倒數：仲差 ${Math.abs(remainKg).toFixed(1)} kg，但近14日平均每日 ${fc.avgBalance>0?'+':''}${fc.avgBalance} kcal，方向同目標相反，要調整攝取或運動先會接近。` };
+        const etaDays = Math.ceil(Math.abs(remainKg/kgPerDay));
+        const etaDate = addDaysStr(endDate, etaDays);
+        return { enough:true, hasTarget:true, current, target, remainKg, avgBalance:fc.avgBalance, etaDays, etaDate,
+          text:`🎯 目標體重倒數：而家約 ${current.toFixed(1)} kg，距離 ${target.toFixed(1)} kg 仲差 ${Math.abs(remainKg).toFixed(1)} kg；按近14日平均每日 ${fc.avgBalance>0?'+':''}${fc.avgBalance} kcal（估算），約 ${etaDays} 日後（${etaDate}）到。` };
+      };
+
+      const remainingBudgetPlan = (record, gt, activityBurn) => {
+        const foods = Array.isArray(record?.foods) ? record.foods : [];
+        const intake = foods.reduce((a,x)=>a+(Number(x.kcal)||0),0) + (Number(record?.alcoholKcal)||0);
+        const targetKcal = Math.round((Number(gt?.kcal)||0) + (Number(activityBurn)||0));
+        const remainKcal = Math.round(targetKcal - intake);
+        const sum = k => foods.reduce((a,x)=>a+(Number(x[k])||0),0);
+        const remainP = Math.max(0, Math.round((Number(gt?.protein)||0)-sum('p')));
+        const remainC = Math.max(0, Math.round((Number(gt?.carbs)||0)-sum('c')));
+        const remainF = Math.max(0, Math.round((Number(gt?.fat)||0)-sum('f')));
+        const loggedMeals = new Set(foods.map(x=>MEAL_ORDER.includes(x.meal)?x.meal:'午餐'));
+        const openMeals = ['早餐','午餐','晚餐'].filter(m=>!loggedMeals.has(m));
+        const slots = openMeals.length ? openMeals : ['點心'];
+        const perSlot = remainKcal>0 ? Math.round(remainKcal/slots.length) : 0;
+        const text = remainKcal < 0
+          ? `🧮 剩餘預算：今日已超建議攝取約 ${Math.abs(remainKcal)} kcal（目標約 ${targetKcal}，已食 ${Math.round(intake)}）。唔使捱餓補數，下一餐清淡高蛋白就得；蛋白仲差 ${remainP}g。`
+          : `🧮 剩餘預算：仲有約 ${remainKcal} kcal 空間（目標約 ${targetKcal}，已食 ${Math.round(intake)}），蛋白差 ${remainP}g・碳水差 ${remainC}g・脂肪差 ${remainF}g。建議分去${slots.join('、')}，每份約 ${perSlot} kcal，唔好留到一餐谷爆。`;
+        return { targetKcal, intake:Math.round(intake), remainKcal, remainP, remainC, remainF, slots, perSlot, text };
+      };
+      const consistency7 = (days, endDate, w, tdee, gt, exGoal) => {
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6));
+        let logged=0, proteinHit=0, exHit=0, kcalHit=0;
+        dates.forEach(d=>{ const r=days?.[d]; if(!r) return; const st=dayStats(r,w,tdee);
+          if(!st.hasFood && !st.hasEx) return; logged++;
+          if(st.hasFood && gt?.protein && st.protein>=gt.protein*0.9) proteinHit++;
+          if(exGoal && st.exBurn>=exGoal) exHit++;
+          const target=(Number(gt?.kcal)||0)+st.exBurn+st.stepBurn+st.neatBurn;
+          if(st.hasFood && target && Math.abs(st.intake-target)<=target*0.15) kcalHit++;
+        });
+        if(!logged) return { logged:0, proteinHit:0, exHit:0, kcalHit:0,
+          text:'📊 7日一致性：近7日未有飲食或運動紀錄，記低幾日就睇到蛋白、運動、熱量邊樣最穩。' };
+        const weakest = [['蛋白達標',proteinHit],['運動達標',exHit],['熱量貼近目標',kcalHit]]
+          .sort((a,b)=>a[1]-b[1])[0][0];
+        return { logged, proteinHit, exHit, kcalHit, weakest,
+          text:`📊 7日一致性：有紀錄 ${logged}/7 日 · 蛋白達標 ${proteinHit} 日 · 運動達標 ${exHit} 日 · 熱量貼近目標 ${kcalHit} 日。最弱係${weakest}，先集中改善一樣，唔使三樣一齊谷。` };
+      };
+      const sleepDebt = (days, endDate) => {
+        const rows = Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6))
+          .map(d=>Number(days?.[d]?.sleepHours)||0).filter(v=>v>0);
+        if(rows.length<3) return { enough:false, count:rows.length, debt:0, avg:0,
+          text:`😴 睡眠債：近7日有 ${rows.length} 晚睡眠紀錄，記滿3晚先計到累積欠瞓幾多。` };
+        const debt = Math.round(rows.reduce((a,v)=>a+Math.max(0,7.5-v),0)*10)/10;
+        const avg = Math.round(rows.reduce((a,v)=>a+v,0)/rows.length*10)/10;
+        const advice = debt>=5 ? '欠瞓偏多，今晚提早瞓，訓練減量，唔好靠咖啡硬撐。'
+          : debt>=2 ? '有少少睡眠債，今晚早瞓30–60分鐘補返，唔使一次瞓到晏晝。'
+          : '睡眠大致夠，維持固定作息就得。';
+        return { enough:true, count:rows.length, debt, avg,
+          text:`😴 睡眠債：近7日記咗 ${rows.length} 晚，平均 ${avg}h，累積欠瞓約 ${debt}h（以每晚7.5h計）。${advice}` };
+      };
+      const foodDiversity = (days, endDate) => {
+        const names = [];
+        Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6)).forEach(d=>{
+          (days?.[d]?.foods||[]).forEach(x=>{ const n=String(x.name||'').trim(); if(n) names.push(n); });
+        });
+        if(names.length<5) return { enough:false, total:names.length, unique:new Set(names).size,
+          text:`🌈 食物多樣性：近7日記咗 ${names.length} 項食物，記滿5項先睇到係咪成日食同一樣。` };
+        const counts = {}; names.forEach(n=>counts[n]=(counts[n]||0)+1);
+        const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+        const unique = Object.keys(counts).length;
+        const topPct = Math.round(top[1]/names.length*100);
+        const advice = topPct>=40 ? `「${top[0]}」佔 ${topPct}%，試吓輪換蛋白來源（魚、蛋、豆漿、乳酪），營養同飽腹都好啲。`
+          : unique>=12 ? '種類幾豐富，維持輪換就得。'
+          : '種類偏少，加多一兩款蔬菜或蛋白來源就夠，唔使餐餐唔同。';
+        return { enough:true, total:names.length, unique, topName:top[0], topCount:top[1], topPct,
+          text:`🌈 食物多樣性：近7日共 ${names.length} 項、${unique} 種食物，最常食「${top[0]}」${top[1]} 次。${advice}` };
+      };
+      
+      const weeklyGoalProgress = (days, endDate, w, tdee, goal) => {
+        const mon = mondayOf(endDate);
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(mon,i));
+        const total = dates.reduce((a,d)=>a+dayStats(days?.[d],w,tdee).exBurn,0);
+        const target = Math.max(0,(Number(goal)||600)*7);
+        const remain = Math.max(0,target-total);
+        const daysLeft = dates.filter(d=>d>=endDate).length;
+        const perDay = daysLeft?Math.ceil(remain/daysLeft):0;
+        const pct = target?Math.min(100,Math.round(total/target*100)):0;
+        const text = remain<=0
+          ? `📅 本週運動目標：已累積淨消耗 ${total.toLocaleString()} kcal，達到本週目標 ${target.toLocaleString()} kcal（每日 ${goal}×7）🎉 之後輕鬆郁就得。`
+          : `📅 本週運動目標：已累積 ${total.toLocaleString()}／${target.toLocaleString()} kcal（${pct}%），仲差 ${remain.toLocaleString()} kcal；餘下 ${daysLeft} 日平均每日約 ${perDay} kcal 就追得返，唔使一日谷晒。`;
+        return { mon,total,target,remain,daysLeft,perDay,pct,text };
+      };
+      const overeatCompensation = (record, w, gt, activityBurn) => {
+        const foods = Array.isArray(record?.foods)?record.foods:[];
+        const intake = foods.reduce((a,x)=>a+(Number(x.kcal)||0),0)+(Number(record?.alcoholKcal)||0);
+        const target = Math.round((Number(gt?.kcal)||0)+(Number(activityBurn)||0));
+        const over = Math.round(intake-target);
+        const weight = parseFloat(w)||74.8;
+        if(over<=0) return { over, target, intake:Math.round(intake),
+          text:`🚶 食多補償：今日未超建議攝取（已食約 ${Math.round(intake)}／目標約 ${target} kcal），仲有約 ${Math.abs(over)} kcal 空間，唔使補償。` };
+        const walkMin = Math.ceil(over/((4.5-1)*weight/60));
+        const steps = Math.ceil(over/(weight*0.0005));
+        return { over,target,intake:Math.round(intake),walkMin,steps,
+          text:`🚶 食多補償：今日超約 ${over} kcal。想抵銷約快走 ${walkMin} 分鐘，或者多行約 ${steps.toLocaleString()} 步（首2,000步唔計之外）；分兩日慢慢補都得，唔使捱餓。` };
+      };
+      const recordCompleteness = record => {
+        const foods = Array.isArray(record?.foods)?record.foods:[];
+        const meals = new Set(foods.map(x=>MEAL_ORDER.includes(x.meal)?x.meal:'午餐'));
+        const checks = [
+          ['早餐',meals.has('早餐')],['午餐',meals.has('午餐')],['晚餐',meals.has('晚餐')],
+          ['飲水',(Number(record?.water)||0)>0],['步數',(Number(record?.steps)||0)>0],
+          ['睡眠',(Number(record?.sleepHours)||0)>0],
+          ['運動',(Array.isArray(record?.exercises)&&record.exercises.length>0)]];
+        const done = checks.filter(c=>c[1]).map(c=>c[0]);
+        const missing = checks.filter(c=>!c[1]).map(c=>c[0]);
+        const pct = Math.round(done.length/checks.length*100);
+        const text = missing.length
+          ? `✅ 今日漏記檢查：完成 ${done.length}/${checks.length}（${pct}%），未記：${missing.join('、')}。補返先睇得準，冇做嗰樣就唔使填。`
+          : `✅ 今日漏記檢查：${checks.length}/${checks.length} 全部記齊 🎉 今日數字最可信。`;
+        return { done,missing,pct,text };
+      };
+      const tomorrowPlan = (days, endDate, w, tdee, gt, goal) => {
+        const tomorrow = addDaysStr(endDate,1);
+        const plan = gymPlanForDate(tomorrow);
+        const planBurn = netBurn(plan.met,w,plan.dur);
+        const week = weeklyGoalProgress(days,endDate,w,tdee,goal);
+        const sleep = Number(days?.[endDate]?.sleepHours)||0;
+        const sleepTip = (sleep>0&&sleep<6.5)?'今晚早瞓，聽日先有力。':'今晚瞓夠7.5小時。';
+        const text = `🔜 聽日計劃（${tomorrow}）：${plan.label}，${plan.exName}約 ${plan.dur} 分鐘（淨消耗約 ${planBurn} kcal）；蛋白目標約 ${gt?.protein||0}g，攝取約 ${(gt?.kcal||0).toLocaleString()} kcal 加當日運動。${week.remain>0?`本週運動仲差 ${week.remain.toLocaleString()} kcal。`:''}${sleepTip}`;
+        return { tomorrow,plan,planBurn,text };
+      };
+
+      const postMealWalkPlan = (record, w) => {
+        const foods = Array.isArray(record?.foods)?record.foods:[];
+        const byMeal = {};
+        foods.forEach(x=>{ const m=MEAL_ORDER.includes(x.meal)?x.meal:'午餐'; byMeal[m]=(byMeal[m]||0)+(Number(x.kcal)||0); });
+        const entries = Object.entries(byMeal).sort((a,b)=>b[1]-a[1]);
+        const weight = parseFloat(w)||74.8;
+        if(!entries.length) return { enough:false, minutes:10, burn:netBurn(3.5,weight,10),
+          text:'🚶 餐後步行：記低一餐之後，會按最大嗰餐建議行幾耐；一般飯後輕鬆行10分鐘已經幫到消化同血糖平穩。' };
+        const [meal,kcal] = entries[0];
+        const minutes = kcal>=900?20:kcal>=600?15:10;
+        const burn = netBurn(3.5,weight,minutes);
+        return { enough:true, meal, mealKcal:Math.round(kcal), minutes, burn,
+          text:`🚶 餐後步行：今日最大餐係${meal}約 ${Math.round(kcal)} kcal，建議飯後輕鬆行 ${minutes} 分鐘（淨消耗約 ${burn} kcal，計入日常活動唔充運動目標）。行完㩒下面記錄。` };
+      };
+      const adaptiveTdeeEstimate = (days, endDate, w, tdee) => {
+        const dates = Array.from({length:21},(_,i)=>addDaysStr(endDate,i-20));
+        const foodRows = dates.map(d=>dayStats(days?.[d],w,tdee)).filter(r=>r.hasFood);
+        const weights = dates.filter(d=>days?.[d]?.weightKg>0).map(d=>({d,w:Number(days[d].weightKg)}));
+        if(foodRows.length<10 || weights.length<6) return { enough:false, foodDays:foodRows.length, weightDays:weights.length,
+          text:`🧭 實測消耗校準：近21日有飲食紀錄 ${foodRows.length} 日、體重 ${weights.length} 次；記滿飲食10日同體重6次，先用體重變化反推你實際消耗，唔好靠估。` };
+        const first = weights.slice(0,3), last = weights.slice(-3);
+        const avgW = a=>a.reduce((x,r)=>x+r.w,0)/a.length;
+        const spanDays = Math.max(1, Math.round((new Date(last[last.length-1].d)-new Date(first[0].d))/86400000));
+        const deltaKg = avgW(last)-avgW(first);
+        const avgIntake = foodRows.reduce((a,r)=>a+r.intake,0)/foodRows.length;
+        const implied = Math.round(avgIntake - deltaKg*7700/spanDays);
+        const diff = implied-(Number(tdee)||0);
+        return { enough:true, foodDays:foodRows.length, weightDays:weights.length, spanDays,
+          deltaKg:Math.round(deltaKg*10)/10, avgIntake:Math.round(avgIntake), implied, diff,
+          text:`🧭 實測消耗校準：近21日平均攝取約 ${Math.round(avgIntake).toLocaleString()} kcal，體重變化約 ${deltaKg>0?'+':''}${(Math.round(deltaKg*10)/10).toFixed(1)} kg，反推實際每日消耗約 ${implied.toLocaleString()} kcal（模型基準 ${Number(tdee).toLocaleString()}，差 ${diff>0?'+':''}${diff}）。只作校準參考，唔會自動改你嘅計算；水分同漏記會影響結果。` };
+      };
+      const indoorSwapPlan = (record, w, goal, tdee) => {
+        const st = dayStats(record,w,tdee);
+        const remain = Math.max(0, Math.round((Number(goal)||600)-st.exBurn));
+        const weight = parseFloat(w)||74.8;
+        if(!remain) return { remain:0, options:[],
+          text:'🏠 室內替代：今日運動目標已達，落雨都唔使補，拉筋休息就得。' };
+        const opts = [['原地快走',4.0],['室內單車',6.8],['行樓梯',8.0],['自重循環（深蹲／掌上壓）',6.0]]
+          .map(([name,met])=>({ name, met, minutes:Math.min(120,Math.ceil(remain/((met-1)*weight/60))) }));
+        return { remain, options:opts,
+          text:`🏠 室內替代：運動仲差約 ${remain} kcal，唔出街都可以揀：`+opts.map(o=>`${o.name}約${o.minutes}分鐘`).join('、')+'。膝頭唔舒服就揀單車或原地快走，唔好夾硬行樓梯。' };
+      };
+      const proteinShoppingList = (days, endDate, w, tdee, gt) => {
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6));
+        const rows = dates.map(d=>dayStats(days?.[d],w,tdee)).filter(r=>r.hasFood);
+        const target = Number(gt?.protein)||0;
+        if(rows.length<3 || !target) return { enough:false, items:[], text:'🛒 蛋白購物清單：近7日記滿3日飲食，先按你平均蛋白缺口計一星期要買幾多，唔會亂買。' };
+        const avgProtein = rows.reduce((a,r)=>a+r.protein,0)/rows.length;
+        const dailyGap = Math.max(0, Math.round(target-avgProtein));
+        if(!dailyGap) return { enough:true, dailyGap:0, items:[],
+          text:`🛒 蛋白購物清單：近7日平均蛋白約 ${Math.round(avgProtein)}g，已達目標 ${target}g，唔使特登買多，維持輪換就得。` };
+        const weeklyGap = dailyGap*7;
+        const items = [
+          { name:'即食雞胸', qty:Math.ceil(weeklyGap*0.4/25), unit:'包', proteinEach:25 },
+          { name:'希臘乳酪', qty:Math.ceil(weeklyGap*0.3/15), unit:'杯', proteinEach:15 },
+          { name:'雞蛋', qty:Math.ceil(weeklyGap*0.2/6), unit:'隻', proteinEach:6 },
+          { name:'無糖豆漿', qty:Math.ceil(weeklyGap*0.1/8), unit:'盒', proteinEach:8 }];
+        const listText = items.map(i=>`${i.name} ${i.qty}${i.unit}`).join('、');
+        return { enough:true, dailyGap, weeklyGap, items, listText,
+          text:`🛒 蛋白購物清單：近7日平均蛋白約 ${Math.round(avgProtein)}g，每日差約 ${dailyGap}g；一星期補齊約買：${listText}。分幾日食，唔使一日谷晒。` };
+      };
+
+      const weeklyActivityMinutes = (days, endDate) => {
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6));
+        let moderate=0, vigorous=0, strengthDays=0;
+        dates.forEach(d=>{ let strength=false;
+          (days?.[d]?.exercises||[]).forEach(x=>{ const dur=Math.max(0,Number(x.duration)||0), met=Number(x.met)||0;
+            if(met>=6) vigorous+=dur; else if(met>=3) moderate+=dur;
+            if(/手臂訓練|胸部訓練|背部訓練|腿臀訓練|肩部核心|重訓|力量/.test(String(x.category||'')+' '+String(x.name||''))) strength=true; });
+          if(strength) strengthDays++; });
+        const equivalent = Math.round(moderate + vigorous*2);
+        const remain = Math.max(0,150-equivalent);
+        const text = equivalent>=150
+          ? `⏱️ 每週活動分鐘：近7日中強度 ${Math.round(moderate)} 分鐘、高強度 ${Math.round(vigorous)} 分鐘，等值約 ${equivalent} 分鐘，已達每週150分鐘參考目標；肌力訓練 ${strengthDays} 日${strengthDays>=2?'，達每週2日參考':''}。`
+          : `⏱️ 每週活動分鐘：近7日中強度 ${Math.round(moderate)} 分鐘、高強度 ${Math.round(vigorous)} 分鐘，等值約 ${equivalent}／150 分鐘，仲差 ${remain} 分鐘（高強度1分鐘約當2分鐘）；肌力訓練 ${strengthDays} 日，目標每週至少2日。`;
+        return { moderate:Math.round(moderate), vigorous:Math.round(vigorous), equivalent, remain, strengthDays, text };
+      };
+      const energyAvailability = (record, w, tdee) => {
+        const st = dayStats(record,w,tdee);
+        const weight = parseFloat(w)||74.8;
+        if(!st.hasFood) return { enough:false, text:'⚠️ 能量供應：記低飲食後，會檢查食得太少又練得太勁嘅日子，提醒你補返，唔好長期捱餓訓練。' };
+        const available = Math.round(st.intake - st.exBurn);
+        const perKg = Math.round(available/weight*10)/10;
+        const level = perKg<25 ? '偏低' : perKg<35 ? '要留意' : '大致足夠';
+        const advice = perKg<25 ? '今日食得相對太少，下一餐加碳水加蛋白，訓練減量；如果經常咁，唔好再加大赤字。'
+          : perKg<35 ? '唔算危險，但訓練日記得食夠，唔好餐餐走飯。'
+          : '供應大致跟得上訓練，維持就得。';
+        return { enough:true, intake:Math.round(st.intake), exBurn:st.exBurn, available, perKg, level,
+          text:`⚠️ 能量供應：今日攝取約 ${Math.round(st.intake)} kcal，扣運動淨消耗 ${st.exBurn} 後剩約 ${available.toLocaleString()} kcal（約 ${perKg} kcal/kg，${level}）。${advice}（粗略估算，唔係醫療判斷）` };
+      };
+      const waistHeightRatio = (days, endDate, heightCm) => {
+        const h = parseFloat(heightCm)||0;
+        const rows = Object.keys(days||{}).filter(d=>d<=endDate && Number(days[d]?.waistCm)>0).sort()
+          .map(d=>({d,waist:Number(days[d].waistCm)}));
+        if(!h || !rows.length) return { enough:false,
+          text:'📐 腰高比：填身高同喺圍度區記腰圍後，會計腰圍÷身高，目標參考係低過0.5，比單睇體重更睇到腹部脂肪變化。' };
+        const last = rows[rows.length-1];
+        const ratio = Math.round(last.waist/h*1000)/1000;
+        const targetWaist = Math.round(h*0.5*10)/10;
+        const diff = Math.round((last.waist-targetWaist)*10)/10;
+        const first = rows[0];
+        const trend = rows.length>1 ? `，由 ${first.d} ${first.waist}cm 變到而家` : '';
+        const advice = ratio<0.5 ? '低過0.5參考線，維持就得。' : `高過0.5參考線，腰圍約減 ${diff}cm 到 ${targetWaist}cm 就到線，慢慢嚟唔使急。`;
+        return { enough:true, waist:last.waist, height:h, ratio, targetWaist, diff, date:last.d,
+          text:`📐 腰高比：最新腰圍 ${last.waist}cm（${last.d}）÷ 身高 ${h}cm ＝ ${ratio.toFixed(3)}${trend}。${advice}` };
+      };
+      const sitBreakState = (totalSec, elapsedSec, running) => {
+        const total = Math.max(60, Math.round(Number(totalSec)||2700));
+        const elapsed = Math.min(total, Math.max(0, Math.round(Number(elapsedSec)||0)));
+        const remain = total-elapsed;
+        const mm = String(Math.floor(remain/60)).padStart(2,'0'), ss = String(remain%60).padStart(2,'0');
+        const done = remain<=0;
+        return { total, elapsed, remain, done, running:!!running && !done,
+          text: done ? '🪑 久坐休息：夠鐘喇，起身行2–3分鐘、飲啖水、郁吓肩頸，返嚟再㩒開始。'
+            : `🪑 久坐休息：${running?'計時中':'已暫停'}，仲有 ${mm}:${ss} 起身行2–3分鐘。唔會入運動紀錄，唔充運動目標。` };
+      };
+
+      const macroSourceSplit = (days, endDate, w, tdee) => {
+        const dates = Array.from({length:7},(_,i)=>addDaysStr(endDate,i-6));
+        const rows = dates.map(d=>dayStats(days?.[d],w,tdee)).filter(r=>r.hasFood);
+        if(rows.length<3) return { enough:false, text:'🥗 宏量來源：近7日記滿3日飲食，先睇蛋白／碳水／脂肪熱量佔比，唔會靠一日估。' };
+        const avg = k=>rows.reduce((a,r)=>a+r[k],0)/rows.length;
+        const protein=Math.round(avg('protein')), carbs=Math.round(avg('carbs')), fat=Math.round(avg('fat'));
+        const pk=protein*4, ck=carbs*4, fk=fat*9, total=Math.max(1,pk+ck+fk);
+        const pctP=Math.round(pk/total*100), pctC=Math.round(ck/total*100), pctF=Math.max(0,100-pctP-pctC);
+        const advice = pctP<20 ? '蛋白佔比偏低，下一餐優先加雞胸／蛋／乳酪。'
+          : pctF>40 ? '脂肪佔比偏高，外食少油走汁已經幫到好多。'
+          : pctC<25 ? '碳水偏低，訓練日記得補飯／麵，唔好長期走碳。'
+          : '三大營養素分佈大致均衡，維持就得。';
+        return { enough:true, days:rows.length, protein, carbs, fat, pctP, pctC, pctF,
+          text:`🥗 宏量來源：近7日平均蛋白 ${protein}g（${pctP}%）、碳水 ${carbs}g（${pctC}%）、脂肪 ${fat}g（${pctF}%）。${advice}` };
+      };
+      const exerciseTypeSplit = (days, endDate, w) => {
+        const dates = Array.from({length:28},(_,i)=>addDaysStr(endDate,i-27));
+        const byType = {};
+        dates.forEach(d=>{ (Array.isArray(days?.[d]?.exercises)?days[d].exercises:[]).forEach(x=>{
+          const name = String(x.category||x.name||'其他運動').trim().slice(0,24) || '其他運動';
+          const dur = Math.max(0, Number(x.duration)||0);
+          if(!byType[name]) byType[name]={name, minutes:0, burn:0, sessions:0};
+          byType[name].minutes += dur; byType[name].burn += netBurn(x.met,w,dur); byType[name].sessions++;
+        }); });
+        const items = Object.values(byType).sort((a,b)=>b.burn-a.burn);
+        if(!items.length) return { enough:false, items:[], text:'🏃 運動分佈：記低運動後，會顯示近28日邊類運動佔最多，幫你睇訓練係咪太單一。' };
+        const totalBurn = Math.max(1, items.reduce((a,x)=>a+x.burn,0));
+        const top = items.slice(0,3).map(x=>({ ...x, minutes:Math.round(x.minutes), pct:Math.round(x.burn/totalBurn*100) }));
+        const advice = top[0].pct>=70 && items.length>1 ? '太集中一類，加入另一類（肌力／有氧）會更全面。'
+          : items.length===1 ? '暫時只有一類運動，加多一類肌力或有氧會更全面。'
+          : '分佈唔算太單一，維持輪換就得。';
+        return { enough:true, items:top, totalBurn,
+          text:'🏃 運動分佈：近28日 '+top.map(x=>`${x.name} ${x.minutes}分鐘（${x.pct}%）`).join('、')+`。${advice}` };
+      };
+      const sleepRegularity = (days, endDate) => {
+        const dates = Array.from({length:14},(_,i)=>addDaysStr(endDate,i-13));
+        const vals = dates.map(d=>Number(days?.[d]?.sleepHours)||0).filter(v=>v>0 && v<=24);
+        if(vals.length<5) return { enough:false, text:'😴 睡眠規律：近14日記滿5晚睡眠，先睇瞓覺時間穩唔穩定，唔會靠一兩晚判斷。' };
+        const avg = vals.reduce((a,v)=>a+v,0)/vals.length;
+        const sd = Math.sqrt(vals.reduce((a,v)=>a+(v-avg)*(v-avg),0)/vals.length);
+        const level = sd<=0.5 ? '好規律' : sd<=1 ? '大致規律' : '波動較大';
+        const advice = sd<=0.5 ? '維持固定瞓覺時間，恢復會更穩。'
+          : sd<=1 ? '週末唔好瞓多過平日2小時，起身時間盡量接近。'
+          : '先固定起身時間，瞓覺時間自然會跟住穩返。';
+        return { enough:true, nights:vals.length, avg:Math.round(avg*10)/10, sd:Math.round(sd*10)/10,
+          min:Math.min(...vals), max:Math.max(...vals), level,
+          text:`😴 睡眠規律：近14日記咗 ${vals.length} 晚，平均 ${avg.toFixed(1)} 小時，最短 ${Math.min(...vals)}、最長 ${Math.max(...vals)} 小時，波動約 ${sd.toFixed(1)} 小時（${level}）。${advice}` };
+      };
+      const dataQuality14 = (days, endDate, w, tdee) => {
+        const dates = Array.from({length:14},(_,i)=>addDaysStr(endDate,i-13));
+        const fields = [
+          ['飲食', r=>r.hasFood], ['運動', r=>r.hasEx], ['步數', r=>r.steps>0],
+          ['睡眠', r=>r.sleep>0], ['飲水', r=>r.water>0], ['體重', r=>r.weight>0]];
+        const rows = dates.map(d=>dayStats(days?.[d],w,tdee));
+        const stats = fields.map(([name,fn])=>({ name, days:rows.filter(fn).length }));
+        const score = Math.round(stats.reduce((a,x)=>a+x.days,0)/(14*fields.length)*100);
+        const weakest = [...stats].sort((a,b)=>a.days-b.days)[0];
+        const advice = score>=80 ? '紀錄好完整，趨勢分析可信度高。'
+          : `最弱係${weakest.name}（14日只記咗 ${weakest.days} 日），先補返呢樣，分析會準好多。`;
+        return { score, stats, weakest,
+          text:`🧾 數據完整度：近14日整體 ${score}%（${stats.map(x=>`${x.name} ${x.days}/14`).join('、')}）。${advice}` };
+      };
       /*FB_PURE_END*/
 
       const updateEstimates = () => {
@@ -1732,22 +2559,9 @@
         if ($('waterTargetVal')) $('waterTargetVal').textContent = waterTarget.toLocaleString();
         $('waterBar').style.width = `${Math.min(100, Math.round((record.water / Math.max(1,waterTarget)) * 100))}%`;
 
-        if (pct >= 100) {
-          $('moodEmoji').textContent = '🏆';
-          $('insightText').textContent = `今日運動淨消耗達 ${extraBurn} kcal（${pct}% 達標），超額完成任務！`;
-        } else if (sH > 0 && sH < 6) {
-          $('moodEmoji').textContent = '🥱';
-          $('insightText').textContent = `昨晚僅睡 ${sH} 小時，今日容易嘴饞想吃澱粉，記得多喝水與補充蛋白質！`;
-        } else if (sumF > 85) {
-          $('moodEmoji').textContent = '🥗';
-          $('insightText').textContent = `今日脂肪攝取達 ${sumF}g（可能吃了燒味或煎炸小食），下一餐建議白灼菜心或烤雞胸平衡一下。`;
-        } else if (record.foods.length && sumP < recP * 0.6) {
-          $('moodEmoji').textContent = '🥚';
-          $('insightText').textContent = `蛋白質目前 ${sumP}g（目標 ${recP}g），便利店買隻茶葉蛋或無糖豆漿就能輕鬆補強！`;
-        } else {
-          $('moodEmoji').textContent = pct >= 50 ? '🔥' : '🔋';
-          $('insightText').textContent = `距離今日運動額外消耗目標還差 ${Math.max(0, p.goal - extraBurn)} kcal，做組訓練吧！步數同生活活動已另計入總消耗。`;
-        }
+        const linked = linkedAdvice(sumP, recP, extraBurn, p.goal);
+        $('moodEmoji').textContent = (!linked.remainP && !linked.remainEx) ? '🏆' : (sH > 0 && sH < 6 ? '🥱' : pct >= 50 ? '🔥' : '🎯');
+        $('insightText').textContent = linked.text;
 
         const dates = Array.from({ length: 7 }, (_, i) => addDaysStr(date, i - 6));
         let maxVal = 500;
@@ -1875,7 +2689,8 @@
         else if (t.classList.contains('quick-food')) addFood(t.dataset.name, $('mealType').value, parseFloat(t.dataset.cal), 1, parseFloat(t.dataset.p), parseFloat(t.dataset.c), parseFloat(t.dataset.f), e);
         else if (t.dataset.delEx !== undefined) {
           const { days, date, record } = getDayRecord();
-          record.exercises.splice(Number(t.dataset.delEx), 1);
+          const [remEx] = record.exercises.splice(Number(t.dataset.delEx), 1);
+          if (remEx?.clientId && window.__fbTombstone) window.__fbTombstone(remEx.clientId);
           saveDays(days); render(); schedulePush(date);
         }
         else if (t.dataset.editFood !== undefined) {
@@ -1933,7 +2748,7 @@
       };
 
       $('clearAlcoholBtn').onclick = () => { const { days, date, record } = getDayRecord(); record.alcoholKcal = 0; record.alcoholDrinks = 0; record.alcoholUnits = 0; saveDays(days); render(); schedulePush(date); };
-      $('clearNeatBtn').onclick = () => { const { days, date, record } = getDayRecord(); record.neats = []; saveDays(days); render(); schedulePush(date); };
+      $('clearNeatBtn').onclick = () => { const { days, date, record } = getDayRecord(); record.neats.forEach(x=>{ if(x.clientId&&window.__fbTombstone) window.__fbTombstone(x.clientId); }); record.neats = []; saveDays(days); render(); schedulePush(date); };
       $('addNeatBtn').onclick = () => { const o = $('neatChoice').selectedOptions[0], d = parseInt($('neatDuration').value, 10); if (o && d > 0) addNeat(o.value, parseFloat(o.dataset.met), d); };
       $('saveSleepBtn').onclick = () => { const h = parseFloat($('sleepHours').value); if (h >= 0 && h <= 24) { const { days, date, record } = getDayRecord(); record.sleepHours = h; record.sleepQuality = $('sleepQuality').value; saveDays(days); render(); schedulePush(date); } };
       $('saveStepsBtn').onclick = () => { const s = parseInt($('stepsInput').value, 10); if (s >= 0 && s <= 200000) { const { days, date, record } = getDayRecord(); record.steps = s; record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(date); } };
@@ -1964,7 +2779,7 @@
       $('closeProfileModal').onclick = () => $('profileModal').classList.replace('flex', 'hidden');
       $('saveProfile').onclick = () => {
         const prev = getProfile();
-        saveProfileLocal({ displayName: $('displayName').value, weight: $('weight').value, height: $('height').value, age: $('age').value, gender: $('gender').value, activity: $('activity').value, goal: $('goal').value, waterMlPerKg: $('waterMlPerKg')?.value, planGoal: prev.planGoal, configured: true });
+        saveProfileLocal({ displayName: $('displayName').value, weight: $('weight').value, height: $('height').value, age: $('age').value, gender: $('gender').value, activity: $('activity').value, goal: $('goal').value, waterMlPerKg: $('waterMlPerKg')?.value, planGoal: prev.planGoal, targetWeightKg: prev.targetWeightKg, configured: true });
         $('profileModal').classList.replace('flex', 'hidden'); updateEstimates(); render(); schedulePush();
       };
 
@@ -1987,13 +2802,15 @@
           try {
             const parsed = JSON.parse(r.result);
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error();
+            if (parsed.app && parsed.app !== 'fitburn-hk') throw new Error();
             if (!parsed.days && !parsed.profile) throw new Error();
             if (parsed.days && (typeof parsed.days !== 'object' || Array.isArray(parsed.days))) throw new Error();
             if (parsed.profile) saveProfileLocal(sanitizeProfile(parsed.profile));
             if (parsed.days) {
               const safeImported = sanitizeDaysMap(parsed.days);
               saveDays(safeImported);
-              Object.keys(safeImported).slice(-30).forEach(dk => dirtyDates.add(dk));
+              dirtyDates.clear(); Object.keys(safeImported).forEach(dk => dirtyDates.add(dk)); persistQueue();
+              if (window.__fbClearTombstones) window.__fbClearTombstones();
             }
             if (parsed.extras && window.__fbImportExtras) window.__fbImportExtras(parsed.extras);
             render(); schedulePush();
@@ -2042,7 +2859,8 @@
 
       $('sbLogoutBtn').onclick = async () => {
         const keys = getStorageKeys();
-        [keys.P, keys.D, AI_CFG_KEYS.OR_KEY, queueKey()].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+        [keys.P, keys.D, queueKey(), ...Object.values(AI_CFG_KEYS), 'fitburn_reminders'].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+        try { sessionStorage.removeItem('fitburn_selected_day'); } catch {}
         if (window.__fbClearUserExtras) window.__fbClearUserExtras();
         $('openrouterKeyInput').value = '';
         dirtyDates.clear();
@@ -2086,7 +2904,7 @@
               gender: fp.gender ?? prof.gender,
               activity: fp.activity ?? prof.activity,
               goal: fp.goal ?? prof.goal,
-              planGoal: prof.planGoal, waterMlPerKg: prof.waterMlPerKg, configured: prof.configured
+              planGoal: prof.planGoal, waterMlPerKg: prof.waterMlPerKg, targetWeightKg: prof.targetWeightKg, configured: prof.configured
             });
             saveProfileLocal(prof);
           } else {
@@ -2114,15 +2932,17 @@
                 else {
                   const tomb = window.__fbTombstones ? window.__fbTombstones() : new Set();
                   ['exercises', 'foods', 'neats'].forEach(k => {
-                    const ids = new Set(days[d][k].map(x => x.clientId));
-                    r[k].forEach(x => { if (!ids.has(x.clientId) && !tomb.has(x.clientId)) days[d][k].push(x); });
+                    days[d][k] = days[d][k].filter(x => !tomb.has(x.clientId));
+                    const byId = new Map(days[d][k].map(x => [x.clientId, x]));
+                    r[k].forEach(x => { if (tomb.has(x.clientId)) return;
+                      if (!byId.has(x.clientId)) { days[d][k].push(x); byId.set(x.clientId, x); }
+                      else if (!dirtySnapshot.has(d)) Object.assign(byId.get(x.clientId), x); });
                   });
-                  ['water', 'steps', 'alcoholKcal', 'alcoholDrinks', 'alcoholUnits'].forEach(k => days[d][k] = Math.max(days[d][k]||0, r[k]||0));
-                  ['mood','energy','waistCm','chestCm','armCm','weightKg'].forEach(k => { if (!(days[d][k]>0) && r[k]>0) days[d][k] = r[k]; });
-                  if (!days[d].gymDone && r.gymDone) { days[d].gymDone = true; days[d].gymType = r.gymType; days[d].gymExerciseId = r.gymExerciseId; }
-                  if (r.sleepHours > 0 && !(days[d].sleepHours > 0)) {
-                    days[d].sleepHours = r.sleepHours;
-                    days[d].sleepQuality = r.sleepQuality;
+                  // 本機有未同步變更嘅日子以本機為準；否則跟雲端（包括改細/清零，唔再用 Math.max 令修正唔到）
+                  if (!dirtySnapshot.has(d)) {
+                    ['water','steps','stepIntensity','alcoholKcal','alcoholDrinks','alcoholUnits',
+                     'sleepHours','sleepQuality','mood','energy','waistCm','chestCm','armCm','weightKg','rpe',
+                     'gymType','gymDone','gymExerciseId'].forEach(k => { days[d][k] = r[k]; });
                   }
                 }
               });
@@ -2184,7 +3004,7 @@
             if (aErr) throw aErr;
           }
           dirtySnapshot.forEach(d => dirtyDates.delete(d)); persistQueue();
-          if (window.__fbClearTombstones) window.__fbClearTombstones();
+          // 刪除墓碑保留（上限300）唔即刻清，避免其他裝置舊摘要將已刪項目復活；匯入備份時先清
 
           updateEstimates(); render();
           $('syncToast').textContent = `✅ 增量同步完成 (${new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' })})`;
@@ -2222,6 +3042,7 @@
       const isAllowedOllamaUrl = (rawUrl) => {
         try {
           const u = new URL(rawUrl);
+          if (u.username || u.password) return false;
           if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
           if (u.protocol === 'https:' && u.hostname.endsWith('.trycloudflare.com')) return true;
           return false;
@@ -2267,6 +3088,7 @@
           img.onerror = () => reject(new Error('無效的圖片格式'));
           img.onload = () => {
             let { width, height } = img;
+            if (!width || !height || width * height > 40000000) return reject(new Error('圖片尺寸過大，請揀細啲嘅相'));
             if (width > maxDim || height > maxDim) {
               if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
               else { width = Math.round((width * maxDim) / height); height = maxDim; }
@@ -2384,6 +3206,7 @@
       };
 
       let aiBusy = false;
+      let aiBasePortion = null;
       const analyzeFoodPhoto = async (file) => {
         if (!file || aiBusy) return;
         if (!navigator.onLine && getAiProvider() !== 'ollama') { $('aiFoodMsg').textContent = '📴 離線中：雲端 AI 用唔到，可先手動記錄或切換本地 Ollama。'; return; }
@@ -2426,6 +3249,14 @@
           if (['早餐', '午餐', '晚餐', '點心'].includes(parsed.meal)) $('aiResMeal').value = parsed.meal;
           const _conf = clampNum(parsed.confidence, 0, 100, 0); const _kcal = Math.round(clampNum(parsed.calories,0,5000,0));
           $('aiResNote').textContent = `信心度：${_conf ? Math.round(_conf)+'%' : 'AI 未提供（當低至中信心處理）'}；份量估計範圍約 ${Math.round(_kcal*0.75)}–${Math.round(_kcal*1.25)} kcal（±25%）。請核對份量、勾選確認先入帳。${cleanStr(parsed.note, 100, '已根據常見港式份量估算。')}`;
+          aiBasePortion = { kcal:Math.round(clampNum(parsed.calories,0,5000,0)),
+            p:Math.round(clampNum(parsed.protein,0,500,0)*10)/10,
+            c:Math.round(clampNum(parsed.carbs,0,500,0)*10)/10,
+            f:Math.round(clampNum(parsed.fat,0,500,0)*10)/10 };
+          const _pt=$('aiPortionText'); if(_pt) _pt.textContent='AI 估算 1 份';
+          document.querySelectorAll('[data-ai-portion]').forEach(b=>{
+            const on=Number(b.dataset.aiPortion)===1;
+            b.className=`compact-btn rounded-full border px-2.5 py-1 font-bold ${on?'bg-emerald-600 border-emerald-400 text-white':'bg-slate-800 border-slate-600 text-white'}`; });
           const _cb=$('aiConfirmCheck'); if(_cb) _cb.checked=false;
           $('aiResultCard').classList.remove('hidden');
           $('aiFoodMsg').textContent = `✅ 辨識完成（引擎：${provider === 'ollama' ? `本地 ${usedModel}` : `OpenRouter · ${usedModel}`}）`;
@@ -2508,6 +3339,21 @@
 
       $('aiFoodCameraInput').onchange = e => { if (e.target.files?.[0]) analyzeFoodPhoto(e.target.files[0]); e.target.value = ''; };
       $('aiFoodGalleryInput').onchange = e => { if (e.target.files?.[0]) analyzeFoodPhoto(e.target.files[0]); e.target.value = ''; };
+      document.querySelectorAll('[data-ai-portion]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          if(!aiBasePortion){ aiBasePortion={ kcal:clampNum($('aiResKcal').value,0,5000,0),
+            p:clampNum($('aiResP').value,0,500,0), c:clampNum($('aiResC').value,0,500,0),
+            f:clampNum($('aiResF').value,0,500,0) }; }
+          const scaled=portionScale(aiBasePortion, Number(btn.dataset.aiPortion));
+          $('aiResKcal').value=scaled.kcal; $('aiResP').value=scaled.p;
+          $('aiResC').value=scaled.c; $('aiResF').value=scaled.f;
+          const pt=$('aiPortionText'); if(pt) pt.textContent=`已按 ${scaled.factor} 份計 · ${scaled.kcal} kcal`;
+          document.querySelectorAll('[data-ai-portion]').forEach(b=>{
+            const on=b===btn;
+            b.className=`compact-btn rounded-full border px-2.5 py-1 font-bold ${on?'bg-emerald-600 border-emerald-400 text-white':'bg-slate-800 border-slate-600 text-white'}`; });
+          const cb=$('aiConfirmCheck'); if(cb) cb.checked=false;
+        });
+      });
       $('aiConfirmAddBtn').onclick = e => {
         const name = $('aiResName').value.trim() || 'AI 辨識餐點';
         const kcal = clampNum($('aiResKcal').value, 0, 5000, 0);
@@ -2626,45 +3472,25 @@
         $('planBmiBadge').textContent = `BMI ${bmi.toFixed(1)} · ${bmiLabel}`;
         $('planProfileSummary').textContent = `${p.displayName}（${p.gender === 'male' ? '男' : p.gender === 'female' ? '女' : '性別未設定'} · ${p.age}歲 · ${p.height}cm · ${w}kg）｜ 基礎代謝 BMR ${bmr.toLocaleString()} kcal · 每日總消耗 TDEE ${tdee.toLocaleString()} kcal`;
 
-        // 依據目標計算每日熱量與三大營養素 (蛋白質/碳水/脂肪)
-        let targetKcal = tdee;
-        let pPerKg = 1.8;
-        let fPerKg = 0.85;
-        let kcalNote = '與 TDEE 持平，穩定維持體重並優化肌肉線條';
-        if (mode === 'cut') {
-          targetKcal = Math.max(bmr, Math.round(tdee - 400));
-          pPerKg = 2.0;
-          fPerKg = 0.75;
-          kcalNote = `比 TDEE 減少約 ${tdee - targetKcal} kcal（溫和熱量赤字，每週約減 0.35–0.5 kg 且保留肌肉）`;
-        } else if (mode === 'bulk') {
-          targetKcal = Math.round(tdee + 300);
-          pPerKg = 1.8;
-          fPerKg = 0.95;
-          kcalNote = '比 TDEE 增加約 300 kcal（乾淨增肌熱量盈餘，減少脂肪囤積）';
-        }
-
-        const targetP = Math.round(w * pPerKg);
-        const targetF = Math.round(w * fPerKg);
-        const remainingKcal = Math.max(200, targetKcal - (targetP * 4 + targetF * 9));
-        const targetC = Math.round(remainingKcal / 4);
+        // 依據目標計算每日熱量與三大營養素 (蛋白質/碳水/脂肪)：統一用 goalTargets，唔重複公式
+        const gtPlan = goalTargets(mode, w, tdee, bmr);
+        const targetKcal = gtPlan.kcal, targetP = gtPlan.protein, targetF = gtPlan.fat, targetC = gtPlan.carbs;
+        const pPerKg = gtPlan.pPerKg, fPerKg = gtPlan.fPerKg;
         const cPerKg = (targetC / w).toFixed(1);
-
-        const actualMacroKcal = targetP * 4 + targetC * 4 + targetF * 9;
-        const pctP = Math.round(((targetP * 4) / actualMacroKcal) * 100);
-        const pctF = Math.round(((targetF * 9) / actualMacroKcal) * 100);
-        const pctC = Math.max(0, 100 - pctP - pctF);
-
+        const pctP = gtPlan.pctP, pctF = gtPlan.pctF, pctC = gtPlan.pctC;
+        const kcalNote = mode === 'cut'
+          ? `比 TDEE 減少約 ${tdee - targetKcal} kcal（溫和熱量赤字，每週約減 0.35–0.5 kg 且保留肌肉）`
+          : mode === 'bulk' ? '比 TDEE 增加約 300 kcal（乾淨增肌熱量盈餘，減少脂肪囤積）'
+          : '與 TDEE 持平，穩定維持體重並優化肌肉線條';
         $('planCalorieExplain').textContent = `基準消耗（BMR×1.2）${tdee.toLocaleString()} kcal · 建議攝取 ${targetKcal.toLocaleString()} kcal（未加當日運動/步數淨消耗，運動日按實際消耗調整）`;
         $('planTargetKcal').textContent = targetKcal.toLocaleString();
         $('planKcalDeltaNote').textContent = kcalNote;
-
         $('planTargetP').textContent = targetP;
         $('planPerKgP').textContent = `${pPerKg.toFixed(1)}g/kg`;
         $('planTargetC').textContent = targetC;
         $('planPerKgC').textContent = `${cPerKg}g/kg`;
         $('planTargetF').textContent = targetF;
         $('planPerKgF').textContent = `${fPerKg.toFixed(2)}g/kg`;
-
         $('planBarP').style.width = `${pctP}%`;
         $('planBarC').style.width = `${pctC}%`;
         $('planBarF').style.width = `${pctF}%`;
@@ -2788,25 +3614,14 @@
         };
       });
 
-      $('applyPlanToProfileBtn').onclick = (e) => {
-        const prof = getProfile();
-        prof.goal = prof.goal || 600; // 保留用戶自訂運動額外消耗目標，唔被計劃覆寫
-        saveProfileLocal(prof);
-        render();
-        schedulePush();
-        popFloatBadge(`每日目標已更新為 ${prof.goal} kcal 🎯`, '#34d399', e);
-      };
-
-
       // ===== 完善版增強功能 =====
       const favKey = () => `fitburn_favorites${currentUser?.id ? '_'+currentUser.id : '_guest'}`;
       const getFavs = () => { try { const a=JSON.parse(localStorage.getItem(favKey())||'[]');
         return Array.isArray(a)?a.slice(0,30).filter(f=>f&&typeof f.name==='string').map(f=>({name:cleanStr(f.name,60),kcal:clampNum(f.kcal,0,10000,0),unitCal:clampNum(f.unitCal,0,5000,0),servings:clampNum(f.servings,0.05,20,1),p:clampNum(f.p,0,1000,0),c:clampNum(f.c,0,1000,0),f:clampNum(f.f,0,1000,0)})):[]; } catch { return []; } };
-      const saveFavs = a => localStorage.setItem(favKey(), JSON.stringify(a.slice(0,30)));
-      const csvEsc = v => { let t=String(v??''); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return `"${t.replace(/"/g,'""')}"`; };
-      const dayTotals = (r,w) => ({ intake:r.foods.reduce((s,x)=>s+x.kcal,0)+r.alcoholKcal,
-        out: calcMetabolism().tdee + r.exercises.reduce((s,x)=>s+netMetKcal(x.met,w,x.duration),0)+calcStepsKcal(r.steps,w,r.stepIntensity)+r.neats.reduce((s,x)=>s+netMetKcal(x.met,w,x.duration),0),
-        protein:r.foods.reduce((s,x)=>s+x.p,0), sleep:r.sleepHours, weight:r.weightKg||0 });
+      const sanitizeFav = f => (f&&typeof f.name==='string'&&f.name.trim()) ? {name:cleanStr(f.name,60),kcal:clampNum(f.kcal,0,10000,0),unitCal:clampNum(f.unitCal,0,5000,0),servings:clampNum(f.servings,0.05,20,1),p:clampNum(f.p,0,1000,0),c:clampNum(f.c,0,1000,0),f:clampNum(f.f,0,1000,0)} : null;
+      const saveFavs = a => safeSet(favKey(), JSON.stringify((Array.isArray(a)?a:[]).map(sanitizeFav).filter(Boolean).slice(0,30)));
+      const csvEsc = v => { let t=String(v??''); if(/^[\s]*[=+\-@\t\r]/.test(t)) t="'"+t; return `"${t.replace(/"/g,'""')}"`; };
+      const dayTotals = (r,w) => dayStats(r, w, calcMetabolism().tdee); // 統一口徑，唔重複計
       let trendDays = 7;
       const drawTrends = () => {
         const cv=$('trendCanvas'); if(!cv) return; const ctx=cv.getContext('2d'); const W=cv.width,H=cv.height;
@@ -2824,8 +3639,8 @@
           rows.forEach((r,i)=>{ if(!r[key]){started=false;return;} const x=60+i*((W-90)/Math.max(1,rows.length-1)); const y=285-((r[key]-min)/span)*225; started?ctx.lineTo(x,y):ctx.moveTo(x,y); started=true; ctx.fillRect(x-3,y-3,6,6); });
           ctx.stroke(); ctx.fillText(`${label} ${Math.round(vals[vals.length-1]*10)/10}`,60+si*165,22);
         });
-        const avg=k=>{const v=rows.map(r=>r[k]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:0;};
-        $('trendSummary').textContent=`近 ${trendDays} 日平均（按有紀錄日子計）：攝取 ${avg('intake')} kcal、總消耗 ${avg('out')} kcal、蛋白質 ${avg('protein')} g、睡眠 ${avg('sleep')} 小時；體重最新 ${rows.filter(r=>r.weight).slice(-1)[0]?.weight||'未紀錄'} kg。圖中每條線已標明名稱同最新值。`;
+        const avg=(k,cond)=>{const v=rows.filter(cond||(r=>r[k]>0)).map(r=>r[k]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:0;};
+        $('trendSummary').textContent=`近 ${trendDays} 日平均（按有紀錄日子計）：攝取 ${avg('intake',r=>r.hasFood)} kcal、總消耗 ${avg('out',r=>r.hasAny)} kcal、蛋白質 ${avg('protein',r=>r.hasFood)} g、睡眠 ${avg('sleep')} 小時；體重最新 ${rows.filter(r=>r.weight).slice(-1)[0]?.weight||'未紀錄'} kg。圖中每條線已標明名稱同最新值。`;
         const w7=Array.from({length:7},(_,i)=>days[getTodayStr(i-6)]?.weightKg||0).filter(v=>v>0);
         const _wa=w7.length?(w7.reduce((a,b)=>a+b,0)/w7.length).toFixed(1):null; const _wb=$('weightSummaryBadge'); if(_wb) _wb.textContent=_wa?`7日平均 ${_wa} kg`:'體重未紀錄'; $('weightAvgText').textContent=w7.length?`7 日平均體重：${(w7.reduce((a,b)=>a+b,0)/w7.length).toFixed(1)} kg（${w7.length} 次紀錄）`:'7 日平均：未有足夠紀錄';
       };
@@ -2848,6 +3663,8 @@
           ...record.exercises.map((x,i)=>`<div class="flex items-center gap-1.5 rounded bg-slate-900 px-2 py-1"><span class="flex-1 truncate">運動：${esc(x.name)}${x.time?' '+esc(x.time):''} · ${x.duration} 分鐘</span><button data-edit-ex="${i}" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">改</button><button data-del-ex2="${i}" class="compact-btn shrink-0 rounded bg-rose-900 px-1.5 py-0.5">刪</button></div>`)];
         const showAll=window.__showAllToday; const vis=showAll?items:items.slice(-5);
         $('editTodayList').innerHTML=items.length?vis.join('')+(items.length>5?`<button data-show-all-today="1" class="compact-btn w-full rounded bg-slate-800 px-2 py-1 text-slate-300">${showAll?'收起，淨顯示最近 5 條':`顯示全部 ${items.length} 條`}</button>`:''):'未有紀錄。';
+        const wfEl=$('weightForecastText');
+        if(wfEl){ const prof=getProfile(); wfEl.textContent=weightForecast(days,getDayRecord().date,prof.weight,calcMetabolism(prof).tdee).text; }
         drawTrends();
       };
       document.addEventListener('click', e=>{
@@ -2855,26 +3672,26 @@
         const {days,date,record}=getDayRecord();
         if(t.dataset.scrollTo){const el=$(t.dataset.scrollTo); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>el.focus({preventScroll:true}),350);}}
         else if(t.dataset.showAllToday){window.__showAllToday=!window.__showAllToday;refreshEnh();}
-        else if(t.dataset.delFood!==undefined){if(confirm('刪除呢項食物？')){removeFoodAt(Number(t.dataset.delFood));}}
+        else if(t.dataset.delFood!==undefined){if(t.closest&&t.closest('#editTodayList')&&confirm('刪除呢項食物？')){removeFoodAt(Number(t.dataset.delFood));}}
         else if(t.dataset.trendDays){trendDays=Number(t.dataset.trendDays);refreshEnh();}
         else if(t.id==='saveWeightBtn'){const v=parseFloat($('weightToday').value); if(!(v>=30&&v<=250)) return alert('體重請輸入 30–250 kg');
           if(Math.abs(v-getProfile().weight)>10 && !confirm(`體重 ${v} kg 同設定相差超過 10 kg，確定儲存？`)) return;
-          record.weightKg=v; saveDays(days); const p=getProfile(); p.weight=v; saveProfileLocal(p); render(); refreshEnh(); schedulePush(date);}
-        else if(t.id==='quickWater500'){record.water=clampNum(record.water+500,0,20000,0);saveDays(days);render();refreshEnh();schedulePush(date);}
+          record.weightKg=v; saveDays(days); const p=getProfile(); p.weight=v; saveProfileLocal(p); render(); schedulePush(date);}
+        else if(t.id==='quickWater500'){record.water=clampNum(record.water+500,0,20000,0);saveDays(days);render();schedulePush(date);}
         else if(t.id==='quickProtein'){addFood('乳清蛋白（一勺）',$('mealType').value,120,1,24,3,1.5,e); setTimeout(refreshEnh,50);}
         else if(t.id==='copyYesterdayBtn'){const srcDate=addDaysStr(date,-1); const y=sanitizeDayRecord(getDays()[srcDate]);
           if(!y.foods.length&&!y.exercises.length) return alert(`${srcDate} 未有飲食或運動紀錄`);
           if(!confirm(`複製 ${srcDate} 嘅 ${y.foods.length} 項飲食、${y.exercises.length} 項運動到 ${date}？`)) return;
           y.foods.forEach(f=>record.foods.push({...f,clientId:genId()})); y.exercises.forEach(x=>record.exercises.push({...x,clientId:genId()}));
-          saveDays(days);render();refreshEnh();schedulePush(date);}
+          saveDays(days);render();schedulePush(date);}
         else if(t.dataset.fav!==undefined&&t.dataset.fav!==''){const f=getFavs()[Number(t.dataset.fav)]; if(f) addFood(f.name,$('mealType').value,f.unitCal||f.kcal,f.servings||1,(f.p||0)/(f.servings||1),(f.c||0)/(f.servings||1),(f.f||0)/(f.servings||1),e); setTimeout(refreshEnh,50);}
         else if(t.dataset.recent!==undefined&&t.dataset.recent!==''){const f=(window.__fitburnRecent||[])[Number(t.dataset.recent)]; if(f) addFood(f.name,$('mealType').value,f.unitCal||f.kcal,f.servings||1,(f.p||0)/(f.servings||1),(f.c||0)/(f.servings||1),(f.f||0)/(f.servings||1),e); setTimeout(refreshEnh,50);}
         else if(t.dataset.favFood!==undefined){const f=record.foods[Number(t.dataset.favFood)]; if(f){const a=getFavs().filter(x=>x.name!==f.name);a.unshift(f);saveFavs(a);refreshEnh();}}
         else if(t.dataset.timeFood!==undefined){const f=record.foods[Number(t.dataset.timeFood)]; const v=prompt('輸入時間 HH:MM',f?.time||'12:30'); if(v&&/^\d{2}:\d{2}$/.test(v)){f.time=v;saveDays(days);refreshEnh();schedulePush(date);}}
         else if(t.dataset.editEx!==undefined){const x=record.exercises[Number(t.dataset.editEx)]; const d=prompt('運動分鐘',x?.duration||30); if(d===null)return; const dur=clampNum(d,1,600,0); if(!dur)return alert('分鐘不正確');
           const tm=prompt('時間 HH:MM（可留空）',x.time||''); x.duration=dur; if(tm&&/^\d{2}:\d{2}$/.test(tm))x.time=tm; x.kcal=netMetKcal(x.met,getProfile().weight,dur);
-          saveDays(days);render();refreshEnh();schedulePush(date);}
-        else if(t.dataset.delEx2!==undefined){if(confirm('刪除呢項運動？')){record.exercises.splice(Number(t.dataset.delEx2),1);saveDays(days);render();refreshEnh();schedulePush(date);}}
+          saveDays(days);render();schedulePush(date);}
+        else if(t.dataset.delEx2!==undefined){if(confirm('刪除呢項運動？')){const [rx]=record.exercises.splice(Number(t.dataset.delEx2),1); if(rx?.clientId&&window.__fbTombstone)window.__fbTombstone(rx.clientId);saveDays(days);render();schedulePush(date);}}
         else if(t.id==='exportCsvBtn'){
           const rows=[['type','date','name','meal_or_category','kcal','protein_g','carbs_g','fat_g','duration_min','weight_kg','sleep_h','steps','water_ml','alcohol_units','mood','energy','waist_cm','chest_cm','arm_cm']];
           Object.keys(getDays()).sort().forEach(d=>{const r=sanitizeDayRecord(getDays()[d]);
@@ -2892,7 +3709,7 @@
           else $('reminderStatus').textContent='此瀏覽器不支援通知；頁面開住時會用頁面提示。';}
         else if(t.id==='obSave'){
           if(!$('obGender').value){$('obMsg').textContent='請先選擇生理性別，唔會幫你假設。';return;}
-          saveProfileLocal({displayName:getProfile().displayName,weight:$('obWeight').value,height:$('obHeight').value,age:$('obAge').value,gender:$('obGender').value,activity:$('obActivity').value,goal:$('obGoal').value,planGoal:getProfile().planGoal,configured:true});
+          saveProfileLocal({displayName:getProfile().displayName,weight:$('obWeight').value,height:$('obHeight').value,age:$('obAge').value,gender:$('obGender').value,activity:$('obActivity').value,goal:$('obGoal').value,planGoal:getProfile().planGoal,waterMlPerKg:getProfile().waterMlPerKg,targetWeightKg:getProfile().targetWeightKg,configured:true});
           $('onboardModal').classList.replace('flex','hidden'); render(); refreshEnh(); schedulePush();}
       });
       // 異常值確認（capture，先過現有 handler）
@@ -2966,7 +3783,7 @@
       window.__fitburnDays = () => getDays();
       const foodCatalog = () => [...Object.values(FOOD_DB).flat().map(([name,cal,p,c,f])=>({name,cal,p,c,f})),
         ...getCustomFoods()];
-      let lastSuggest = [], lastFuzzy = [];
+      let lastSuggest = [], lastFuzzy = [], lastProteinPlan = null, lastEatOut = null;
       const backupInfo = () => { let last=''; try { last=localStorage.getItem(backupKey())||''; } catch {}
         const dayCount = Object.keys(getDays()).length;
         if (!isValidDateStr(last)) return { last:'', overdue: dayCount>=3, text: dayCount>=3?'未匯出過備份，建議匯出 JSON 妥善保管。':'未匯出過備份。' };
@@ -2988,6 +3805,7 @@
         const bd=$('backupDetailText'); if(bd) bd.textContent = '💾 '+bi.text;
       };
       window.__fbSyncBanner = updateSyncBanner;
+      let lastPostMealWalk=null, lastProteinShop=null;
       const refreshTools = () => {
         if (!$('weeklyReviewBox')) return;
         const p=getProfile(), w=p.weight, {bmr,tdee}=calcMetabolism(p);
@@ -3003,6 +3821,75 @@
            </div>
            <p class="text-[11px] text-slate-400">${rv.mon} 至 ${rv.sun}（平均按有飲食/睡眠紀錄日子計）· 運動淨消耗共 ${rv.totalExBurn} kcal${rv.alcoholUnits?` · 酒精約 ${rv.alcoholUnits} 單位`:''}</p>`;
         window.__fbWeeklyText = weeklyShareText(rv, p.goal);
+        const dsBox=$('dietScoreBox');
+        if(dsBox){ const gt0=goalTargets(p.planGoal,w,tdee,bmr);
+          const ds=weeklyDietScore(days,date,w,tdee,gt0);
+          dsBox.innerHTML = ds.enough
+            ? `<span class="text-2xl font-black text-white">${ds.score}</span> <span class="font-bold text-emerald-300">/100 · ${ds.grade}</span> <span class="text-slate-300">本週飲食評分 · 記咗 ${ds.loggedDays}/7 日 · 最弱：${esc(ds.weakest)}</span><div class="flex flex-wrap gap-1.5 pt-1">${[['蛋白',ds.proteinScore,35],['熱量',ds.kcalScore,35],['穩定',ds.consistencyScore,20],['少酒精',ds.alcoholScore,10]].map(([k,v,m])=>`<span class="rounded-full bg-slate-900 border border-slate-700 px-2 py-0.5">${k} ${v}/${m}</span>`).join('')}</div>`
+            : esc(ds.text); }
+        const calBox=$('exCalBox');
+        if(calBox){ const cal=exerciseCalendar(days,date,w,tdee,p.goal);
+          $('exCalHead').textContent=`🗓️ 運動日曆 · ${cal.text}（㩒日期跳去嗰日）`;
+          const shades=['bg-slate-900 border-slate-800 text-slate-500','bg-emerald-950 border-emerald-900 text-emerald-300','bg-emerald-900 border-emerald-800 text-emerald-100','bg-emerald-700 border-emerald-600 text-white','bg-amber-500 border-amber-400 text-slate-950'];
+          calBox.innerHTML=cal.cells.map(c=>`<button type="button" data-cal-date="${c.date}" title="${c.date} · 運動淨消耗 ${c.exBurn} kcal" aria-label="${c.date} 運動 ${c.exBurn} kcal" class="compact-btn rounded-md border py-1 text-[10px] font-bold ${shades[c.level]} ${c.date===date?'ring-2 ring-sky-400':''}">${Number(c.date.slice(8))}</button>`).join(''); }
+        const recBox=$('recoveryBox');
+        if(recBox) recBox.textContent=recoveryInsight(days,date,waterTargetMl(w,p.waterMlPerKg)).text;
+        const ppBox=$('proteinPlanBox');
+        if(ppBox){ const gt2=goalTargets(p.planGoal,w,tdee,bmr); const st2=dayStats(record,w,tdee);
+          const remainP2=Math.max(0,gt2.protein-st2.protein);
+          const remainK2=gt2.kcal+st2.exBurn+st2.stepBurn+st2.neatBurn-st2.intake;
+          lastProteinPlan=proteinGapPlan(remainP2,remainK2);
+          ppBox.innerHTML=esc(lastProteinPlan.text)+(lastProteinPlan.items.length
+            ? ` <button type="button" data-protein-plan="1" class="compact-btn rounded-full bg-emerald-600 px-2.5 py-1 font-bold text-white">一㩒加晒</button>` : ''); }
+        const wfBox=$('workoutFuelBox');
+        if(wfBox){ const gt3=goalTargets(p.planGoal,w,tdee,bmr); const st3=dayStats(record,w,tdee);
+          wfBox.textContent=workoutFuel(record,date,Math.max(0,gt3.protein-st3.protein),w).text; }
+        const slBox=$('stepLinkBox');
+        if(slBox){ const st4=dayStats(record,w,tdee);
+          slBox.textContent=stepGoalLink(record.steps,w,record.stepIntensity,Math.max(0,p.goal-st4.exBurn)).text; }
+        const wpBox=$('weekendPatternBox');
+        if(wpBox) wpBox.textContent=weekendPattern(days,date,w,tdee).text;
+
+        const eatSel=$('eatOutDish');
+        if(eatSel && !eatSel.options.length) eatSel.innerHTML=RESTAURANT_MEALS.map((m,i)=>`<option value="${i}">${esc(m.group)}：${esc(m.name.replace(/^[^：]+：/,''))}</option>`).join('');
+        const eatBox=$('eatOutBox');
+        if(eatBox){ const meal=RESTAURANT_MEALS[Number(eatSel?.value)||0]||RESTAURANT_MEALS[0];
+          lastEatOut=eatingOutEstimate(meal,{rice:parseFloat($('eatOutRice')?.value),oil:parseFloat($('eatOutOil')?.value),drink:parseFloat($('eatOutDrink')?.value)});
+          eatBox.textContent=lastEatOut.text; }
+        const rpeBtns=$('rpeBtns');
+        if(rpeBtns) rpeBtns.innerHTML=[5,6,7,8,9,10].map(v=>
+          `<button type="button" data-rpe="${v}" aria-label="RPE ${v}" class="compact-btn rounded-lg px-2.5 py-1 border font-bold ${record.rpe===v?'bg-emerald-600 border-emerald-400 text-white':'bg-slate-800 border-slate-600'}">${v}</button>`).join('')
+          +`<button type="button" data-rpe="0" class="compact-btn rounded-lg px-2.5 py-1 border bg-slate-800 border-slate-600">清除</button>`;
+        const rpeBox=$('rpeBox'); if(rpeBox) rpeBox.textContent=rpeLoad(days,date).text;
+        const plBox=$('plateauBox'); if(plBox) plBox.textContent=weightPlateau(days,date).text;
+        const hyBox=$('hydrationBox'); if(hyBox) hyBox.textContent=hydrationTarget(w,p.waterMlPerKg,record).text;
+        const mtBox=$('mealTimingBox'); if(mtBox) mtBox.textContent=mealTiming(record).text;
+        const pmBox=$('proteinMealBox'); if(pmBox) pmBox.textContent=proteinPerMeal(record,goalTargets(p.planGoal,w,tdee,bmr).protein).text;
+        const rdBox=$('restDayBox'); if(rdBox) rdBox.textContent=restDayPlan(days,date).text;
+        const twBox=$('targetWeightBox'); if(twBox) twBox.textContent=targetWeightCountdown(days,date,w,p.targetWeightKg,w,tdee).text;
+        const twInput=$('targetWeightInput'); if(twInput && document.activeElement!==twInput) twInput.value=p.targetWeightKg||'';
+        const rbBox=$('remainBudgetBox'); if(rbBox){ const gt4=goalTargets(p.planGoal,w,tdee,bmr); const st4=dayStats(record,w,tdee);
+          rbBox.textContent=remainingBudgetPlan(record,gt4,st4.exBurn+st4.stepBurn+st4.neatBurn).text; }
+        const csBox=$('consistencyBox'); if(csBox) csBox.textContent=consistency7(days,date,w,tdee,goalTargets(p.planGoal,w,tdee,bmr),p.goal).text;
+        const sdBox=$('sleepDebtBox'); if(sdBox) sdBox.textContent=sleepDebt(days,date).text;
+        const dvBox=$('diversityBox'); if(dvBox) dvBox.textContent=foodDiversity(days,date).text;
+        const wgBox=$('weekGoalBox'); if(wgBox) wgBox.textContent=weeklyGoalProgress(days,date,w,tdee,p.goal).text;
+        const cpBox=$('compensationBox'); if(cpBox){ const st5=dayStats(record,w,tdee);
+          cpBox.textContent=overeatCompensation(record,w,goalTargets(p.planGoal,w,tdee,bmr),st5.exBurn+st5.stepBurn+st5.neatBurn).text; }
+        const cmBox=$('completenessBox'); if(cmBox) cmBox.textContent=recordCompleteness(record).text;
+        const tmBox=$('tomorrowBox'); if(tmBox) tmBox.textContent=tomorrowPlan(days,date,w,tdee,goalTargets(p.planGoal,w,tdee,bmr),p.goal).text;
+        const pmwBox=$('postMealWalkBox'); if(pmwBox){ lastPostMealWalk=postMealWalkPlan(record,w); pmwBox.textContent=lastPostMealWalk.text;
+          const b=$('postMealWalkBtn'); if(b) b.textContent=`🚶 記錄餐後步行 ${lastPostMealWalk.minutes} 分鐘`; }
+        const atBox=$('adaptiveTdeeBox'); if(atBox) atBox.textContent=adaptiveTdeeEstimate(days,date,w,tdee).text;
+        const isBox=$('indoorSwapBox'); if(isBox) isBox.textContent=indoorSwapPlan(record,w,p.goal,tdee).text;
+        const psBox=$('proteinShopBox'); if(psBox){ lastProteinShop=proteinShoppingList(days,date,w,tdee,goalTargets(p.planGoal,w,tdee,bmr)); psBox.textContent=lastProteinShop.text; }
+        const amBox=$('activityMinBox'); if(amBox) amBox.textContent=weeklyActivityMinutes(days,date).text;
+        const eaBox=$('energyAvailBox'); if(eaBox) eaBox.textContent=energyAvailability(record,w,tdee).text;
+        const whBox=$('waistHeightBox'); if(whBox) whBox.textContent=waistHeightRatio(days,date,p.height).text;
+        const msBox=$('macroSplitBox'); if(msBox) msBox.textContent=macroSourceSplit(days,date,w,tdee).text;
+        const esBox=$('exerciseSplitBox'); if(esBox) esBox.textContent=exerciseTypeSplit(days,date,w).text;
+        const srBox=$('sleepRegularBox'); if(srBox) srBox.textContent=sleepRegularity(days,date).text;
+        const dqBox=$('dataQualityBox'); if(dqBox) dqBox.textContent=dataQuality14(days,date,w,tdee).text;
         const pr=personalRecords(days,w,tdee,getTodayStr());
         const prCard=(label,v,d)=>`<div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><div class="text-[10px] text-slate-400">${label}</div><div class="font-black text-white">${v}</div><div class="text-[10px] text-slate-500">${esc(d||'未有紀錄')}</div></div>`;
         $('prBox').innerHTML=prCard('🔥 最高運動消耗日',pr.bestBurn.value?pr.bestBurn.value+' kcal':'—',pr.bestBurn.date)
@@ -3028,6 +3915,7 @@
         $('gymPlanText').innerHTML=`<strong class="text-white">${esc(date)} · ${esc(plan.label)}</strong>：${esc(plan.exName)} ${plan.dur} 分鐘，估算淨消耗約 ${planBurn} kcal。`;
         const gymEx=record.gymExerciseId?record.exercises.find(x=>x.clientId===record.gymExerciseId):null;
         $('gymDoneCheck').checked=!!(record.gymDone&&gymEx);
+        const taEl=$('trainingAdjustText'); if(taEl) taEl.textContent=trainingAdjustment(days,date).text;
         const setIfFree=(id,v)=>{const el=$(id); if(el&&document.activeElement!==el) el.value=v||'';};
         setIfFree('waistInput',record.waistCm); setIfFree('chestInput',record.chestCm); setIfFree('armInput',record.armCm);
         setIfFree('waterPerKgInput',p.waterMlPerKg);
@@ -3062,8 +3950,27 @@
       // 工具區事件（delegation，避免重複綁定）
       document.addEventListener('click', e=>{
         const t=e.target.closest('button'); if(!t) return;
-        if(t.dataset.goalMode){ const prof=getProfile(); prof.planGoal=t.dataset.goalMode;
+        if(t.dataset.calDate){ const el=$('day'); if(el){ el.value=t.dataset.calDate;
+          try{sessionStorage.setItem('fitburn_selected_day',t.dataset.calDate);}catch{} render(); } }
+        else if(t.dataset.restaurant!==undefined && t.dataset.restaurant!==''){ const meal=RESTAURANT_MEALS[Number(t.dataset.restaurant)];
+          if(meal) addFood(meal.name,$('mealType').value,meal.cal,1,meal.p,meal.c,meal.f,e); }
+        else if(t.dataset.rpe!==undefined && t.dataset.rpe!==''){ const {days,date,record}=getDayRecord();
+          record.rpe=Number(t.dataset.rpe)||0; saveDays(days); render(); schedulePush(date); }
+        else if(t.id==='eatOutAddBtn'){ if(lastEatOut) addFood(lastEatOut.name+'（外食估算）',$('mealType').value,lastEatOut.kcal,1,lastEatOut.p,lastEatOut.c,lastEatOut.f,e); }
+        else if(t.id==='hydrationAddBtn'){ const {days,date,record}=getDayRecord();
+          record.water=clampNum(record.water+250,0,20000,0); saveDays(days); render(); schedulePush(date); popFloatBadge('💧 +250ml','#38bdf8',e); }
+        else if(t.id==='postMealWalkBtn'){ const mins=lastPostMealWalk?.minutes||10;
+          const {days,date,record}=getDayRecord();
+          record.neats.push({ clientId:genId(), name:'餐後步行', met:3.5, duration:mins, kcal:netBurn(3.5,getProfile().weight,mins) });
+          saveDays(days); render(); schedulePush(date); popFloatBadge(`🚶 +${mins}分鐘`,'#34d399',e); }
+        else if(t.id==='proteinShopCopyBtn'){ const txt=lastProteinShop?.listText||'';
+          if(txt && navigator.clipboard?.writeText) navigator.clipboard.writeText('蛋白購物清單：'+txt).then(()=>popFloatBadge('📋 已複製','#38bdf8',e)).catch(()=>{});
+          else if(txt) prompt('複製購物清單', txt); }
+        else if(t.dataset.goalMode){ const prof=getProfile(); prof.planGoal=t.dataset.goalMode;
           saveProfileLocal(prof); render(); schedulePush(); }
+        else if(t.dataset.proteinPlan){ if(lastProteinPlan?.items?.length){
+          lastProteinPlan.items.forEach(f=>addFood(f.name,$('mealType').value,f.cal,1,f.p,f.c,f.f,null));
+          popFloatBadge('🥩 蛋白組合已加入','#34d399',e); } }
         else if(t.dataset.suggest!==undefined && t.dataset.suggest!==''){ const f=lastSuggest[Number(t.dataset.suggest)];
           if(f) addFood(f.name,$('mealType').value,f.cal,1,f.p,f.c,f.f,e); }
         else if(t.dataset.customFood!==undefined && t.dataset.customFood!==''){ const f=getCustomFoods()[Number(t.dataset.customFood)];
@@ -3115,6 +4022,12 @@
         else if(t.id==='saveWaterTargetBtn'){ const prof=getProfile();
           prof.waterMlPerKg=clampNum($('waterPerKgInput').value,20,50,35);
           saveProfileLocal(prof); render(); schedulePush(); }
+        else if(t.id==='saveTargetWeightBtn'){ const v=parseFloat($('targetWeightInput')?.value);
+          if(!(v>=30&&v<=250)) return alert('目標體重請填 30–250 kg。');
+          const prof=getProfile(); prof.targetWeightKg=Math.round(v*10)/10;
+          saveProfileLocal(prof); render(); schedulePush(); popFloatBadge('🎯 目標體重已儲存','#34d399',e); }
+        else if(t.id==='clearTargetWeightBtn'){ const prof=getProfile(); prof.targetWeightKg=0;
+          saveProfileLocal(prof); render(); schedulePush(); }
         else if(t.id==='copyWeeklyBtn'){ const text=window.__fbWeeklyText||'';
           const done=()=>{ $('copyWeeklyMsg').textContent='✅ 已複製'; setTimeout(()=>$('copyWeeklyMsg').textContent='',2000); };
           if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(()=>prompt('複製以下文字：',text));
@@ -3122,14 +4035,14 @@
         else if(t.id==='clearAllLocalBtn'){
           if(!confirm('清除呢部裝置上所有 FitBurn 本機資料（紀錄、設定、最愛、組合、提醒同 API Key）？雲端資料唔會刪。')) return;
           if(!confirm('真係清除？未匯出備份嘅本機紀錄會冇晒。')) return;
-          const keys=getStorageKeys();
-          [keys.P,keys.D,queueKey(),AI_CFG_KEYS.OR_KEY,AI_CFG_KEYS.PROVIDER,AI_CFG_KEYS.OR_MODEL,
-           AI_CFG_KEYS.OLLAMA_URL,AI_CFG_KEYS.OLLAMA_MODEL,'fitburn_reminders'].forEach(k=>{try{localStorage.removeItem(k);}catch{}});
+          Object.keys(localStorage).filter(k=>k.startsWith('fitburn_')||k.startsWith('fitburn-'))
+            .forEach(k=>{try{localStorage.removeItem(k);}catch{}});
           window.__fbClearUserExtras(); dirtyDates.clear();
           try{sessionStorage.removeItem('fitburn_selected_day');}catch{}
           $('openrouterKeyInput').value=''; $('day').value=getTodayStr();
           render(); alert('本機資料同 API Key 已清除。'); }
       });
+      ['eatOutDish','eatOutRice','eatOutOil','eatOutDrink'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('change',refreshTools); });
       const gymCheck=$('gymDoneCheck');
       if(gymCheck) gymCheck.addEventListener('change',()=>{
         const {days,date,record}=getDayRecord(); const plan=gymPlanForDate(date);
@@ -3141,6 +4054,7 @@
           }
           record.gymType=plan.type; record.gymDone=true;
         } else {
+          if(record.gymExerciseId&&window.__fbTombstone)window.__fbTombstone(record.gymExerciseId);
           record.exercises=record.exercises.filter(x=>x.clientId!==record.gymExerciseId);
           record.gymDone=false; record.gymExerciseId='';
         }
@@ -3159,10 +4073,29 @@
               `<button type="button" data-fuzzy="${i}" class="compact-btn rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 text-slate-100">${f.custom?'⭐':''}${esc(f.name)} ${Math.round(f.cal)}kcal</button>`).join('')
           : '<span>資料庫搵唔到，可手填後儲存為自訂食物。</span>';
       });
+
+      let sitBreakTimer=null, sitBreakElapsed=0, sitBreakRunning=false, sitBreakLast=0;
+      const renderSitBreak=()=>{ const box=$('sitBreakBox'); if(box) box.textContent=sitBreakState(2700,sitBreakElapsed,sitBreakRunning).text; };
+      const stopSitBreakTimer=()=>{ if(sitBreakTimer){clearInterval(sitBreakTimer); sitBreakTimer=null;} };
+      const tickSitBreak=()=>{ const now=Date.now(); if(sitBreakRunning&&sitBreakLast) sitBreakElapsed+=(now-sitBreakLast)/1000;
+        sitBreakLast=now; const st=sitBreakState(2700,sitBreakElapsed,sitBreakRunning);
+        if(st.done){ sitBreakRunning=false; stopSitBreakTimer();
+          try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch{}
+          popFloatBadge('🪑 起身行吓喇','#34d399',null); }
+        renderSitBreak(); };
+      document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return;
+        if(t.id==='sitBreakStartBtn'){ sitBreakElapsed=0; sitBreakRunning=true; sitBreakLast=Date.now();
+          stopSitBreakTimer(); sitBreakTimer=setInterval(tickSitBreak,1000); renderSitBreak(); }
+        else if(t.id==='sitBreakPauseBtn'){ if(sitBreakRunning){ tickSitBreak(); sitBreakRunning=false; stopSitBreakTimer(); }
+          else if(sitBreakElapsed<2700){ sitBreakRunning=true; sitBreakLast=Date.now();
+            stopSitBreakTimer(); sitBreakTimer=setInterval(tickSitBreak,1000); } renderSitBreak(); }
+        else if(t.id==='sitBreakResetBtn'){ sitBreakRunning=false; sitBreakElapsed=0; stopSitBreakTimer(); renderSitBreak(); }
+      });
       window.__fitburnTest = { weeklyReview, weeklyShareText, personalRecords, waterTargetMl, alcoholUnits,
         fuzzySearchFoods, suggestFoods, goalTargets, gymPlanForDate, moodSleepInsight, sanitizeCombo,
         comboTotals, expandCombo, sanitizeDayRecord, sanitizeProfile, sanitizeDaysMap, addDaysStr,
-        isValidDateStr, dayStats, foodCatalog };
+        weeklyDietScore, exerciseCalendar, recoveryInsight, portionScale, proteinGapPlan, workoutFuel, stepGoalLink, weekendPattern, PROTEIN_SOURCES, eatingOutEstimate, rpeLoad, weightPlateau, hydrationTarget, mealTiming, proteinPerMeal, restDayPlan, targetWeightCountdown, remainingBudgetPlan, consistency7, sleepDebt, foodDiversity, weeklyGoalProgress, overeatCompensation, recordCompleteness, tomorrowPlan,
+        postMealWalkPlan, adaptiveTdeeEstimate, indoorSwapPlan, proteinShoppingList, weeklyActivityMinutes, energyAvailability, waistHeightRatio, sitBreakState, macroSourceSplit, exerciseTypeSplit, sleepRegularity, dataQuality14, isValidDateStr, dayStats, foodCatalog, RESTAURANT_MEALS, linkedAdvice, weightForecast, trainingAdjustment };
 
       try { const hr=new Date().getHours(); $('mealType').value = hr<11?'早餐':hr<15?'午餐':hr<22?'晚餐':'點心'; } catch {}
       initDatabases();
@@ -3179,8 +4112,7 @@
 (function(){
   const $=id=>document.getElementById(id);
   const num=id=>parseFloat(($(id)?.textContent||'').replace(/[^0-9.\-]/g,''))||0;
-  function daysData(){try{if(window.__fitburnDays)return window.__fitburnDays();
-    let best={},bestN=-1;for(const k of Object.keys(localStorage)){if(k.startsWith('fitburn_days')){const v=JSON.parse(localStorage.getItem(k)||'{}');if(v&&typeof v==='object'&&Object.keys(v).length>bestN){best=v;bestN=Object.keys(v).length;}}}return best;}catch(e){}return{};}
+  function daysData(){try{return window.__fitburnDays?window.__fitburnDays():{};}catch(e){return{};}}
   function stats(){
     const days=daysData();let streak=0,totalBurnDays=0,records=0;
     const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -3225,7 +4157,7 @@
     setTimeout(refreshGame,120);setTimeout(refreshGame,600);
   });
   ['burn','intake','ringPct'].forEach(id=>{const el=$(id);if(!el)return;new MutationObserver(()=>{el.classList.remove('pop-anim');void el.offsetWidth;el.classList.add('pop-anim');refreshGame();}).observe(el,{childList:true,characterData:true,subtree:true});});
-  setInterval(refreshGame,3000);setTimeout(refreshGame,400);
+  setTimeout(refreshGame,400);
 })();
 </script>
 
