@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FitBurn HK">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23059669'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com/3.4.17 https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/; style-src 'unsafe-inline'; connect-src https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co https://openrouter.ai http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com; img-src data: blob:; font-src 'self'; worker-src 'none'; manifest-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com/3.4.17 https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/; style-src 'unsafe-inline'; connect-src https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co https://openrouter.ai http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com https://*.ts.net https://*.ts.net:*; img-src data: blob:; font-src 'self'; worker-src 'none'; manifest-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';">
   <title>FitBurn HK — 港式能量、睡眠步伐與運動飲食追蹤</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" referrerpolicy="no-referrer"></script>
@@ -1164,15 +1164,15 @@
           <!-- 模式 B：本地 Ollama / OpenAI 相容端點設定 -->
           <div id="panelAiOllama" class="hidden space-y-2">
             <div class="grid grid-cols-12 gap-2">
-              <label class="col-span-7 text-[10px] text-slate-400">API 端點網址（支援本機或 Tunnel）
-                <input id="ollamaUrlInput" type="text" value="http://localhost:11434/v1/chat/completions" placeholder="http://localhost:11434/v1/chat/completions" class="mt-0.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <label class="col-span-7 text-[10px] text-slate-400">API 端點網址（本機 / Tunnel / Tailscale）
+                <input id="ollamaUrlInput" type="text" value="http://localhost:11434/v1/chat/completions" placeholder="https://itroom.&lt;tailnet&gt;.ts.net 或 http://localhost:11434/v1/chat/completions" class="mt-0.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
               </label>
               <label class="col-span-5 text-[10px] text-slate-400">視覺模型名稱
                 <input id="ollamaModelInput" type="text" value="qwen2.5vl:7b" placeholder="qwen2.5vl:7b" class="mt-0.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-emerald-300 font-semibold focus:outline-none focus:border-emerald-500">
               </label>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] text-slate-400">請確認已啟動 <code class="text-emerald-400">OLLAMA_ORIGINS="*" ollama serve</code></span>
+              <span class="text-[10px] text-slate-400">請確認 <code class="text-emerald-400">OLLAMA_ORIGINS="*"</code>；Tailscale 用 <code class="text-emerald-400">tailscale serve --bg 11434</code> 開 HTTPS</span>
               <div class="flex gap-1.5 shrink-0">
                 <button type="button" id="testOllamaBtn" class="chip-pop rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 text-[11px] text-sky-300">測試連線</button>
                 <button type="button" id="saveOllamaBtn" class="chip-pop rounded-lg bg-emerald-700 hover:bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white">儲存</button>
@@ -3039,14 +3039,28 @@
           model: valid ? saved : 'openrouter/free'
         };
       };
+      const OLLAMA_URL_ERROR = '安全限制：端點網址僅支援 localhost、127.0.0.1、https://*.trycloudflare.com 或 Tailscale https://*.ts.net（唔接受 http://*.ts.net，請用 tailscale serve 開 HTTPS）';
       const isAllowedOllamaUrl = (rawUrl) => {
         try {
           const u = new URL(rawUrl);
           if (u.username || u.password) return false;
           if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
-          if (u.protocol === 'https:' && u.hostname.endsWith('.trycloudflare.com')) return true;
-          return false;
+          if (u.protocol !== 'https:') return false;
+          const label = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?';
+          return new RegExp(`^${label}(?:\\.${label})*\\.(?:trycloudflare\\.com|ts\\.net)$`).test(u.hostname);
         } catch { return false; }
+      };
+      const normalizeOllamaBaseUrl = (rawUrl) => String(rawUrl || '').trim()
+        .replace(/\/+$/, '')
+        .replace(/\/v1\/chat\/completions$/, '')
+        .replace(/\/v1$/, '');
+      const ollamaConnectionHint = (rawUrl) => {
+        try {
+          if (new URL(rawUrl).hostname.endsWith('.ts.net')) {
+            return '無法連線至 Tailscale Ollama。請確認：① 手機同電腦都連住 Tailscale；② 電腦已執行 tailscale serve --bg 11434 開 HTTPS；③ Ollama 已設定 OLLAMA_ORIGINS="*" 並重開。';
+          }
+        } catch {}
+        return '無法連線至本地 Ollama。請確認：① 已設定 OLLAMA_ORIGINS="*" 並重開 Ollama；② 本機用電腦 Chrome/Edge，手機用 Tailscale https://*.ts.net 端點。';
       };
       const getOllamaCfg = () => {
         const saved = (localStorage.getItem(AI_CFG_KEYS.OLLAMA_URL) || '').trim();
@@ -3067,7 +3081,7 @@
           const cfg = getOllamaCfg();
           $('ollamaUrlInput').value = cfg.url;
           $('ollamaModelInput').value = cfg.model;
-          $('aiFoodMsg').textContent = `🦙 目前使用本地引擎 (${cfg.model})，無需網路，適合電腦 Chrome/Edge 連線。`;
+          $('aiFoodMsg').textContent = `🦙 目前使用本地引擎 (${cfg.model})，支援本機、Tunnel 同 Tailscale 連線。`;
         } else {
           const cfg = getOpenRouterCfg();
           $('openrouterKeyInput').value = cfg.key;
@@ -3173,12 +3187,9 @@
 
       const callOllamaVision = async (cfg, prompt, dataUrl) => {
         if (!isAllowedOllamaUrl(cfg.url)) {
-          throw new Error('安全限制：僅允許連線至 localhost、127.0.0.1 或 https://*.trycloudflare.com 端點。');
+          throw new Error(OLLAMA_URL_ERROR);
         }
-        let endpoint = cfg.url;
-        if (!endpoint.endsWith('/chat/completions')) {
-          endpoint = endpoint.replace(/\/+$/, '') + '/v1/chat/completions';
-        }
+        const endpoint = normalizeOllamaBaseUrl(cfg.url) + '/v1/chat/completions';
         let res;
         try {
           res = await fetchTimeout(endpoint, {
@@ -3198,7 +3209,7 @@
           }, 60000);
         } catch (e) {
           if (e.message && e.message.includes('逾時')) throw e;
-          throw new Error('無法連線至本地 Ollama。請確認：① 已執行 setx OLLAMA_ORIGINS "*" 並重開 Ollama；② 使用電腦版 Chrome/Edge 開啟網頁。');
+          throw new Error(ollamaConnectionHint(cfg.url));
         }
         const payload = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(payload?.error?.message || `Ollama 錯誤 (${res.status})，請確認已下載模型 ${cfg.model}`);
@@ -3302,7 +3313,7 @@
       const getValidatedOllamaUrl = () => {
         const url = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
         if (!isAllowedOllamaUrl(url)) {
-          $('aiFoodMsg').textContent = '❌ 安全限制：端點網址僅支援 localhost、127.0.0.1 或 https://*.trycloudflare.com';
+          $('aiFoodMsg').textContent = '❌ ' + OLLAMA_URL_ERROR;
           return null;
         }
         return url;
@@ -3320,7 +3331,7 @@
       $('testOllamaBtn').onclick = async () => {
         const rawInputUrl = getValidatedOllamaUrl();
         if (!rawInputUrl) return;
-        const url = rawInputUrl.replace(/\/v1\/chat\/completions\/?$/, '');
+        const url = normalizeOllamaBaseUrl(rawInputUrl);
         $('aiFoodMsg').textContent = '⏳ 正在測試連線至本地 Ollama...';
         try {
           const res = await fetchTimeout(`${url}/api/tags`, {}, 10000);
@@ -3333,7 +3344,7 @@
             ? `✅ 連線成功！已偵測到視覺模型 ${targetModel}，可直接上載食物照片。`
             : `⚠️ 已連上 Ollama，但尚未找到 ${targetModel}（現有模型：${models.join(', ') || '無'}）。請在終端機執行 ollama pull ${targetModel}`;
         } catch {
-          $('aiFoodMsg').textContent = '❌ 連線失敗：請確認已執行 setx OLLAMA_ORIGINS "*" 並重開 Ollama，且使用電腦版 Chrome / Edge 開啟網頁。';
+          $('aiFoodMsg').textContent = '❌ 連線失敗：' + ollamaConnectionHint(rawInputUrl);
         }
       };
 
