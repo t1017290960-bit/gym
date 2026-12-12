@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FitBurn HK">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23059669'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com/3.4.17 https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/; style-src 'unsafe-inline'; connect-src https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co https://openrouter.ai http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com https://*.ts.net https://*.ts.net:*; img-src data: blob:; font-src 'self'; worker-src 'none'; manifest-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com/3.4.17 https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/; style-src 'unsafe-inline'; connect-src https://malzsozlmawfohsqpbro.supabase.co wss://malzsozlmawfohsqpbro.supabase.co http://localhost:11434 http://127.0.0.1:11434 https://*.trycloudflare.com https://*.ts.net https://*.ts.net:*; img-src data: blob:; font-src 'self'; worker-src 'none'; manifest-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';">
   <title>FitBurn HK — 港式能量、睡眠步伐與運動飲食追蹤</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" referrerpolicy="no-referrer"></script>
@@ -579,7 +579,7 @@
           <h3 class="font-bold text-white">匯出資料</h3>
           <button id="exportCsvBtn" class="w-full rounded-xl bg-amber-500 px-3 py-2 font-bold text-slate-950">匯出 CSV（飲食／運動／體重）</button>
           <p>JSON 備份喺「體態」設定入面。CSV 可用試算表開啟分析。</p>
-          <p class="text-amber-200">安全提示：OpenRouter API Key 只存喺呢部裝置瀏覽器 localStorage；共用裝置唔好儲存，登出會清除。唔好將 Key 分享俾人。</p>
+          <p class="text-amber-200">安全提示：AI 影相只連本地 Ollama；Tailscale 端點只俾自己 tailnet 裝置用，唔好公開分享。</p>
         </div>
       </div>
       <p class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">健康聲明：所有卡路里、消耗同營養數字都係估算，只供日常追蹤參考，唔係醫療或營養建議；如有健康問題請諮詢醫生或註冊營養師。</p>
@@ -829,7 +829,7 @@
             <p id="syncDetailText">載入中…</p>
             <p id="backupDetailText"></p>
             <p class="text-[11px] text-slate-400">離線或未登入時紀錄先存本機並排入佇列；登入同連線後自動同步。JSON 備份喺「⚙️ 體態」入面，CSV 喺上面摺疊區。匯出檔含健康數據，請妥善保管、唔好亂分享。</p>
-            <button type="button" id="clearAllLocalBtn" class="compact-btn rounded-lg bg-rose-950 border border-rose-800 px-3 py-1.5 font-bold text-rose-200">🗑️ 清除本機所有資料（連 API Key）</button>
+            <button type="button" id="clearAllLocalBtn" class="compact-btn rounded-lg bg-rose-950 border border-rose-800 px-3 py-1.5 font-bold text-rose-200">🗑️ 清除本機所有資料</button>
           </div>
         </details>
 
@@ -1079,7 +1079,7 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
         <div class="flex gap-2">
-          <button id="exportJson" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[11px] text-slate-300">匯出備份（唔含 API Key）</button>
+          <button id="exportJson" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[11px] text-slate-300">匯出備份</button>
           <label class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-[11px] text-slate-300 cursor-pointer">匯入還原<input id="importJson" type="file" accept=".json" class="hidden"></label>
         </div>
         <button id="saveProfile" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white">儲存並同步</button>
@@ -1131,38 +1131,10 @@
       </div>
 
       <div class="space-y-3">
-        <!-- AI 引擎雙模式切換（OpenRouter 雲端 / 本地 Ollama） -->
+        <!-- AI 引擎：只用本地 Ollama -->
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2.5">
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
-            <button type="button" id="tabAiCloud" class="rounded-md py-1.5 text-xs font-bold transition bg-amber-500 text-slate-950">☁️ OpenRouter（香港雲端）</button>
-            <button type="button" id="tabAiOllama" class="rounded-md py-1.5 text-xs font-bold transition text-slate-400 hover:text-white">🦙 本地 Ollama（離線）</button>
-          </div>
-
-          <!-- 模式 A：OpenRouter 雲端設定（支援香港免 VPN 直連） -->
-          <div id="panelAiCloud" class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="openrouterKeyInput" class="text-[11px] font-semibold text-amber-300">🔑 OpenRouter API Key（僅存於本機瀏覽器 localStorage）</label>
-              <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-400 hover:underline">管理金鑰 ↗</a>
-            </div>
-            <div class="flex gap-2">
-              <input id="openrouterKeyInput" type="password" placeholder="貼上 sk-or-v1-... 金鑰" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
-              <button type="button" id="saveOpenrouterBtn" class="chip-pop rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200">儲存</button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <label for="openrouterModelSelect" class="text-[10px] text-slate-400 shrink-0">雲端視覺模型：</label>
-              <select id="openrouterModelSelect" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] text-amber-200 focus:outline-none focus:border-amber-500">
-                <option value="openrouter/free">openrouter/free（自動免費視覺路由 · 推薦）</option>
-                <option value="nvidia/nemotron-3.5-super-vl:free">nvidia/nemotron-3.5-super-vl:free（免費 Nemotron 3.5 視覺）</option>
-                <option value="nvidia/nemotron-3-nano-omni:free">nvidia/nemotron-3-nano-omni:free（免費 Nemotron 3 Omni）</option>
-                <option value="nvidia/nemotron-nano-12b-v2-vl:free">nvidia/nemotron-nano-12b-v2-vl:free（免費 Nemotron 12B 視覺）</option>
-                <option value="qwen/qwen2.5-vl-72b-instruct">qwen/qwen2.5-vl-72b-instruct（付費通義視覺 · 支援香港）</option>
-                <option value="qwen/qwen-vl-plus">qwen/qwen-vl-plus（付費高性價比 · 支援香港）</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- 模式 B：本地 Ollama / OpenAI 相容端點設定 -->
-          <div id="panelAiOllama" class="hidden space-y-2">
+          <div class="rounded-md py-1.5 text-xs font-bold text-center bg-emerald-500 text-slate-950">🦙 本地 Ollama</div>
+          <div id="panelAiOllama" class="space-y-2">
             <div class="grid grid-cols-12 gap-2">
               <label class="col-span-7 text-[10px] text-slate-400">API 端點網址（本機 / Tunnel / Tailscale）
                 <input id="ollamaUrlInput" type="text" value="http://localhost:11434/v1/chat/completions" placeholder="https://itroom.&lt;tailnet&gt;.ts.net 或 http://localhost:11434/v1/chat/completions" class="mt-0.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
@@ -2862,13 +2834,12 @@
         [keys.P, keys.D, queueKey(), ...Object.values(AI_CFG_KEYS), 'fitburn_reminders'].forEach(k => { try { localStorage.removeItem(k); } catch {} });
         try { sessionStorage.removeItem('fitburn_selected_day'); } catch {}
         if (window.__fbClearUserExtras) window.__fbClearUserExtras();
-        $('openrouterKeyInput').value = '';
         dirtyDates.clear();
         try { if (sb) await sb.auth.signOut(); } catch {}
         currentUser = null; loadQueue();
         updateAuthUI();
         render();
-        $('sbModalMsg').textContent = '已安全登出並清除本機健康快取與 API 金鑰。';
+        $('sbModalMsg').textContent = '已安全登出並清除本機健康快取。';
       };
 
       // 30 天增量節流同步：明確欄位查詢 + limit(300) + 僅 upsert 近期變動資料，大幅減少共用資料庫 Egress 與 RAM 負擔
@@ -3022,23 +2993,14 @@
 
       $('sync').onclick = () => syncSb('pull', false);
 
-      // === AI 影相食物辨識與卡路里估算模組（支援 OpenRouter 香港雲端 + 本地 Ollama 雙引擎） ===
+      // === AI 影相食物辨識與卡路里估算模組（只用本地 Ollama） ===
       const AI_CFG_KEYS = {
-        PROVIDER: 'fitburn_ai_provider',
-        OR_KEY: 'fitburn_openrouter_api_key',
-        OR_MODEL: 'fitburn_openrouter_model',
         OLLAMA_URL: 'fitburn_ollama_url',
         OLLAMA_MODEL: 'fitburn_ollama_model'
       };
-      const getAiProvider = () => localStorage.getItem(AI_CFG_KEYS.PROVIDER) || 'openrouter';
-      const getOpenRouterCfg = () => {
-        const saved = (localStorage.getItem(AI_CFG_KEYS.OR_MODEL) || '').trim();
-        const valid = [...$('openrouterModelSelect').options].some(o => o.value === saved);
-        return {
-          key: (localStorage.getItem(AI_CFG_KEYS.OR_KEY) || '').trim(),
-          model: valid ? saved : 'openrouter/free'
-        };
-      };
+      // 清除舊版雲端 AI 本機設定（包括舊金鑰），唔再保留
+      ['fitburn_ai_provider', 'fitburn_' + 'open' + 'router_api_key', 'fitburn_' + 'open' + 'router_model']
+        .forEach(k => { try { localStorage.removeItem(k); } catch {} });
       const OLLAMA_URL_ERROR = '安全限制：端點網址僅支援 localhost、127.0.0.1、https://*.trycloudflare.com 或 Tailscale https://*.ts.net（唔接受 http://*.ts.net，請用 tailscale serve 開 HTTPS）';
       const isAllowedOllamaUrl = (rawUrl) => {
         try {
@@ -3070,28 +3032,11 @@
         };
       };
 
-      const switchAiTab = (provider) => {
-        const isOllama = provider === 'ollama';
-        localStorage.setItem(AI_CFG_KEYS.PROVIDER, isOllama ? 'ollama' : 'openrouter');
-        $('tabAiCloud').className = `rounded-md py-1.5 text-xs font-bold transition ${!isOllama ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
-        $('tabAiOllama').className = `rounded-md py-1.5 text-xs font-bold transition ${isOllama ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
-        $('panelAiCloud').classList.toggle('hidden', isOllama);
-        $('panelAiOllama').classList.toggle('hidden', !isOllama);
-        if (isOllama) {
-          const cfg = getOllamaCfg();
-          $('ollamaUrlInput').value = cfg.url;
-          $('ollamaModelInput').value = cfg.model;
-          $('aiFoodMsg').textContent = `🦙 目前使用本地引擎 (${cfg.model})，支援本機、Tunnel 同 Tailscale 連線。`;
-        } else {
-          const cfg = getOpenRouterCfg();
-          $('openrouterKeyInput').value = cfg.key;
-          if ([...$('openrouterModelSelect').options].some(o => o.value === cfg.model)) {
-            $('openrouterModelSelect').value = cfg.model;
-          }
-          $('aiFoodMsg').textContent = cfg.key
-            ? `☁️ 已就緒（OpenRouter · ${cfg.model}），香港免 VPN，手機與電腦皆可直接拍照辨識！`
-            : '提示：請貼上 OpenRouter API Key（sk-or-v1-...），或切換至「本地 Ollama」。';
-        }
+      const initAiOllamaPanel = () => {
+        const cfg = getOllamaCfg();
+        $('ollamaUrlInput').value = cfg.url;
+        $('ollamaModelInput').value = cfg.model;
+        $('aiFoodMsg').textContent = `🦙 目前使用本地 Ollama (${cfg.model})，支援本機、Tunnel 同 Tailscale 連線。`;
       };
 
       const compressImageToBase64 = (file, maxDim = 896, quality = 0.82) => new Promise((resolve, reject) => {
@@ -3133,58 +3078,6 @@
         catch (e) { if (e.name === 'AbortError') throw new Error('AI 回應逾時，請稍後再試或換模型'); throw e; }
         finally { clearTimeout(t); }
       };
-      const callOpenRouterVision = async (cfg, prompt, dataUrl) => {
-        const freePool = [
-          'openrouter/free',
-          'nvidia/nemotron-3.5-super-vl:free',
-          'nvidia/nemotron-3-nano-omni:free',
-          'nvidia/nemotron-nano-12b-v2-vl:free'
-        ];
-        const fallbackModels = freePool.includes(cfg.model)
-          ? [cfg.model, ...freePool.filter(m => m !== cfg.model)]
-          : [cfg.model];
-        const errors = [];
-        for (const modelId of fallbackModels) {
-          try {
-            const res = await fetchTimeout('https://openrouter.ai/api/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${cfg.key}`,
-                'HTTP-Referer': window.location.origin || 'https://fitburn-hk.app',
-                'X-Title': 'FitBurn HK'
-              },
-              body: JSON.stringify({
-                model: modelId,
-                temperature: 0.2,
-                max_tokens: 4096,
-                messages: [{
-                  role: 'user',
-                  content: [
-                    { type: 'text', text: prompt },
-                    { type: 'image_url', image_url: { url: dataUrl } }
-                  ]
-                }]
-              })
-            }, 45000);
-            const payload = await res.json().catch(() => ({}));
-            const msgContent = payload?.choices?.[0]?.message?.content;
-            if (res.ok && msgContent && /\{[\s\S]*\}/.test(msgContent)) {
-              return { text: msgContent, usedModel: payload.model || modelId };
-            }
-            if (res.status === 401) throw new Error('OpenRouter API Key 無效或已過期，請重新產生並儲存。');
-            const rawDetail = res.ok
-              ? '模型思考過長未輸出 JSON'
-              : (payload?.error?.metadata?.raw || payload?.error?.message || `HTTP ${res.status}`);
-            errors.push(`[${modelId}] ${rawDetail}`);
-          } catch (netErr) {
-            if (netErr.message.includes('API Key 無效')) throw netErr;
-            errors.push(`[${modelId}] ${netErr.message}`);
-          }
-        }
-        throw new Error(errors[0] || '目前免費視覺節點繁忙，請稍後再試或切換「本地 Ollama」');
-      };
-
       const callOllamaVision = async (cfg, prompt, dataUrl) => {
         if (!isAllowedOllamaUrl(cfg.url)) {
           throw new Error(OLLAMA_URL_ERROR);
@@ -3220,20 +3113,10 @@
       let aiBasePortion = null;
       const analyzeFoodPhoto = async (file) => {
         if (!file || aiBusy) return;
-        if (!navigator.onLine && getAiProvider() !== 'ollama') { $('aiFoodMsg').textContent = '📴 離線中：雲端 AI 用唔到，可先手動記錄或切換本地 Ollama。'; return; }
         if (!/^image\//.test(file.type || '')) { $('aiFoodMsg').textContent = '⚠️ 只接受圖片檔案。'; return; }
         if (file.size > 15 * 1024 * 1024) { $('aiFoodMsg').textContent = '⚠️ 圖片太大（上限 15MB），請揀細啲嘅相。'; return; }
         aiBusy = true;
-        const provider = getAiProvider();
-        const orCfg = getOpenRouterCfg();
         const ollamaCfg = getOllamaCfg();
-
-        if (provider !== 'ollama' && !orCfg.key) {
-          aiBusy = false;
-          $('aiFoodMsg').textContent = '⚠️ 請先貼上並儲存 OpenRouter API Key，或切換至「本地 Ollama」。';
-          $('openrouterKeyInput').focus();
-          return;
-        }
 
         $('aiFoodMsg').textContent = '';
         $('aiResultCard').classList.add('hidden');
@@ -3244,9 +3127,7 @@
           $('aiScanOverlay').classList.remove('hidden');
 
           const prompt = buildFoodVisionPrompt();
-          const { text: rawText, usedModel } = provider === 'ollama'
-            ? await callOllamaVision(ollamaCfg, prompt, dataUrl)
-            : await callOpenRouterVision(orCfg, prompt, dataUrl);
+          const { text: rawText, usedModel } = await callOllamaVision(ollamaCfg, prompt, dataUrl);
 
           const jsonMatch = rawText.match(/\{[\s\S]*\}/);
           if (!jsonMatch) throw new Error('模型未回傳有效 JSON 數據，請更換視覺模型後重試');
@@ -3270,7 +3151,7 @@
             b.className=`compact-btn rounded-full border px-2.5 py-1 font-bold ${on?'bg-emerald-600 border-emerald-400 text-white':'bg-slate-800 border-slate-600 text-white'}`; });
           const _cb=$('aiConfirmCheck'); if(_cb) _cb.checked=false;
           $('aiResultCard').classList.remove('hidden');
-          $('aiFoodMsg').textContent = `✅ 辨識完成（引擎：${provider === 'ollama' ? `本地 ${usedModel}` : `OpenRouter · ${usedModel}`}）`;
+          $('aiFoodMsg').textContent = `✅ 辨識完成（引擎：本地 Ollama · ${usedModel}）`;
         } catch (err) {
           $('aiFoodMsg').textContent = `❌ ${err.message}`;
         } finally {
@@ -3279,36 +3160,12 @@
         }
       };
 
-      $('tabAiCloud').onclick = () => switchAiTab('openrouter');
-      $('tabAiOllama').onclick = () => switchAiTab('ollama');
-
       $('openAiFoodModal').onclick = () => {
         $('aiResMeal').value = $('mealType').value;
-        switchAiTab(getAiProvider());
+        initAiOllamaPanel();
         $('aiFoodModal').classList.replace('hidden', 'flex');
       };
       $('closeAiFoodModal').onclick = () => $('aiFoodModal').classList.replace('flex', 'hidden');
-
-      $('saveOpenrouterBtn').onclick = () => {
-        const k = $('openrouterKeyInput').value.trim();
-        const m = $('openrouterModelSelect').value;
-        if (!k) {
-          localStorage.removeItem(AI_CFG_KEYS.OR_KEY);
-          $('aiFoodMsg').textContent = '已清除 OpenRouter API Key。';
-          return;
-        }
-        if (!/^sk-or-v1-[a-zA-Z0-9_-]{20,}$/.test(k)) {
-          $('aiFoodMsg').textContent = '⚠️ 金鑰格式不符（應以 sk-or-v1- 開頭），請檢查是否複製完整或含多餘空白。';
-          return;
-        }
-        localStorage.setItem(AI_CFG_KEYS.OR_KEY, k);
-        localStorage.setItem(AI_CFG_KEYS.OR_MODEL, m);
-        $('aiFoodMsg').textContent = `✅ 已儲存 OpenRouter 設定（模型：${m}）！`;
-      };
-      $('openrouterModelSelect').onchange = () => {
-        localStorage.setItem(AI_CFG_KEYS.OR_MODEL, $('openrouterModelSelect').value);
-        $('aiFoodMsg').textContent = `✅ 已切換雲端模型為：${$('openrouterModelSelect').value}`;
-      };
 
       const getValidatedOllamaUrl = () => {
         const url = $('ollamaUrlInput').value.trim() || 'http://localhost:11434/v1/chat/completions';
@@ -3735,13 +3592,10 @@
           if((parseFloat($('aiResKcal').value)||0)>3000)msg='AI 估計超過 3,000 kcal，確定入帳？';}
         if(msg&&!confirm(msg)){e.preventDefault();e.stopImmediatePropagation();}
       }, true);
-      // AI 確認勾選 + API Key 警告
+      // AI 確認勾選
       const aiNote=$('aiResNote');
       if(aiNote&&!$('aiConfirmCheck')){const lab=document.createElement('label');lab.className='flex gap-2 text-xs text-slate-200';
         lab.innerHTML='<input id="aiConfirmCheck" type="checkbox" class="w-5 h-5"> 我已核對食物、份量同營養估計，確認入帳'; aiNote.after(lab);}
-      const keyInput=$('openrouterKeyInput');
-      if(keyInput&&!$('apiKeyWarn')){const p=document.createElement('p');p.id='apiKeyWarn';p.className='text-[11px] text-amber-300';
-        p.textContent='警告：API Key 只存本機 localStorage，共用裝置唔好儲存；任何用到呢部裝置瀏覽器嘅人都可能讀到。'; keyInput.closest('div')?.after(p);}
       // 提醒檢查（只喺頁面開啟時）
       const remindLabels={breakfast:'早餐記錄提醒',lunch:'午餐記錄提醒',dinner:'晚餐記錄提醒',water:'飲水提醒',sleep:'睡眠記錄提醒',weight:'磅重提醒'};
       setInterval(()=>{try{const cfg=JSON.parse(localStorage.getItem('fitburn_reminders')||'{}');const now=new Date();
@@ -3784,7 +3638,7 @@
         safeSet(tombKey(), JSON.stringify([...t].slice(-300))); };
       window.__fbClearTombstones = () => { try { localStorage.removeItem(tombKey()); } catch {} };
       window.__fbMarkBackup = () => { safeSet(backupKey(), getTodayStr()); refreshTools(); };
-      window.__fbExtras = () => ({ favorites: getFavs(), customFoods: getCustomFoods(), combos: getCombos() }); // 絕不包含 API Key
+      window.__fbExtras = () => ({ favorites: getFavs(), customFoods: getCustomFoods(), combos: getCombos() });
       window.__fbImportExtras = ex => { if (!ex || typeof ex !== 'object') return;
         if (Array.isArray(ex.favorites)) saveFavs(ex.favorites.slice(0,30));
         if (Array.isArray(ex.customFoods)) saveCustomFoods(ex.customFoods);
@@ -4044,14 +3898,14 @@
           if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(()=>prompt('複製以下文字：',text));
           else prompt('複製以下文字：',text); }
         else if(t.id==='clearAllLocalBtn'){
-          if(!confirm('清除呢部裝置上所有 FitBurn 本機資料（紀錄、設定、最愛、組合、提醒同 API Key）？雲端資料唔會刪。')) return;
+          if(!confirm('清除呢部裝置上所有 FitBurn 本機資料（紀錄、設定、最愛、組合、提醒）？雲端資料唔會刪。')) return;
           if(!confirm('真係清除？未匯出備份嘅本機紀錄會冇晒。')) return;
           Object.keys(localStorage).filter(k=>k.startsWith('fitburn_')||k.startsWith('fitburn-'))
             .forEach(k=>{try{localStorage.removeItem(k);}catch{}});
           window.__fbClearUserExtras(); dirtyDates.clear();
           try{sessionStorage.removeItem('fitburn_selected_day');}catch{}
-          $('openrouterKeyInput').value=''; $('day').value=getTodayStr();
-          render(); alert('本機資料同 API Key 已清除。'); }
+          $('day').value=getTodayStr();
+          render(); alert('本機資料已清除。'); }
       });
       ['eatOutDish','eatOutRice','eatOutOil','eatOutDrink'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('change',refreshTools); });
       const gymCheck=$('gymDoneCheck');
