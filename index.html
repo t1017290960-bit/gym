@@ -545,7 +545,7 @@
       </summary>
       <div class="space-y-3 pt-3">
       <details class="text-xs text-slate-300"><summary class="cursor-pointer text-slate-400">消耗點計？</summary>
-      <p class="leading-relaxed pt-1">基準消耗 = BMR × 1.2（已含基本日常活動、首 2,000 步與平均食物產熱 TEF）；總消耗 = 基準 + 運動淨消耗 (MET−1) + 超出首 2,000 步的步數 + NEAT 淨消耗。TEF 只作參考，唔重複加入。運動目標只計運動淨消耗。</p></details>
+      <p class="leading-relaxed pt-1">基準消耗 = BMR × 1.2（已含基本日常活動、首 2,000 步與平均食物產熱 TEF）；總消耗 = 基準 + 運動淨消耗 (MET−1) + 超出首 2,000 步的步數 + NEAT 淨消耗。TEF 只作參考，唔重複加入。運動目標只計運動淨消耗。力量訓練按組數×次數×重量估算：每下約 3 秒加組間休息估時間，休息半計，再按負重相對體重微調強度；總訓練量 = 組數×次數×重量。只係估算，唔係精確量度。</p></details>
       <div class="flex flex-wrap items-center gap-2">
         <label class="text-xs text-slate-300 flex items-center gap-1.5">今日體重 <input id="weightToday" type="number" min="30" max="250" step="0.1" placeholder="74.8" class="w-24 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-white"> kg</label>
         <button id="saveWeightBtn" class="compact-btn rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1 text-xs font-bold text-white">儲存</button>
@@ -849,8 +849,9 @@
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="chip-pop quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="快走" data-met="4.5" data-dur="30">🚶 快走 30m</button>
           <button type="button" class="chip-pop quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="慢跑" data-met="8.5" data-dur="30">🏃 慢跑 30m</button>
-          <button type="button" class="chip-pop quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="槓鈴深蹲" data-met="7.0" data-dur="40">🏋️ 深蹲 40m</button>
-          <button type="button" class="chip-pop quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="啞鈴二頭彎舉" data-met="4.5" data-dur="25">💪 手臂 25m</button>
+          <button type="button" class="chip-pop quick-gym rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="槓鈴深蹲" data-met="7.0" data-sets="4" data-reps="8">🏋️ 深蹲 4×8</button>
+          <button type="button" class="chip-pop quick-gym rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="平板槓鈴臥推" data-met="6.0" data-sets="4" data-reps="8">🔥 臥推 4×8</button>
+          <button type="button" class="chip-pop quick-gym rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="啞鈴二頭彎舉" data-met="4.5" data-sets="3" data-reps="12">💪 彎舉 3×12</button>
           <button type="button" class="chip-pop quick-ex rounded-lg bg-slate-800/90 hover:bg-emerald-950/80 border border-slate-700/80 px-2.5 py-1 text-[11px] text-slate-300" data-name="行山／登山" data-met="6.5" data-dur="60">⛰️ 行山 60m</button>
         </div>
 
@@ -859,8 +860,16 @@
           <input id="exerciseName" list="exerciseSuggestions" maxlength="60" placeholder="搜尋動作（如：彎舉、深蹲、行山）" class="col-span-6 rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 text-xs">
           <datalist id="exerciseSuggestions"></datalist>
           <input id="met" type="number" min="1" max="20" step="0.5" value="5" placeholder="MET" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
-          <input id="duration" type="number" min="1" max="600" value="30" placeholder="分鐘" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
+          <input id="duration" type="number" min="1" max="600" value="30" placeholder="分鐘" title="分鐘（力量動作可留空，自動按組數次數休息估算）" class="col-span-3 rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-2 text-xs text-center">
         </div>
+        <div id="strengthPanel" class="hidden grid-cols-4 gap-2">
+          <label class="text-[10px] text-slate-400">組數<input id="exSets" type="number" min="1" max="50" step="1" value="4" class="mt-0.5 w-full rounded-xl bg-slate-900 border border-slate-700/80 px-1 py-2 text-xs text-center text-white"></label>
+          <label class="text-[10px] text-slate-400"><span id="exRepsLabel">每組次數</span><input id="exReps" type="number" min="1" max="500" step="1" value="10" class="mt-0.5 w-full rounded-xl bg-slate-900 border border-slate-700/80 px-1 py-2 text-xs text-center text-white"></label>
+          <label class="text-[10px] text-slate-400">重量 kg<input id="exLoad" type="number" min="0" max="1000" step="0.5" placeholder="自重填 0" class="mt-0.5 w-full rounded-xl bg-slate-900 border border-slate-700/80 px-1 py-2 text-xs text-center text-white"></label>
+          <label class="text-[10px] text-slate-400">休息秒<input id="exRest" type="number" min="0" max="600" step="15" value="90" class="mt-0.5 w-full rounded-xl bg-slate-900 border border-slate-700/80 px-1 py-2 text-xs text-center text-white"></label>
+          <p class="col-span-4 text-[10px] text-slate-500">重量填總重量（啞鈴填一對總重）；自重動作填額外負重，冇就填 0。分鐘留空會自動估算。</p>
+        </div>
+        <div id="strengthEstimate" class="hidden text-[11px] font-semibold text-emerald-300"></div>
 
         <button id="addExercise" class="chip-pop w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 text-xs font-bold text-white">＋ 加入運動紀錄</button>
         <div id="exCategoryBar" class="flex flex-wrap gap-1 pt-1 border-t border-slate-800/80"></div>
@@ -1345,14 +1354,17 @@
       ];
 
       const EX_DB = {
-        '💪 手臂訓練': [['槓鈴二頭彎舉',4.8],['啞鈴二頭彎舉',4.5],['啞鈴槌式彎舉',4.5],['滑輪繩索彎舉',4.3],['窄距槓鈴臥推',6.0],['仰臥三頭臂屈伸',4.8],['繩索三頭下壓',4.3],['板凳臂屈伸',5.0],['啞鈴農夫走路',6.5]],
-        '🔥 胸部訓練': [['平板槓鈴臥推',6.0],['平板啞鈴臥推',5.8],['上斜槓鈴臥推',6.0],['蝴蝶機夾胸飛鳥',4.8],['雙槓撐體',6.5],['標準伏地挺身',5.5],['鑽石伏地挺身',6.0]],
-        '🦅 背部訓練': [['正手引體向上',7.5],['反手引體向上',7.5],['寬握高位下拉',6.0],['俯身槓鈴划船',6.5],['單臂啞鈴划船',6.0],['坐姿滑輪划船',5.5],['T槓划船',6.5]],
-        '🦵 腿臀訓練': [['槓鈴深蹲',7.0],['前蹲舉',7.2],['高腳杯深蹲',6.2],['腿推機 Leg Press',6.0],['傳統硬舉',7.5],['羅馬尼亞硬舉',6.8],['保加利亞分腿蹲',6.5],['行走弓箭步',6.5],['槓鈴臀推',6.0],['坐姿腿屈伸',4.8]],
-        '🛡️ 肩部核心': [['站姿槓鈴肩推',6.0],['坐姿啞鈴肩推',5.5],['啞鈴側平舉',4.5],['俯身反向飛鳥',4.5],['繩索面拉 Face Pull',4.5],['壺鈴擺盪',8.0],['懸垂舉腿',5.0],['健腹輪',5.5],['平板支撐 Plank',4.5],['登山者式',7.5]],
+        '🔥 胸部訓練': [['平板槓鈴臥推',6.0],['平板啞鈴臥推',5.8],['上斜槓鈴臥推',6.0],['上斜啞鈴臥推',5.8],['下斜槓鈴臥推',6.0],['史密斯臥推',5.8],['器械推胸',5.5],['蝴蝶機夾胸飛鳥',4.8],['啞鈴飛鳥',4.8],['繩索夾胸',4.8],['雙槓撐體',6.5,1],['標準伏地挺身',5.5,0.65],['鑽石伏地挺身',6.0,0.65],['上斜伏地挺身',5.0,0.5]],
+        '🦅 背部訓練': [['正手引體向上',7.5,1],['反手引體向上',7.5,1],['輔助引體向上',6.0,0.7],['寬握高位下拉',6.0],['窄握高位下拉',5.8],['俯身槓鈴划船',6.5],['單臂啞鈴划船',6.0],['坐姿滑輪划船',5.5],['T槓划船',6.5],['胸托划船',5.8],['器械划船',5.5],['直臂下壓',4.8],['反向划船',5.5,0.6],['山羊挺身',5.0,0.5]],
+        '🦵 腿臀訓練': [['槓鈴深蹲',7.0],['前蹲舉',7.2],['高腳杯深蹲',6.2],['史密斯深蹲',6.5],['腿推機 Leg Press',6.0],['哈克深蹲',6.5],['傳統硬舉',7.5],['羅馬尼亞硬舉',6.8],['相撲硬舉',7.2],['保加利亞分腿蹲',6.5],['行走弓箭步',6.5],['原地弓步',6.2],['槓鈴臀推',6.0],['坐姿腿屈伸',4.8],['俯臥腿彎舉',4.8],['坐姿腿彎舉',4.8],['髖外展',4.5],['髖內收',4.5],['站姿提踵',4.5],['坐姿提踵',4.3],['啞鈴提踵',4.5]],
+        '🛡️ 肩部訓練': [['站姿槓鈴肩推',6.0],['坐姿啞鈴肩推',5.5],['器械肩推',5.3],['阿諾肩推',5.5],['啞鈴側平舉',4.5],['繩索側平舉',4.5],['啞鈴前平舉',4.3],['俯身反向飛鳥',4.5],['繩索面拉 Face Pull',4.5],['槓鈴聳肩',4.8],['啞鈴聳肩',4.8]],
+        '💪 手臂訓練': [['槓鈴二頭彎舉',4.8],['啞鈴二頭彎舉',4.5],['啞鈴槌式彎舉',4.5],['滑輪繩索彎舉',4.3],['牧師椅彎舉',4.5],['集中彎舉',4.3],['窄距槓鈴臥推',6.0],['仰臥三頭臂屈伸',4.8],['繩索三頭下壓',4.3],['過頭繩索臂屈伸',4.5],['啞鈴頸後臂屈伸',4.5],['板凳臂屈伸',5.0,0.6],['啞鈴農夫走路',6.5]],
+        '🧱 核心訓練': [['捲腹',4.5,0.3],['反向捲腹',4.8,0.35],['俄羅斯轉體',5.0,0.3],['懸垂舉腿',5.0,0.5],['仰臥舉腿',4.8,0.4],['繩索捲腹',5.0],['健腹輪',5.5,0.5],['平板支撐 Plank',4.5,0.6],['側平板支撐',4.3,0.5],['登山者式',7.5,0.6],['死蟲式',4.0,0.3],['鳥狗式',4.0,0.3],['壺鈴擺盪',8.0]],
         '🏃 心肺有氧': [['慢速散步',2.8],['快走',4.5],['坡度快走',6.0],['超慢跑',6.5],['慢跑',8.5],['中高強度跑步',9.8],['間歇衝刺跑',11.5],['飛輪單車(中)',7.5],['飛輪單車(高)',10.0],['爬樓梯/登階機',8.8],['划船機',7.0],['跳繩',10.0],['游泳(自由式)',8.3],['HIIT間歇訓練',8.5],['波比跳',9.5]],
         '🏸 球類行山': [['羽毛球',5.5],['籃球全場',8.0],['籃球半場練投',5.5],['足球比賽',8.5],['網球單打',8.0],['乒乓球',4.0],['拳擊打沙包',7.8],['行山／登山',6.5],['陡坡負重行山',7.8],['室內抱石攀岩',6.5],['瑜伽／伸展',3.0]]
       };
+      const STRENGTH_CATS = new Set(['🔥 胸部訓練','🦅 背部訓練','🦵 腿臀訓練','🛡️ 肩部訓練','💪 手臂訓練','🧱 核心訓練','🛡️ 肩部核心']);
+      const TIMED_EX = new Set(['平板支撐 Plank','側平板支撐']);
 
       const FOOD_DB = {
         '🍢 香港街頭掃街小食': [
@@ -1403,14 +1415,16 @@
       };
 
       const exCatMap = new Map();
+      const exMetaMap = new Map();
       const foodLookup = new Map();
 
       const initDatabases = () => {
         $('neatChoice').innerHTML = NEAT_DB.map(([n, m]) => `<option value="${esc(n)}" data-met="${m}">${esc(n)} (MET ${m})</option>`).join('');
         $('exerciseChoice').innerHTML = '<option value="">選擇分類運動項目（涵蓋重訓、有氧與行山球類）</option>' +
           Object.entries(EX_DB).map(([cat, list]) => `<optgroup label="${esc(cat)}">${
-            list.map(([n, m]) => {
+            list.map(([n, m, bw]) => {
               exCatMap.set(n, cat);
+              exMetaMap.set(n, { cat, met: m, bwFactor: bw || 0, strength: STRENGTH_CATS.has(cat), timed: TIMED_EX.has(n) });
               $('exerciseSuggestions').insertAdjacentHTML('beforeend', `<option value="${esc(n)}">`);
               return `<option value="${esc(n)}" data-met="${m}">${esc(n)} (MET ${m})</option>`;
             }).join('')
@@ -1463,6 +1477,14 @@
             category: cleanStr(x?.category, 30),
             met: clampNum(x?.met, 0.5, 25, 4),
             duration: clampNum(x?.duration, 1, 600, 30),
+            sets: Math.round(clampNum(x?.sets, 0, 50, 0)),
+            reps: Math.round(clampNum(x?.reps, 0, 500, 0)),
+            loadKg: clampNum(x?.loadKg, 0, 1000, 0),
+            restSec: x?.restSec === undefined ? 90 : Math.round(clampNum(x.restSec, 0, 600, 90)),
+            volumeKg: Math.min(500000, Math.round(clampNum(x?.sets, 0, 50, 0)) * Math.round(clampNum(x?.reps, 0, 500, 0)) * clampNum(x?.loadKg, 0, 1000, 0)),
+            bwFactor: clampNum(x?.bwFactor, 0, 1.5, 0),
+            timed: x?.timed === true,
+            durationManual: x?.durationManual === true,
             kcal: clampNum(x?.kcal, 0, 10000, 0), time: /^\d{2}:\d{2}$/.test(x?.time||'') ? x.time : ''
           })) : [],
           foods: Array.isArray(r.foods) ? r.foods.slice(0, 150).map(x => ({
@@ -1534,10 +1556,11 @@
         if (exCatMap.has(item.name)) return exCatMap.get(item.name);
         const n = item.name || '';
         if (/彎舉|三頭|二頭|農夫/.test(n)) return '💪 手臂訓練';
-        if (/臥推|夾胸|伏地挺身|雙槓/.test(n)) return '🔥 胸部訓練';
-        if (/引體|下拉|划船/.test(n)) return '🦅 背部訓練';
-        if (/深蹲|硬舉|腿|臀|弓箭步/.test(n)) return '🦵 腿臀訓練';
-        if (/肩推|側平舉|面拉|壺鈴|腹|平板/.test(n)) return '🛡️ 肩部核心';
+        if (/臥推|夾胸|飛鳥|推胸|伏地挺身|掌上壓|雙槓/.test(n)) return '🔥 胸部訓練';
+        if (/引體|下拉|划船|直臂下壓|山羊挺身/.test(n)) return '🦅 背部訓練';
+        if (/深蹲|硬舉|硬拉|腿|臀|弓步|弓箭步|提踵/.test(n)) return '🦵 腿臀訓練';
+        if (/捲腹|舉腿|平板支撐|健腹|登山者|死蟲|鳥狗|俄羅斯轉體|壺鈴/.test(n)) return '🧱 核心訓練';
+        if (/肩推|側平舉|前平舉|反向飛鳥|面拉|聳肩/.test(n)) return '🛡️ 肩部訓練';
         if (/跑|走|單車|飛輪|游泳|跳繩|HIIT|樓梯/.test(n)) return '🏃 心肺有氧';
         return '🏸 球類行山';
       };
@@ -1643,9 +1666,38 @@
       const waterTargetMl = (weightKg, mlPerKg = 35) => Math.round(clampNum(weightKg,30,250,74.8) * clampNum(mlPerKg,20,50,35));
       const alcoholUnits = (volumeMl, abvPct) => Math.round((clampNum(volumeMl,0,5000,0) * clampNum(abvPct,0,100,0) / 100 / 10) * 10) / 10;
       const netBurn = netMetKcal; // 同一公式，唔重複維護
+      // 力量訓練估算（唔係精確量度）：每下約 3 秒（平板等計時動作 reps 係秒數），
+      // 估算時間 = 動作時間 + 組間休息；消耗用淨 MET (MET-1)，休息只半計，
+      // 再按有效負重（外加重 + 自重比例）相對體重微調強度，負重愈大消耗愈多。
+      const strengthEstimate = (x, w) => {
+        const sets = Math.round(clampNum(x?.sets, 0, 50, 0)), reps = Math.round(clampNum(x?.reps, 0, 500, 0));
+        if (!sets || !reps) return null;
+        const loadKg = clampNum(x?.loadKg, 0, 1000, 0);
+        const restSec = x?.restSec === undefined ? 90 : clampNum(x.restSec, 0, 600, 90);
+        const bwFactor = clampNum(x?.bwFactor, 0, 1.5, 0), timed = x?.timed === true;
+        const weight = parseFloat(w) || 74.8;
+        const totalReps = sets * reps, volumeKg = totalReps * loadKg;
+        const workSec = timed ? sets * reps : totalReps * 3;
+        const restTotalSec = Math.max(0, sets - 1) * restSec;
+        const estMin = Math.max(1, Math.round((workSec + restTotalSec) / 60));
+        const effMin = x?.durationManual && Number(x.duration) > 0
+          ? clampNum(x.duration, 1, 600, estMin) : (workSec + restTotalSec * 0.5) / 60;
+        const loadFactor = 1 + 0.35 * Math.min((loadKg + bwFactor * weight) / weight, 2);
+        const kcal = Math.max(0, Math.round((clampNum(x?.met, 0, 25, 0) - 1) * weight * (effMin / 60) * loadFactor));
+        return { sets, reps, loadKg, restSec, bwFactor, timed, totalReps, volumeKg, estMin, kcal };
+      };
+      const exerciseKcal = (x, w) => { const s = strengthEstimate(x, w); return s ? s.kcal : netBurn(x?.met, w, x?.duration); };
+      const exerciseDuration = (x) => { const s = strengthEstimate(x, 74.8);
+        return s && !x?.durationManual ? s.estMin : Math.max(0, Number(x?.duration) || 0); };
+      const exerciseSubText = (x) => { const s = strengthEstimate(x, 74.8);
+        if (!s) return `MET ${x.met} · ${x.duration} 分鐘`;
+        const loadTxt = s.loadKg > 0 ? `×${s.loadKg}kg` : '（自重）';
+        const volTxt = s.volumeKg > 0 ? ` · 總量 ${s.volumeKg.toLocaleString()}kg` : '';
+        return `${s.sets}組×${s.reps}${s.timed ? '秒' : '次'}${loadTxt} · 共${s.totalReps}${s.timed ? '秒' : '次'}${volTxt} · 約${exerciseDuration(x)}分鐘 · MET ${x.met}`;
+      };
       const dayStats = (r, w, tdee) => { r = r || {};
         const foods = Array.isArray(r.foods) ? r.foods : [], exs = Array.isArray(r.exercises) ? r.exercises : [], neats = Array.isArray(r.neats) ? r.neats : [];
-        const exBurn = exs.reduce((a,x)=>a+netBurn(x.met,w,x.duration),0);
+        const exBurn = exs.reduce((a,x)=>a+exerciseKcal(x,w),0);
         const stepBurn = calcStepsKcal(r.steps, w, r.stepIntensity);
         const neatBurn = neats.reduce((a,x)=>a+netBurn(x.met,w,x.duration),0);
         const intake = foods.reduce((a,x)=>a+(Number(x.kcal)||0),0) + (Number(r.alcoholKcal)||0);
@@ -2329,7 +2381,7 @@
         dates.forEach(d=>{ let strength=false;
           (days?.[d]?.exercises||[]).forEach(x=>{ const dur=Math.max(0,Number(x.duration)||0), met=Number(x.met)||0;
             if(met>=6) vigorous+=dur; else if(met>=3) moderate+=dur;
-            if(/手臂訓練|胸部訓練|背部訓練|腿臀訓練|肩部核心|重訓|力量/.test(String(x.category||'')+' '+String(x.name||''))) strength=true; });
+            if(/手臂訓練|胸部訓練|背部訓練|腿臀訓練|肩部訓練|核心訓練|肩部核心|重訓|力量/.test(String(x.category||'')+' '+String(x.name||''))) strength=true; });
           if(strength) strengthDays++; });
         const equivalent = Math.round(moderate + vigorous*2);
         const remain = Math.max(0,150-equivalent);
@@ -2398,9 +2450,9 @@
         const byType = {};
         dates.forEach(d=>{ (Array.isArray(days?.[d]?.exercises)?days[d].exercises:[]).forEach(x=>{
           const name = String(x.category||x.name||'其他運動').trim().slice(0,24) || '其他運動';
-          const dur = Math.max(0, Number(x.duration)||0);
+          const dur = exerciseDuration(x);
           if(!byType[name]) byType[name]={name, minutes:0, burn:0, sessions:0};
-          byType[name].minutes += dur; byType[name].burn += netBurn(x.met,w,dur); byType[name].sessions++;
+          byType[name].minutes += dur; byType[name].burn += exerciseKcal(x,w); byType[name].sessions++;
         }); });
         const items = Object.values(byType).sort((a,b)=>b.burn-a.burn);
         if(!items.length) return { enough:false, items:[], text:'🏃 運動分佈：記低運動後，會顯示近28日邊類運動佔最多，幫你睇訓練係咪太單一。' };
@@ -2442,9 +2494,42 @@
       };
       /*FB_PURE_END*/
 
+      const currentExerciseMeta = () => exMetaMap.get($('exerciseName').value.trim()) || null;
+      const isStrengthForm = () => { const meta = currentExerciseMeta();
+        if (meta) return meta.strength;
+        return /深蹲|臥推|硬舉|硬拉|划船|彎舉|下拉|引體|飛鳥|夾胸|推胸|肩推|側平舉|面拉|三頭|二頭|腿推|腿屈伸|腿彎舉|提踵|臀推|弓步|捲腹|舉腿|平板支撐|伏地挺身|掌上壓|雙槓|聳肩|農夫走路|壺鈴/.test($('exerciseName').value); };
+      const strengthFormDetail = () => { const meta = currentExerciseMeta();
+        return { sets: Math.round(clampNum($('exSets').value, 0, 50, 0)),
+          reps: Math.round(clampNum($('exReps').value, 0, 500, 0)),
+          loadKg: clampNum($('exLoad').value, 0, 1000, 0),
+          restSec: Math.round(clampNum($('exRest').value, 0, 600, 90)),
+          bwFactor: meta ? meta.bwFactor : 0, timed: meta ? meta.timed : TIMED_EX.has($('exerciseName').value.trim()) }; };
+      const syncStrengthPanel = () => { const panel = $('strengthPanel'); if (!panel) return;
+        const show = isStrengthForm(), wasHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !show); panel.classList.toggle('grid', show);
+        const meta = currentExerciseMeta();
+        $('exRepsLabel').textContent = meta && meta.timed ? '每組秒數' : '每組次數';
+        if (show && wasHidden && $('duration').value === '30') $('duration').value = '';
+        if (!show && $('duration').value === '') $('duration').value = '30';
+        $('duration').placeholder = show ? '分鐘(可留空)' : '分鐘';
+        updateEstimates(); };
+
       const updateEstimates = () => {
         const w = getProfile().weight;
-        const ex = netMetKcal(parseFloat($('met').value)||0, w, parseFloat($('duration').value)||0);
+        const strength = isStrengthForm();
+        let ex;
+        if (strength) {
+          const durVal = parseFloat($('duration').value) || 0;
+          const est = strengthEstimate({ met: parseFloat($('met').value) || 0, duration: durVal,
+            durationManual: durVal > 0, ...strengthFormDetail() }, w);
+          ex = est ? est.kcal : 0;
+          const box = $('strengthEstimate');
+          if (box) { box.classList.toggle('hidden', !est);
+            if (est) box.textContent = `共 ${est.totalReps}${est.timed ? ' 秒' : ' 次'}${est.volumeKg > 0 ? ` · 總訓練量 ${est.volumeKg.toLocaleString()} kg` : ' · 自重'} · 約 ${durVal > 0 ? durVal : est.estMin} 分鐘 · 淨消耗估算 ${est.kcal} kcal`; }
+        } else {
+          const box = $('strengthEstimate'); if (box) box.classList.add('hidden');
+          ex = netMetKcal(parseFloat($('met').value)||0, w, parseFloat($('duration').value)||0);
+        }
         $('exerciseEstimate').textContent = ex > 0 ? `${ex} kcal` : '— kcal';
         const fd = Math.round((parseFloat($('calories').value) || 0) * (parseFloat($('servings').value) || 0));
         $('foodEstimate').textContent = fd > 0 ? `${fd} kcal` : '— kcal';
@@ -2488,7 +2573,7 @@
         $('alcoholDrinksVal').textContent = record.alcoholDrinks;
         if ($('alcoholUnitsVal')) $('alcoholUnitsVal').textContent = Math.round((record.alcoholUnits||0)*10)/10;
 
-        const exBurn = record.exercises.reduce((s, x) => s + netMetKcal(x.met, w, x.duration), 0);
+        const exBurn = record.exercises.reduce((s, x) => s + exerciseKcal(x, w), 0);
         const extraBurn = exBurn; // 目標係靠運動額外消耗；步數/NEAT 計入總消耗但唔充運動目標
         const activityBurn = exBurn + stepBurn + neatBurn;
         const totalIn = record.foods.reduce((s, x) => s + x.kcal, 0) + alcKcal;
@@ -2540,7 +2625,7 @@
         let maxVal = 500;
         const stats = dates.map(d => {
           const r = days[d] || sanitizeDayRecord({});
-          const b = tdee + r.exercises.reduce((s, x) => s + netMetKcal(x.met,w,x.duration), 0) + calcStepsKcal(r.steps, w, r.stepIntensity) + r.neats.reduce((s, x) => s + netMetKcal(x.met,w,x.duration), 0);
+          const b = tdee + r.exercises.reduce((s, x) => s + exerciseKcal(x,w), 0) + calcStepsKcal(r.steps, w, r.stepIntensity) + r.neats.reduce((s, x) => s + netMetKcal(x.met,w,x.duration), 0);
           const inc = r.foods.reduce((s, x) => s + x.kcal, 0) + r.alcoholKcal;
           maxVal = Math.max(maxVal, b, inc);
           return { d, label: d.slice(5), b, inc };
@@ -2558,8 +2643,8 @@
           items: record.exercises, barEl: $('exCategoryBar'), listEl: $('exerciseList'), selCat: selExCat,
           filterAttr: 'data-ex-cat', delAttr: 'data-del-ex', activeCls: 'bg-emerald-600 text-white',
           titleCls: 'text-emerald-300', valCls: 'text-emerald-400', sign: '-',
-          emptyMsg: '未有運動紀錄', getCat: inferExCat, getKcal: x => netMetKcal(x.met, w, x.duration),
-          subText: x => `MET ${x.met} · ${x.duration} 分鐘`
+          emptyMsg: '未有運動紀錄', getCat: inferExCat, editAttr: 'data-edit-ex', getKcal: x => exerciseKcal(x, w),
+          subText: x => exerciseSubText(x)
         });
 
         const mealOrder = ['早餐', '午餐', '晚餐', '點心'];
@@ -2658,6 +2743,13 @@
           popFloatBadge(`${record.steps.toLocaleString()} 步 👣`, '#38bdf8', e);
         }
         else if (t.classList.contains('quick-neat')) addNeat(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
+        else if (t.classList.contains('quick-gym')) {
+          $('exerciseChoice').value = t.dataset.name; $('exerciseName').value = t.dataset.name;
+          $('met').value = t.dataset.met; $('exSets').value = t.dataset.sets; $('exReps').value = t.dataset.reps;
+          $('exLoad').value = ''; syncStrengthPanel();
+          $('exLoad').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => $('exLoad').focus({ preventScroll: true }), 350);
+        }
         else if (t.classList.contains('quick-ex')) addExercise(t.dataset.name, parseFloat(t.dataset.met), parseInt(t.dataset.dur, 10), e);
         else if (t.classList.contains('quick-food')) addFood(t.dataset.name, $('mealType').value, parseFloat(t.dataset.cal), 1, parseFloat(t.dataset.p), parseFloat(t.dataset.c), parseFloat(t.dataset.f), e);
         else if (t.dataset.delEx !== undefined) {
@@ -2687,11 +2779,24 @@
         popFloatBadge(`-${kcal} kcal 🏠`, '#c084fc', e);
       };
 
-      const addExercise = (name, met, dur, e = null) => {
-        const cleanN = cleanStr(name, 60), cleanM = clampNum(met, 0.5, 25, 5), cleanD = clampNum(dur, 1, 600, 30);
-        const kcal = netMetKcal(cleanM, getProfile().weight, cleanD);
+      const addExercise = (name, met, dur, e = null, detail = null) => {
+        const cleanN = cleanStr(name, 60), cleanM = clampNum(met, 0.5, 25, 5);
+        const w = getProfile().weight;
+        const item = { clientId: genId(), name: cleanN, category: inferExCat({ name: cleanN }), met: cleanM,
+          duration: clampNum(dur, 1, 600, 30), sets: 0, reps: 0, loadKg: 0, restSec: 90, volumeKg: 0,
+          bwFactor: 0, timed: false, durationManual: false, kcal: 0 };
+        if (detail && detail.sets > 0 && detail.reps > 0) {
+          Object.assign(item, { sets: detail.sets, reps: detail.reps, loadKg: detail.loadKg,
+            restSec: detail.restSec, bwFactor: detail.bwFactor || 0, timed: detail.timed === true,
+            durationManual: Number(dur) > 0 });
+          const est = strengthEstimate(item, w);
+          item.volumeKg = est.volumeKg;
+          if (!item.durationManual) item.duration = est.estMin;
+          item.kcal = est.kcal;
+        } else item.kcal = netMetKcal(cleanM, w, item.duration);
+        const kcal = item.kcal;
         const { days, date, record } = getDayRecord();
-        record.exercises.push({ clientId: genId(), name: cleanN, category: inferExCat({ name: cleanN }), met: cleanM, duration: cleanD, kcal });
+        record.exercises.push(item);
         saveDays(days); render(); schedulePush(date);
         popFloatBadge(`-${kcal} kcal 🔥`, '#34d399', e);
       };
@@ -2728,12 +2833,21 @@
       $('stepIntensity').onchange = () => { const { days, date, record } = getDayRecord(); record.stepIntensity = parseFloat($('stepIntensity').value) || 1; saveDays(days); render(); schedulePush(date); };
       $('day').onchange = () => { if (isValidDateStr($('day').value)) { try { sessionStorage.setItem('fitburn_selected_day', $('day').value); } catch {} render(); } };
 
-      $('exerciseChoice').onchange = e => { const o = e.target.selectedOptions[0]; if (o?.value) { $('exerciseName').value = o.value; $('met').value = o.dataset.met; updateEstimates(); } };
-      $('exerciseName').oninput = e => { const m = exCatMap.has(e.target.value.trim()) && Array.from($('exerciseChoice').options).find(o => o.value === e.target.value.trim()); if (m) { $('met').value = m.dataset.met; updateEstimates(); } };
-      ['met', 'duration'].forEach(id => $(id).oninput = updateEstimates);
+      $('exerciseChoice').onchange = e => { const o = e.target.selectedOptions[0];
+        if (o?.value) { $('exerciseName').value = o.value; $('met').value = o.dataset.met; }
+        syncStrengthPanel(); };
+      $('exerciseName').oninput = e => { const m = exCatMap.has(e.target.value.trim()) && Array.from($('exerciseChoice').options).find(o => o.value === e.target.value.trim());
+        if (m) $('met').value = m.dataset.met; syncStrengthPanel(); };
+      ['met', 'duration', 'exSets', 'exReps', 'exLoad', 'exRest'].forEach(id => $(id).oninput = updateEstimates);
       $('addExercise').onclick = e => {
-        const n = $('exerciseName').value.trim(), m = parseFloat($('met').value), d = parseFloat($('duration').value);
-        if (n && m > 0 && d > 0) { addExercise(n, m, d, e); $('exerciseChoice').value = ''; $('exerciseName').value = ''; updateEstimates(); }
+        const n = $('exerciseName').value.trim(), m = parseFloat($('met').value), d = parseFloat($('duration').value) || 0;
+        if (!n || !(m > 0)) return;
+        if (isStrengthForm()) {
+          const detail = strengthFormDetail();
+          if (!detail.sets || !detail.reps) return alert('請填組數同每組次數（平板支撐填每組秒數）');
+          addExercise(n, m, d, e, detail);
+          $('exerciseChoice').value = ''; $('exerciseName').value = ''; $('exLoad').value = ''; syncStrengthPanel();
+        } else if (d > 0) { addExercise(n, m, d, e); $('exerciseChoice').value = ''; $('exerciseName').value = ''; syncStrengthPanel(); }
       };
 
       $('foodChoice').onchange = e => { const o = e.target.selectedOptions[0]; if (o?.value) { $('foodName').value = o.value; $('calories').value = o.dataset.cal; $('inP').value = o.dataset.p; $('inC').value = o.dataset.c; $('inF').value = o.dataset.f; updateEstimates(); } };
@@ -3475,7 +3589,7 @@
           const r = days[getTodayStr(-i)];
           if (r?.exercises) {
             actualMin += r.exercises.reduce((s, x) => s + (x.duration || 0), 0);
-            actualKcal += r.exercises.reduce((s, x) => s + netMetKcal(x.met,w,x.duration), 0);
+            actualKcal += r.exercises.reduce((s, x) => s + exerciseKcal(x,w), 0);
           }
         }
         $('planWeekActualMin').textContent = actualMin;
@@ -3555,7 +3669,7 @@
         const qr=$('quickRecent'); if(qr) qr.innerHTML=recent.length?'<span class="shrink-0">最近：</span>'+recent.slice(0,6).map((f,i)=>`<button data-recent="${i}" class="compact-btn shrink-0 rounded-full bg-slate-800 border border-slate-600 px-2.5 py-1 text-slate-100">＋${esc(f.name)} ${Math.round(f.kcal)}</button>`).join(''):'最近食過會喺度一鍵加入。';
         window.__fitburnRecent=recent;
         const items=[...record.foods.map((f,i)=>`<div class="flex items-center gap-1.5 rounded bg-slate-900 px-2 py-1"><span class="flex-1 truncate">${esc(f.name)}${f.time?' '+esc(f.time):''} · ${Math.round(f.kcal)} kcal</span><button data-fav-food="${i}" title="加入最愛" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">☆</button><button data-time-food="${i}" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">時間</button><button data-del-food="${i}" class="compact-btn shrink-0 rounded bg-rose-900 px-1.5 py-0.5">刪</button></div>`),
-          ...record.exercises.map((x,i)=>`<div class="flex items-center gap-1.5 rounded bg-slate-900 px-2 py-1"><span class="flex-1 truncate">運動：${esc(x.name)}${x.time?' '+esc(x.time):''} · ${x.duration} 分鐘</span><button data-edit-ex="${i}" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">改</button><button data-del-ex2="${i}" class="compact-btn shrink-0 rounded bg-rose-900 px-1.5 py-0.5">刪</button></div>`)];
+          ...record.exercises.map((x,i)=>`<div class="flex items-center gap-1.5 rounded bg-slate-900 px-2 py-1"><span class="flex-1 truncate">運動：${esc(x.name)}${x.time?' '+esc(x.time):''} · ${esc(exerciseSubText(x))}</span><button data-edit-ex="${i}" class="compact-btn shrink-0 rounded bg-slate-800 px-1.5 py-0.5">改</button><button data-del-ex2="${i}" class="compact-btn shrink-0 rounded bg-rose-900 px-1.5 py-0.5">刪</button></div>`)];
         const showAll=window.__showAllToday; const vis=showAll?items:items.slice(-5);
         $('editTodayList').innerHTML=items.length?vis.join('')+(items.length>5?`<button data-show-all-today="1" class="compact-btn w-full rounded bg-slate-800 px-2 py-1 text-slate-300">${showAll?'收起，淨顯示最近 5 條':`顯示全部 ${items.length} 條`}</button>`:''):'未有紀錄。';
         const wfEl=$('weightForecastText');
@@ -3583,15 +3697,35 @@
         else if(t.dataset.recent!==undefined&&t.dataset.recent!==''){const f=(window.__fitburnRecent||[])[Number(t.dataset.recent)]; if(f) addFood(f.name,$('mealType').value,f.unitCal||f.kcal,f.servings||1,(f.p||0)/(f.servings||1),(f.c||0)/(f.servings||1),(f.f||0)/(f.servings||1),e); setTimeout(refreshEnh,50);}
         else if(t.dataset.favFood!==undefined){const f=record.foods[Number(t.dataset.favFood)]; if(f){const a=getFavs().filter(x=>x.name!==f.name);a.unshift(f);saveFavs(a);refreshEnh();}}
         else if(t.dataset.timeFood!==undefined){const f=record.foods[Number(t.dataset.timeFood)]; const v=prompt('輸入時間 HH:MM',f?.time||'12:30'); if(v&&/^\d{2}:\d{2}$/.test(v)){f.time=v;saveDays(days);refreshEnh();schedulePush(date);}}
-        else if(t.dataset.editEx!==undefined){const x=record.exercises[Number(t.dataset.editEx)]; const d=prompt('運動分鐘',x?.duration||30); if(d===null)return; const dur=clampNum(d,1,600,0); if(!dur)return alert('分鐘不正確');
-          const tm=prompt('時間 HH:MM（可留空）',x.time||''); x.duration=dur; if(tm&&/^\d{2}:\d{2}$/.test(tm))x.time=tm; x.kcal=netMetKcal(x.met,getProfile().weight,dur);
+        else if(t.dataset.editEx!==undefined){const x=record.exercises[Number(t.dataset.editEx)]; if(!x)return;
+          const meta=exMetaMap.get(x.name);
+          if(x.sets>0&&x.reps>0||meta?.strength){
+            const s=prompt('組數',x.sets||4); if(s===null)return;
+            const r=prompt(x.timed||meta?.timed?'每組秒數':'每組次數',x.reps||10); if(r===null)return;
+            const l=prompt('重量 kg（自重填額外負重，冇填 0）',x.loadKg||0); if(l===null)return;
+            const rest=prompt('組間休息秒',x.restSec===undefined?90:x.restSec); if(rest===null)return;
+            const sets=Math.round(clampNum(s,0,50,0)), reps=Math.round(clampNum(r,0,500,0));
+            if(!sets||!reps)return alert('組數同次數要大過 0');
+            x.sets=sets; x.reps=reps; x.loadKg=clampNum(l,0,1000,0);
+            x.restSec=Math.round(clampNum(rest,0,600,90));
+            x.bwFactor=meta?meta.bwFactor:(x.bwFactor||0); x.timed=meta?meta.timed:x.timed===true;
+            x.volumeKg=sets*reps*x.loadKg;
+            const d=prompt('運動分鐘（留空按組數次數休息自動估算）',x.durationManual?x.duration:''); if(d===null)return;
+            if(d.trim()===''){x.durationManual=false; x.duration=strengthEstimate(x,getProfile().weight).estMin;}
+            else{const dur=clampNum(d,1,600,0); if(!dur)return alert('分鐘不正確'); x.duration=dur; x.durationManual=true;}
+          }else{
+            const d=prompt('運動分鐘',x.duration||30); if(d===null)return;
+            const dur=clampNum(d,1,600,0); if(!dur)return alert('分鐘不正確'); x.duration=dur;
+          }
+          const tm=prompt('時間 HH:MM（可留空）',x.time||''); if(tm&&/^\d{2}:\d{2}$/.test(tm))x.time=tm;
+          x.kcal=exerciseKcal(x,getProfile().weight);
           saveDays(days);render();schedulePush(date);}
         else if(t.dataset.delEx2!==undefined){if(confirm('刪除呢項運動？')){const [rx]=record.exercises.splice(Number(t.dataset.delEx2),1); if(rx?.clientId&&window.__fbTombstone)window.__fbTombstone(rx.clientId);saveDays(days);render();schedulePush(date);}}
         else if(t.id==='exportCsvBtn'){
-          const rows=[['type','date','name','meal_or_category','kcal','protein_g','carbs_g','fat_g','duration_min','weight_kg','sleep_h','steps','water_ml','alcohol_units','mood','energy','waist_cm','chest_cm','arm_cm']];
+          const rows=[['type','date','name','meal_or_category','kcal','protein_g','carbs_g','fat_g','duration_min','weight_kg','sleep_h','steps','water_ml','alcohol_units','mood','energy','waist_cm','chest_cm','arm_cm','sets','reps','load_kg','rest_sec','volume_kg','total_reps']];
           Object.keys(getDays()).sort().forEach(d=>{const r=sanitizeDayRecord(getDays()[d]);
             r.foods.forEach(f=>rows.push(['food',d,f.name,f.meal,f.kcal,f.p,f.c,f.f,'',r.weightKg||'']));
-            r.exercises.forEach(x=>rows.push(['exercise',d,x.name,x.category,netMetKcal(x.met,getProfile().weight,x.duration),'','','',x.duration,r.weightKg||'']));
+            r.exercises.forEach(x=>rows.push(['exercise',d,x.name,x.category,exerciseKcal(x,getProfile().weight),'','','',exerciseDuration(x),r.weightKg||'','','','','','','','','',x.sets||'',x.reps||'',x.loadKg||'',x.sets?x.restSec:'',x.volumeKg||'',x.sets&&x.reps?x.sets*x.reps:'']));
             if(r.weightKg) rows.push(['weight',d,'體重','','','','','','',r.weightKg]);
             if(r.sleepHours||r.steps||r.water||r.alcoholUnits||r.mood||r.waistCm)
               rows.push(['daily',d,'每日摘要','','','','','','',r.weightKg||'',r.sleepHours||'',r.steps||'',r.water||'',r.alcoholUnits||'',r.mood||'',r.energy||'',r.waistCm||'',r.chestCm||'',r.armCm||'']);});
@@ -3615,6 +3749,7 @@
         if(t.id==='saveStepsBtn'&&(parseFloat($('stepsInput').value)||0)>50000)msg='步數超過 50,000，確定儲存？';
         if(t.id==='saveSleepBtn'&&(parseFloat($('sleepHours').value)||0)>16)msg='睡眠超過 16 小時，確定儲存？';
         if(t.id==='addExercise'&&(parseFloat($('duration').value)||0)>300)msg='運動超過 300 分鐘，確定入帳？';
+        if(t.id==='addExercise'&&(parseFloat($('exLoad')?.value)||0)>300)msg='重量超過 300 kg，確定入帳？';
         if(t.id==='aiConfirmAddBtn'){const cb=$('aiConfirmCheck'); if(cb&&!cb.checked){e.preventDefault();e.stopImmediatePropagation();alert('請先核對 AI 估計並勾選確認，先入帳。');return;}
           if((parseFloat($('aiResKcal').value)||0)>3000)msg='AI 估計超過 3,000 kcal，確定入帳？';}
         if(msg&&!confirm(msg)){e.preventDefault();e.stopImmediatePropagation();}
