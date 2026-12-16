@@ -3067,12 +3067,25 @@
         reader.readAsDataURL(file);
       });
 
-      const buildFoodVisionPrompt = () => [
+      // 按影相時間判斷餐別：05:00-10:59 早餐、11:00-14:59 午餐、15:00-21:59 晚餐、其餘小食/點心（夜宵）
+      const mealByTime = (d = new Date()) => {
+        const hr = d.getHours();
+        return hr >= 5 && hr < 11 ? '早餐' : hr >= 11 && hr < 15 ? '午餐' : hr >= 15 && hr < 22 ? '晚餐' : '點心';
+      };
+      // 相簿相用相片本身時間（48 小時內），即時影相／時間唔可靠就用而家時間
+      const photoMealInfo = (file) => {
+        const now = new Date();
+        const t = file && file.lastModified ? new Date(file.lastModified) : null;
+        const fromPhoto = !!(t && !isNaN(t) && t.getTime() <= now.getTime() + 5 * 60000 && now - t <= 48 * 3600000);
+        const at = fromPhoto ? t : now;
+        return { meal: mealByTime(at), at, fromPhoto };
+      };
+      const buildFoodVisionPrompt = (meal) => [
         '你是一位精通香港茶餐廳、燒味、點心、街頭小食與家常菜的專業營養師。',
         '請分析這張照片中的所有食物與飲品（若有凍檸茶、醬汁或配菜請一併計入），估算整體份量、總熱量與三大營養素。',
         '請嚴格只回傳純 JSON 物件（不要包含 Markdown ```json 標記或任何額外文字），格式如下：',
-        '{"name":"食物名稱（繁體中文，簡潔明確，例如：叉燒燒肉雙拼飯連凍檸茶）","calories":1080,"protein":37,"carbs":114,"fat":50,"meal":"午餐","note":"簡短份量估算與健康小貼士（30字內）"}',
-        'meal 只能是「早餐」、「午餐」、「晚餐」或「點心」其中之一。'
+        `{"name":"食物名稱（繁體中文，簡潔明確，例如：叉燒燒肉雙拼飯連凍檸茶）","calories":1080,"protein":37,"carbs":114,"fat":50,"meal":"${meal}","note":"簡短份量估算與健康小貼士（30字內）"}`,
+        `餐別已按影相時間判斷為「${meal}」，meal 欄位請填「${meal}」，唔好自行更改。`
       ].join('\n');
 
       const fetchTimeout = async (url, opts = {}, ms = 45000) => {
@@ -3120,6 +3133,8 @@
         if (file.size > 15 * 1024 * 1024) { $('aiFoodMsg').textContent = '⚠️ 圖片太大（上限 15MB），請揀細啲嘅相。'; return; }
         aiBusy = true;
         const ollamaCfg = getOllamaCfg();
+        const mealInfo = photoMealInfo(file);
+        $('aiResMeal').value = mealInfo.meal;
 
         $('aiFoodMsg').textContent = '';
         $('aiResultCard').classList.add('hidden');
@@ -3129,7 +3144,7 @@
           $('aiPreviewWrap').classList.remove('hidden');
           $('aiScanOverlay').classList.remove('hidden');
 
-          const prompt = buildFoodVisionPrompt();
+          const prompt = buildFoodVisionPrompt(mealInfo.meal);
           const { text: rawText, usedModel } = await callOllamaVision(ollamaCfg, prompt, dataUrl);
 
           const jsonMatch = rawText.match(/\{[\s\S]*\}/);
@@ -3141,9 +3156,11 @@
           $('aiResP').value = Math.round(clampNum(parsed.protein, 0, 500, 0) * 10) / 10;
           $('aiResC').value = Math.round(clampNum(parsed.carbs, 0, 500, 0) * 10) / 10;
           $('aiResF').value = Math.round(clampNum(parsed.fat, 0, 500, 0) * 10) / 10;
-          if (['早餐', '午餐', '晚餐', '點心'].includes(parsed.meal)) $('aiResMeal').value = parsed.meal;
+          // 餐別以影相時間為準，唔俾 AI 估計覆蓋；用戶可喺結果卡手動改
+          $('aiResMeal').value = mealInfo.meal;
           const _conf = clampNum(parsed.confidence, 0, 100, 0); const _kcal = Math.round(clampNum(parsed.calories,0,5000,0));
-          $('aiResNote').textContent = `信心度：${_conf ? Math.round(_conf)+'%' : 'AI 未提供（當低至中信心處理）'}；份量估計範圍約 ${Math.round(_kcal*0.75)}–${Math.round(_kcal*1.25)} kcal（±25%）。請核對份量、勾選確認先入帳。${cleanStr(parsed.note, 100, '已根據常見港式份量估算。')}`;
+          const _mealTime = `${String(mealInfo.at.getHours()).padStart(2, '0')}:${String(mealInfo.at.getMinutes()).padStart(2, '0')}`;
+          $('aiResNote').textContent = `餐別按${mealInfo.fromPhoto ? '相片時間' : '而家時間'} ${_mealTime} 判斷為${mealInfo.meal}，唔啱可喺上面改。信心度：${_conf ? Math.round(_conf)+'%' : 'AI 未提供（當低至中信心處理）'}；份量估計範圍約 ${Math.round(_kcal*0.75)}–${Math.round(_kcal*1.25)} kcal（±25%）。請核對份量、勾選確認先入帳。${cleanStr(parsed.note, 100, '已根據常見港式份量估算。')}`;
           aiBasePortion = { kcal:Math.round(clampNum(parsed.calories,0,5000,0)),
             p:Math.round(clampNum(parsed.protein,0,500,0)*10)/10,
             c:Math.round(clampNum(parsed.carbs,0,500,0)*10)/10,
@@ -3164,7 +3181,9 @@
       };
 
       $('openAiFoodModal').onclick = () => {
-        $('aiResMeal').value = $('mealType').value;
+        // 開影相畫面嗰刻按而家時間判斷餐別，避免頁面開耐咗餐別過時
+        $('mealType').value = mealByTime();
+        $('aiResMeal').value = mealByTime();
         initAiOllamaPanel();
         $('aiFoodModal').classList.replace('hidden', 'flex');
       };
@@ -3965,7 +3984,7 @@
         else if(t.id==='sitBreakResetBtn'){ sitBreakRunning=false; sitBreakElapsed=0; stopSitBreakTimer(); renderSitBreak(); }
       });
 
-      try { const hr=new Date().getHours(); $('mealType').value = hr<11?'早餐':hr<15?'午餐':hr<22?'晚餐':'點心'; } catch {}
+      try { $('mealType').value = mealByTime(); } catch {}
       initDatabases();
       updateEstimates();
       render();
